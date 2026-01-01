@@ -1,0 +1,23 @@
+#ifndef UART_H
+#define UART_H
+
+#include <iom16v.h>
+#include "main.h"
+
+// 设备ID定义
+#define DEVICE_ID 0x01
+
+// 帧格式定义
+#define FRAME_HEADER_1 0xAA
+#define FRAME_HEADER_2 0x55
+
+
+// 函数声明
+void UART_Init(uint32_t baud_rate);
+void UART_TransmitByte(uint8_t data);
+uint8_t UART_ReceiveByte(void);
+void UART_TransmitString(const char *str);
+void UART_SendFrame(uint32_t frequency, float temperature, uint16_t light_voltage);
+void UART_Process(void);
+
+#endif

@@ -1,0 +1,61 @@
+XL
+H 3 areas A global symbols
+M main.c
+S _KEY_IsPressed Ref0000
+S _KEY_Init Ref0000
+S _PWM_Init Ref0000
+S _PWM_SetDutyCycle Ref0000
+S _PWM_SetFrequency Ref0000
+S _get_LED_strength Ref0000
+A text size 44 flags 0
+dbfile main.c
+dbfile F:\daima\AVR\ATmega16\Final\main.c
+dbfunc e LED_change 0 fV
+dbline FFFFFFFF 0
+dbline 8 0
+dbline 9 0
+dbline A 8
+dbline B 8
+dbline C 18
+dbline D 1E
+dbline FFFFFFFE 1E
+dbline 0 1E
+dbfunc e main 20 fI
+dbline FFFFFFFF 20
+dbline F 20
+dbline 11 20
+dbline 12 24
+dbline 14 28
+dbline 15 34
+dbline 18 3E
+dbline 19 3E
+dbline 1A 40
+dbline 18 40
+dbline FFFFFFFE 42
+dbline 0 42
+S _main Def0020
+S _LED_change Def0000
+A data size 5 flags 20
+dbfile main.c
+dbfile F:\daima\AVR\ATmega16\Final\main.c
+dbsym e fre 0 l
+dbsym e duty 4 c
+S _duty Def0004
+S _fre Def0000
+A idata size 5 flags 0
+T 00 00 D0 07 00 00
+R 00 00 02 00
+T 04 00 14
+R 00 00 02 00
+T 00 00 0E 94 00 00 00 23 59 F0 0E 94 00 00 20 2E
+R 00 00 00 00 12 04 00 00 12 0C 05 00
+T 0E 00 0E E1 12 2D 01 03 00 92 04 00 00 2D
+R 00 00 00 00 00 0A 01 00
+T 1A 00 0E 94 00 00 08 95
+R 00 00 00 00 12 04 03 00
+T 20 00 0E 94 00 00 0E 94 00 00 00 91 00 00 10 91
+R 00 00 00 00 12 04 01 00 12 08 02 00 00 0C 01 00
+T 2E 00 01 00 0E 94 00 00 00 91 04 00
+R 00 00 00 00 00 02 01 00 12 06 04 00 00 0A 01 00
+T 38 00 0E 94 00 00 01 C0 E0 DF FE CF 08 95
+R 00 00 00 00 12 04 03 00

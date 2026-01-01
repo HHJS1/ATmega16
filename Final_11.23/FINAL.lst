@@ -1,0 +1,612 @@
+Interrupt Vectors
+    00000 940C 002E JMP	__text_start|__start
+    00002 940C 0062 JMP	_int0_isr
+
+Program Code (text area)
+__text_start|__start:
+    0002E E5CF      LDI	R28,0x5F
+    0002F E0D4      LDI	R29,4
+    00030 BFCD      OUT	0x3D,R28
+    00031 BFDE      OUT	0x3E,R29
+    00032 51CE      SUBI	R28,0x1E
+    00033 40D0      SBCI	R29,0
+    00034 EA0A      LDI	R16,0xAA
+    00035 8308      ST	Y,R16
+    00036 2400      CLR	R0
+    00037 E6E7      LDI	R30,0x67
+    00038 E0F0      LDI	R31,0
+    00039 E010      LDI	R17,0
+    0003A 36E7      CPI	R30,0x67
+    0003B 07F1      CPC	R31,R17
+    0003C F011      BEQ	0x003F
+    0003D 9201      ST	Z+,R0
+    0003E CFFB      RJMP	0x003A
+    0003F 8300      ST	Z,R16
+    00040 E5E4      LDI	R30,0x54
+    00041 E0F0      LDI	R31,0
+    00042 E6A0      LDI	R26,0x60
+    00043 E0B0      LDI	R27,0
+    00044 E010      LDI	R17,0
+    00045 E000      LDI	R16,0
+    00046 BF0B      OUT	0x3B,R16
+    00047 35EB      CPI	R30,0x5B
+    00048 07F1      CPC	R31,R17
+    00049 F021      BEQ	0x004E
+    0004A 95C8      LPM
+    0004B 9631      ADIW	R30,1
+    0004C 920D      ST	X+,R0
+    0004D CFF9      RJMP	0x0047
+    0004E 940E 009B CALL	_main
+_exit:
+    00050 CFFF      RJMP	_exit
+FILE: F:\daima\AVR\ATmega16\Final\key.c
+(0001) #include "key.h"
+(0002) #include "AVRdef.h" 
+(0003) 
+(0004) 
+(0005) // 全局变量 - 按键按下标志
+(0006) uint8_t key_pressed = 0;
+(0007) uint8_t LED_strength = 0;
+(0008) // 按键初始化
+(0009) void KEY_Init(void) {
+(0010) 
+(0011) 	CLI();     //关闭所有中断
+_KEY_Init:
+    00051 94F8      BCLR	7
+(0012)     // 设置按键引脚为输入，启用内部上拉电阻
+(0013)     KEY_DDR &= ~(1 << KEY_BIT);
+    00052 988A      CBI	0x11,2
+(0014)     KEY_PORT |= (1 << KEY_BIT);
+    00053 9A92      SBI	0x12,2
+(0015)     
+(0016)     // 配置外部中断0为下降沿触发（按键按下）
+(0017)     MCUCR |= (1 << ISC01);
+    00054 B785      IN	R24,0x35
+    00055 6082      ORI	R24,2
+    00056 BF85      OUT	0x35,R24
+(0018)     MCUCR &= ~(1 << ISC00);
+    00057 B785      IN	R24,0x35
+    00058 7F8E      ANDI	R24,0xFE
+    00059 BF85      OUT	0x35,R24
+(0019)     
+(0020)     // 使能外部中断0
+(0021)     GICR |= (1 << INT0);
+    0005A B78B      IN	R24,0x3B
+    0005B 6480      ORI	R24,0x40
+    0005C BF8B      OUT	0x3B,R24
+(0022)     SEI();   //打开全局中断
+    0005D 9478      BSET	7
+(0023)     // 初始化状态
+(0024)     key_pressed = 0;
+    0005E 2422      CLR	R2
+    0005F 9220 0060 STS	key_pressed,R2
+    00061 9508      RET
+_int0_isr:
+    00062 938A      ST	-Y,R24
+    00063 B78F      IN	R24,0x3F
+    00064 938A      ST	-Y,R24
+(0025) }
+(0026) 
+(0027) // 外部中断0服务程序 - 按键按下时触发
+(0028) /*#pragma vector=INT0_vect
+(0029) __interrupt void INT0_ISR(void) {
+(0030)     // 设置按键按下标志
+(0031)     key_pressed = 1;
+(0032) }
+(0033) */
+(0034) 
+(0035) #pragma interrupt_handler int0_isr: 2
+(0036) void int0_isr(void) {
+(0037)     // 设置按键按下标志
+(0038)     key_pressed = 1;
+    00065 E081      LDI	R24,1
+    00066 9380 0060 STS	key_pressed,R24
+    00068 9189      LD	R24,Y+
+    00069 BF8F      OUT	0x3F,R24
+    0006A 9189      LD	R24,Y+
+    0006B 9518      RETI
+(0039) }
+(0040) 
+(0041) // 检查按键是否按下（非阻塞）
+(0042) uint8_t KEY_IsPressed(void) {
+(0043)     if (key_pressed) {
+_KEY_IsPressed:
+    0006C 9020 0060 LDS	R2,key_pressed
+    0006E 2022      TST	R2
+    0006F F071      BEQ	0x007E
+(0044)         key_pressed = 0;  // 清除标志
+    00070 2422      CLR	R2
+    00071 9220 0060 STS	key_pressed,R2
+(0045) 		LED_strength++;
+    00073 9180 0061 LDS	R24,LED_strength
+    00075 5F8F      SUBI	R24,0xFF
+    00076 9380 0061 STS	LED_strength,R24
+(0046) 		if(LED_strength==4)
+    00078 3084      CPI	R24,4
+    00079 F411      BNE	0x007C
+(0047) 		{
+(0048) 			LED_strength=0;		
+    0007A 9220 0061 STS	LED_strength,R2
+(0049) 		}
+(0050)         return 1;
+    0007C E001      LDI	R16,1
+    0007D C001      RJMP	0x007F
+(0051)     }
+(0052)     return 0;
+    0007E 2700      CLR	R16
+    0007F 9508      RET
+(0053) }
+(0054) uint8_t get_LED_strength(void)
+(0055) {
+(0056)  	return 	LED_strength;
+_get_LED_strength:
+    00080 9100 0061 LDS	R16,LED_strength
+    00082 9508      RET
+(0057) }
+(0058) // 等待按键按下（阻塞）
+(0059) void KEY_WaitForPress(void) {
+(0060)     // 等待按键按下标志
+(0061)     while (!key_pressed) {
+_KEY_WaitForPress:
+    00083 9020 0060 LDS	R2,key_pressed
+    00085 2022      TST	R2
+    00086 F3E1      BEQ	0x0083
+(0062)         // 空循环等待
+(0063)     }
+(0064)     key_pressed = 0;  // 清除标志
+    00087 2422      CLR	R2
+    00088 9220 0060 STS	key_pressed,R2
+    0008A 9508      RET
+FILE: F:\daima\AVR\ATmega16\Final\main.c
+(0001) #include <iom16v.h>
+(0002) #include"main.h"
+(0003) #include "PWM.h"
+(0004) #include "key.h"
+(0005) 
+(0006) uint32_t fre = 2000;
+(0007) uint8_t duty = 20;
+(0008) void LED_change(void){
+(0009) 	 if(KEY_IsPressed())
+_LED_change:
+    0008B 940E 006C CALL	_KEY_IsPressed
+    0008D 2300      TST	R16
+    0008E F059      BEQ	0x009A
+(0010) 	{
+(0011) 	 	duty = 30*get_LED_strength(); 
+    0008F 940E 0080 CALL	_get_LED_strength
+    00091 2E20      MOV	R2,R16
+    00092 E10E      LDI	R16,0x1E
+    00093 2D12      MOV	R17,R2
+    00094 0301      MULSU	R16,R17
+    00095 9200 0066 STS	duty,R0
+(0012)      	PWM_SetDutyCycle(duty);
+    00097 2D00      MOV	R16,R0
+    00098 940E 00F3 CALL	_PWM_SetDutyCycle
+(0013) 	}
+    0009A 9508      RET
+(0014) }
+(0015) int main(void) {
+(0016) 
+(0017)     KEY_Init();
+_main:
+    0009B 940E 0051 CALL	_KEY_Init
+(0018)     PWM_Init();
+    0009D 940E 00AD CALL	_PWM_Init
+(0019) 	
+(0020) 	PWM_SetFrequency(fre);  
+    0009F 9100 0062 LDS	R16,fre
+    000A1 9110 0063 LDS	R17,fre+1
+    000A3 940E 00B8 CALL	_PWM_SetFrequency
+(0021)     PWM_SetDutyCycle(duty);
+    000A5 9100 0066 LDS	R16,duty
+    000A7 940E 00F3 CALL	_PWM_SetDutyCycle
+    000A9 C001      RJMP	0x00AB
+(0022) 	 
+(0023) 	 
+(0024)     while(1) {
+(0025) 	    LED_change();
+    000AA DFE0      RCALL	_LED_change
+    000AB CFFE      RJMP	0x00AA
+    000AC 9508      RET
+FILE: F:\daima\AVR\ATmega16\Final\PWM.c
+(0001) #include "PWM.h"
+(0002) 
+(0003) // 假设主频为4MHz
+(0004) #define F_CPU 4000000UL
+(0005) 
+(0006) void PWM_Init(void) {
+(0007)     // 设置PD5(OC1A)为输出
+(0008)     DDRD |= (1 << DDD5);
+_PWM_Init:
+    000AD 9A8D      SBI	0x11,5
+(0009)     PORTD &= ~(1 << PORTD5);
+    000AE 9895      CBI	0x12,5
+(0010) 
+(0011)     // 初始化定时器1，模式14，预分频1
+(0012)     TCCR1A = (1 << COM1A1) | (1 << WGM11);
+    000AF E882      LDI	R24,0x82
+    000B0 BD8F      OUT	0x2F,R24
+(0013)     TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10);
+    000B1 E189      LDI	R24,0x19
+    000B2 BD8E      OUT	0x2E,R24
+(0014) 
+(0015)     // 默认设置：频率1kHz，占空比50%
+(0016)     PWM_SetFrequency(1000);
+    000B3 EE08      LDI	R16,0xE8
+    000B4 E013      LDI	R17,3
+    000B5 D002      RCALL	_PWM_SetFrequency
+(0017)     PWM_SetDutyCycle(50);
+    000B6 E302      LDI	R16,0x32
+    000B7 C03B      RJMP	_PWM_SetDutyCycle
+_PWM_SetFrequency:
+  icr_value            --> Y,+0
+  frequency            --> R10
+    000B8 940E 01CD CALL	push_xgsetF00C
+    000BA 0158      MOVW	R10,R16
+    000BB 9724      SBIW	R28,4
+(0018) }
+(0019) 
+(0020) void PWM_SetFrequency(uint16_t frequency) {
+(0021)     // 计算ICR1的值：ICR1 = (F_CPU / (预分频 * frequency)) - 1
+(0022)     uint32_t icr_value = (F_CPU / frequency) - 1;
+    000BC 0115      MOVW	R2,R10
+    000BD 2444      CLR	R4
+    000BE 2455      CLR	R5
+    000BF E040      LDI	R20,0
+    000C0 E059      LDI	R21,0x9
+    000C1 E36D      LDI	R22,0x3D
+    000C2 E070      LDI	R23,0
+    000C3 925A      ST	-Y,R5
+    000C4 924A      ST	-Y,R4
+    000C5 923A      ST	-Y,R3
+    000C6 922A      ST	-Y,R2
+    000C7 018A      MOVW	R16,R20
+    000C8 019B      MOVW	R18,R22
+    000C9 940E 012F CALL	div32u
+    000CB E041      LDI	R20,1
+    000CC E050      LDI	R21,0
+    000CD E060      LDI	R22,0
+    000CE E070      LDI	R23,0
+    000CF 0118      MOVW	R2,R16
+    000D0 0129      MOVW	R4,R18
+    000D1 1A24      SUB	R2,R20
+    000D2 0A35      SBC	R3,R21
+    000D3 0A46      SBC	R4,R22
+    000D4 0A57      SBC	R5,R23
+    000D5 8228      ST	Y,R2
+    000D6 8239      STD	Y+1,R3
+    000D7 824A      STD	Y+2,R4
+    000D8 825B      STD	Y+3,R5
+(0023) 
+(0024)     // 确保ICR1的值在16位范围内
+(0025)     if (icr_value > 65535) {
+    000D9 EF4F      LDI	R20,0xFF
+    000DA EF5F      LDI	R21,0xFF
+    000DB E060      LDI	R22,0
+    000DC E070      LDI	R23,0
+    000DD 8028      LD	R2,Y
+    000DE 8039      LDD	R3,Y+1
+    000DF 804A      LDD	R4,Y+2
+    000E0 805B      LDD	R5,Y+3
+    000E1 1542      CP	R20,R2
+    000E2 0553      CPC	R21,R3
+    000E3 0564      CPC	R22,R4
+    000E4 0575      CPC	R23,R5
+    000E5 F430      BCC	0x00EC
+(0026)         icr_value = 65535;
+    000E6 EF8F      LDI	R24,0xFF
+    000E7 8388      ST	Y,R24
+    000E8 8389      STD	Y+1,R24
+    000E9 E080      LDI	R24,0
+    000EA 838A      STD	Y+2,R24
+    000EB 838B      STD	Y+3,R24
+(0027)     }
+(0028) 
+(0029)     ICR1 = (uint16_t)icr_value;
+    000EC 8028      LD	R2,Y
+    000ED 8039      LDD	R3,Y+1
+    000EE BC37      OUT	0x27,R3
+    000EF BC26      OUT	0x26,R2
+    000F0 9624      ADIW	R28,4
+    000F1 940C 01D4 JMP	pop_xgsetF00C
+_PWM_SetDutyCycle:
+  ocr_value            --> Y,+0
+  duty_cycle           --> R10
+    000F3 940E 01CD CALL	push_xgsetF00C
+    000F5 2EA0      MOV	R10,R16
+    000F6 9724      SBIW	R28,4
+(0030) }
+(0031) 
+(0032) void PWM_SetDutyCycle(uint8_t duty_cycle) {
+(0033)     // 计算OCR1A的值：OCR1A = (ICR1 * duty_cycle) / 100
+(0034)     uint32_t ocr_value = ((uint32_t)ICR1 * duty_cycle) / 100;
+    000F7 2C2A      MOV	R2,R10
+    000F8 2433      CLR	R3
+    000F9 2444      CLR	R4
+    000FA 2455      CLR	R5
+    000FB B506      IN	R16,0x26
+    000FC B517      IN	R17,0x27
+    000FD 2722      CLR	R18
+    000FE 2733      CLR	R19
+    000FF 925A      ST	-Y,R5
+    00100 924A      ST	-Y,R4
+    00101 923A      ST	-Y,R3
+    00102 922A      ST	-Y,R2
+    00103 940E 0199 CALL	empy32u|empy32s
+    00105 E644      LDI	R20,0x64
+    00106 E050      LDI	R21,0
+    00107 E060      LDI	R22,0
+    00108 E070      LDI	R23,0
+    00109 937A      ST	-Y,R23
+    0010A 936A      ST	-Y,R22
+    0010B 935A      ST	-Y,R21
+    0010C 934A      ST	-Y,R20
+    0010D 940E 012F CALL	div32u
+    0010F 8308      ST	Y,R16
+    00110 8319      STD	Y+1,R17
+    00111 832A      STD	Y+2,R18
+    00112 833B      STD	Y+3,R19
+(0035) 
+(0036)     // 确保OCR1A不超过ICR1
+(0037)     if (ocr_value > ICR1) {
+    00113 B426      IN	R2,0x26
+    00114 B437      IN	R3,0x27
+    00115 2444      CLR	R4
+    00116 2455      CLR	R5
+    00117 8068      LD	R6,Y
+    00118 8079      LDD	R7,Y+1
+    00119 808A      LDD	R8,Y+2
+    0011A 809B      LDD	R9,Y+3
+    0011B 1426      CP	R2,R6
+    0011C 0437      CPC	R3,R7
+    0011D 0448      CPC	R4,R8
+    0011E 0459      CPC	R5,R9
+    0011F F440      BCC	0x0128
+(0038)         ocr_value = ICR1;
+    00120 B426      IN	R2,0x26
+    00121 B437      IN	R3,0x27
+    00122 2444      CLR	R4
+    00123 2455      CLR	R5
+    00124 8228      ST	Y,R2
+    00125 8239      STD	Y+1,R3
+    00126 824A      STD	Y+2,R4
+    00127 825B      STD	Y+3,R5
+(0039)     }
+(0040) 
+(0041)     OCR1A = (uint16_t)ocr_value;
+FILE: <library>
+    00128 8028      LD	R2,Y
+    00129 8039      LDD	R3,Y+1
+    0012A BC3B      OUT	0x2B,R3
+    0012B BC2A      OUT	0x2A,R2
+    0012C 9624      ADIW	R28,4
+    0012D 940C 01D4 JMP	pop_xgsetF00C
+div32u:
+    0012F 94E8      BCLR	6
+    00130 C001      RJMP	0x0132
+mod32u:
+    00131 9468      BSET	6
+    00132 D030      RCALL	long_div_prolog
+    00133 24CC      CLR	R12
+    00134 C009      RJMP	0x013E
+div32s:
+    00135 94E8      BCLR	6
+    00136 C001      RJMP	0x0138
+mod32s:
+    00137 9468      BSET	6
+    00138 D02A      RCALL	long_div_prolog
+    00139 FD37      SBRC	R19,7
+    0013A 940E 01DB CALL	neg32
+    0013C FDB7      SBRC	R27,7
+    0013D D052      RCALL	neg_R24_R27
+    0013E 2477      CLR	R7
+    0013F 2488      CLR	R8
+    00140 2499      CLR	R9
+    00141 24AA      CLR	R10
+    00142 24BB      CLR	R11
+    00143 D042      RCALL	tst_R16_R19
+    00144 F0C1      BEQ	0x015D
+    00145 D045      RCALL	tst_R24_R27
+    00146 F0B1      BEQ	0x015D
+    00147 E2E8      LDI	R30,0x28
+    00148 0F00      LSL	R16
+    00149 1F11      ROL	R17
+    0014A 1F22      ROL	R18
+    0014B 1F33      ROL	R19
+    0014C 1C77      ROL	R7
+    0014D 1C88      ROL	R8
+    0014E 1C99      ROL	R9
+    0014F 1CAA      ROL	R10
+    00150 1CBB      ROL	R11
+    00151 1688      CP	R8,R24
+    00152 0699      CPC	R9,R25
+    00153 06AA      CPC	R10,R26
+    00154 06BB      CPC	R11,R27
+    00155 F028      BCS	0x015B
+    00156 1A88      SUB	R8,R24
+    00157 0A99      SBC	R9,R25
+    00158 0AAA      SBC	R10,R26
+    00159 0ABB      SBC	R11,R27
+    0015A 9503      INC	R16
+    0015B 95EA      DEC	R30
+    0015C F759      BNE	0x0148
+    0015D F426      BRTC	0x0162
+    0015E 2D08      MOV	R16,R8
+    0015F 2D19      MOV	R17,R9
+    00160 2D2A      MOV	R18,R10
+    00161 2D3B      MOV	R19,R11
+    00162 C013      RJMP	long_div_epilog
+long_div_prolog:
+    00163 927A      ST	-Y,R7
+    00164 928A      ST	-Y,R8
+    00165 929A      ST	-Y,R9
+    00166 92AA      ST	-Y,R10
+    00167 92BA      ST	-Y,R11
+    00168 92CA      ST	-Y,R12
+    00169 93EA      ST	-Y,R30
+    0016A 938A      ST	-Y,R24
+    0016B 939A      ST	-Y,R25
+    0016C 93AA      ST	-Y,R26
+    0016D 93BA      ST	-Y,R27
+    0016E 858B      LDD	R24,Y+11
+    0016F 859C      LDD	R25,Y+12
+    00170 85AD      LDD	R26,Y+13
+    00171 85BE      LDD	R27,Y+14
+    00172 2EC3      MOV	R12,R19
+    00173 F00E      BRTS	0x0175
+    00174 26CB      EOR	R12,R27
+    00175 9508      RET
+long_div_epilog:
+    00176 FCC7      SBRC	R12,7
+    00177 940E 01DB CALL	neg32
+    00179 91B9      LD	R27,Y+
+    0017A 91A9      LD	R26,Y+
+    0017B 9199      LD	R25,Y+
+    0017C 9189      LD	R24,Y+
+    0017D 91E9      LD	R30,Y+
+    0017E 90C9      LD	R12,Y+
+    0017F 90B9      LD	R11,Y+
+    00180 90A9      LD	R10,Y+
+    00181 9099      LD	R9,Y+
+    00182 9089      LD	R8,Y+
+    00183 9079      LD	R7,Y+
+    00184 9624      ADIW	R28,4
+    00185 9508      RET
+tst_R16_R19:
+    00186 2FE0      MOV	R30,R16
+    00187 2BE1      OR	R30,R17
+    00188 2BE2      OR	R30,R18
+    00189 2BE3      OR	R30,R19
+    0018A 9508      RET
+tst_R24_R27:
+    0018B 2FE8      MOV	R30,R24
+    0018C 2BE9      OR	R30,R25
+    0018D 2BEA      OR	R30,R26
+    0018E 2BEB      OR	R30,R27
+    0018F 9508      RET
+neg_R24_R27:
+    00190 9580      COM	R24
+    00191 9590      COM	R25
+    00192 95A0      COM	R26
+    00193 95B0      COM	R27
+    00194 5F8F      SUBI	R24,0xFF
+    00195 4F9F      SBCI	R25,0xFF
+    00196 4FAF      SBCI	R26,0xFF
+    00197 4FBF      SBCI	R27,0xFF
+    00198 9508      RET
+empy32u|empy32s:
+    00199 940E 01E4 CALL	long_prolog
+    0019B 927A      ST	-Y,R7
+    0019C 940E 01FD CALL	tstzero1
+    0019E F159      BEQ	0x01CA
+    0019F 2477      CLR	R7
+    001A0 940E 0203 CALL	tstzero2
+    001A2 F419      BNE	0x01A6
+    001A3 018C      MOVW	R16,R24
+    001A4 019D      MOVW	R18,R26
+    001A5 C024      RJMP	0x01CA
+    001A6 920A      ST	-Y,R0
+    001A7 921A      ST	-Y,R1
+    001A8 9F08      MUL	R16,R24
+    001A9 2CB0      MOV	R11,R0
+    001AA 2CA1      MOV	R10,R1
+    001AB 9F28      MUL	R18,R24
+    001AC 2C90      MOV	R9,R0
+    001AD 2C81      MOV	R8,R1
+    001AE 9F18      MUL	R17,R24
+    001AF 0CA0      ADD	R10,R0
+    001B0 1C91      ADC	R9,R1
+    001B1 1C87      ADC	R8,R7
+    001B2 9F09      MUL	R16,R25
+    001B3 0CA0      ADD	R10,R0
+    001B4 1C91      ADC	R9,R1
+    001B5 1C87      ADC	R8,R7
+    001B6 9F19      MUL	R17,R25
+    001B7 0C90      ADD	R9,R0
+    001B8 1C81      ADC	R8,R1
+    001B9 9F0A      MUL	R16,R26
+    001BA 0C90      ADD	R9,R0
+    001BB 1C81      ADC	R8,R1
+    001BC 9F38      MUL	R19,R24
+    001BD 0C80      ADD	R8,R0
+    001BE 9F29      MUL	R18,R25
+    001BF 0C80      ADD	R8,R0
+    001C0 9F1A      MUL	R17,R26
+    001C1 0C80      ADD	R8,R0
+    001C2 9F0B      MUL	R16,R27
+    001C3 0C80      ADD	R8,R0
+    001C4 9019      LD	R1,Y+
+    001C5 9009      LD	R0,Y+
+    001C6 2D0B      MOV	R16,R11
+    001C7 2D1A      MOV	R17,R10
+    001C8 2D29      MOV	R18,R9
+    001C9 2D38      MOV	R19,R8
+    001CA 9079      LD	R7,Y+
+    001CB 940C 01F2 JMP	long_epilog
+push_xgsetF00C:
+    001CD 937A      ST	-Y,R23
+    001CE 936A      ST	-Y,R22
+    001CF 935A      ST	-Y,R21
+    001D0 934A      ST	-Y,R20
+    001D1 92BA      ST	-Y,R11
+    001D2 92AA      ST	-Y,R10
+    001D3 9508      RET
+pop_xgsetF00C:
+    001D4 90A9      LD	R10,Y+
+    001D5 90B9      LD	R11,Y+
+    001D6 9149      LD	R20,Y+
+    001D7 9159      LD	R21,Y+
+    001D8 9169      LD	R22,Y+
+    001D9 9179      LD	R23,Y+
+    001DA 9508      RET
+neg32:
+    001DB 9500      COM	R16
+    001DC 9510      COM	R17
+    001DD 9520      COM	R18
+    001DE 9530      COM	R19
+    001DF 5F0F      SUBI	R16,0xFF
+    001E0 4F1F      SBCI	R17,0xFF
+    001E1 4F2F      SBCI	R18,0xFF
+    001E2 4F3F      SBCI	R19,0xFF
+    001E3 9508      RET
+long_prolog:
+    001E4 928A      ST	-Y,R8
+    001E5 929A      ST	-Y,R9
+    001E6 92AA      ST	-Y,R10
+    001E7 92BA      ST	-Y,R11
+    001E8 93EA      ST	-Y,R30
+    001E9 938A      ST	-Y,R24
+    001EA 939A      ST	-Y,R25
+    001EB 93AA      ST	-Y,R26
+    001EC 93BA      ST	-Y,R27
+    001ED 8589      LDD	R24,Y+9
+    001EE 859A      LDD	R25,Y+10
+    001EF 85AB      LDD	R26,Y+11
+    001F0 85BC      LDD	R27,Y+12
+    001F1 9508      RET
+long_epilog:
+    001F2 91B9      LD	R27,Y+
+    001F3 91A9      LD	R26,Y+
+    001F4 9199      LD	R25,Y+
+    001F5 9189      LD	R24,Y+
+    001F6 91E9      LD	R30,Y+
+    001F7 90B9      LD	R11,Y+
+    001F8 90A9      LD	R10,Y+
+    001F9 9099      LD	R9,Y+
+    001FA 9089      LD	R8,Y+
+    001FB 9624      ADIW	R28,4
+    001FC 9508      RET
+tstzero1:
+    001FD 27EE      CLR	R30
+    001FE 2BE0      OR	R30,R16
+    001FF 2BE1      OR	R30,R17
+    00200 2BE2      OR	R30,R18
+    00201 2BE3      OR	R30,R19
+    00202 9508      RET
+tstzero2:
+    00203 27EE      CLR	R30
+    00204 2BE8      OR	R30,R24
+    00205 2BE9      OR	R30,R25
+    00206 2BEA      OR	R30,R26
+    00207 2BEB      OR	R30,R27
+    00208 9508      RET

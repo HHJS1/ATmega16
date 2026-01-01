@@ -1,0 +1,226 @@
+                        .module PWM.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile PWM.c
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\PWM.c
+ 0000                   .dbfunc e PWM_Init _PWM_Init fV
+                        .even
+ 0000           _PWM_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 6
+ 0000           ; #include "PWM.h"
+ 0000           ; 
+ 0000           ; // 假设主频为4MHz
+ 0000           ; #define F_CPU 4000000UL
+ 0000           ; 
+ 0000           ; void PWM_Init(void) {
+ 0000                   .dbline 8
+ 0000           ;     // 设置PD5(OC1A)为输出
+ 0000           ;     DDRD |= (1 << DDD5);
+ 0000 8D9A              sbi 0x11,5
+ 0002                   .dbline 9
+ 0002           ;     PORTD &= ~(1 << PORTD5);
+ 0002 9598              cbi 0x12,5
+ 0004                   .dbline 12
+ 0004           ; 
+ 0004           ;     // 初始化定时器1，模式14，预分频1
+ 0004           ;     TCCR1A = (1 << COM1A1) | (1 << WGM11);
+ 0004 82E8              ldi R24,130
+ 0006 8FBD              out 0x2f,R24
+ 0008                   .dbline 13
+ 0008           ;     TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10);
+ 0008 89E1              ldi R24,25
+ 000A 8EBD              out 0x2e,R24
+ 000C                   .dbline 16
+ 000C           ; 
+ 000C           ;     // 默认设置：频率1kHz，占空比50%
+ 000C           ;     PWM_SetFrequency(1000);
+ 000C 08EE              ldi R16,1000
+ 000E 13E0              ldi R17,3
+ 0010 02D0              xcall _PWM_SetFrequency
+ 0012                   .dbline 17
+ 0012           ;     PWM_SetDutyCycle(50);
+ 0012 02E3              ldi R16,50
+ 0014                   .dbline -2
+ 0014           L1:
+ 0014                   .dbline 0 ; func end
+ 0014 3BC0              xjmp _PWM_SetDutyCycle
+ 0016                   .dbend
+ 0016                   .dbfunc e PWM_SetFrequency _PWM_SetFrequency fV
+ 0016           ;      icr_value -> y+0
+ 0016           ;      frequency -> R10,R11
+                        .even
+ 0016           _PWM_SetFrequency::
+ 0016 0E940000          xcall push_xgsetF00C
+ 001A 5801              movw R10,R16
+ 001C 2497              sbiw R28,4
+ 001E                   .dbline -1
+ 001E                   .dbline 20
+ 001E           ; }
+ 001E           ; 
+ 001E           ; void PWM_SetFrequency(uint16_t frequency) {
+ 001E                   .dbline 22
+ 001E           ;     // 计算ICR1的值：ICR1 = (F_CPU / (预分频 * frequency)) - 1
+ 001E           ;     uint32_t icr_value = (F_CPU / frequency) - 1;
+ 001E 1501              movw R2,R10
+ 0020 4424              clr R4
+ 0022 5524              clr R5
+ 0024 40E0              ldi R20,0
+ 0026 59E0              ldi R21,9
+ 0028 6DE3              ldi R22,61
+ 002A 70E0              ldi R23,0
+ 002C 5A92              st -y,R5
+ 002E 4A92              st -y,R4
+ 0030 3A92              st -y,R3
+ 0032 2A92              st -y,R2
+ 0034 8A01              movw R16,R20
+ 0036 9B01              movw R18,R22
+ 0038 0E940000          xcall div32u
+ 003C 41E0              ldi R20,1
+ 003E 50E0              ldi R21,0
+ 0040 60E0              ldi R22,0
+ 0042 70E0              ldi R23,0
+ 0044 1801              movw R2,R16
+ 0046 2901              movw R4,R18
+ 0048 241A              sub R2,R20
+ 004A 350A              sbc R3,R21
+ 004C 460A              sbc R4,R22
+ 004E 570A              sbc R5,R23
+ 0050 2882              std y+0,R2
+ 0052 3982              std y+1,R3
+ 0054 4A82              std y+2,R4
+ 0056 5B82              std y+3,R5
+ 0058                   .dbline 25
+ 0058           ; 
+ 0058           ;     // 确保ICR1的值在16位范围内
+ 0058           ;     if (icr_value > 65535) {
+ 0058 4FEF              ldi R20,255
+ 005A 5FEF              ldi R21,255
+ 005C 60E0              ldi R22,0
+ 005E 70E0              ldi R23,0
+ 0060 2880              ldd R2,y+0
+ 0062 3980              ldd R3,y+1
+ 0064 4A80              ldd R4,y+2
+ 0066 5B80              ldd R5,y+3
+ 0068 4215              cp R20,R2
+ 006A 5305              cpc R21,R3
+ 006C 6405              cpc R22,R4
+ 006E 7505              cpc R23,R5
+ 0070 30F4              brsh L3
+ 0072           X0:
+ 0072                   .dbline 25
+ 0072                   .dbline 26
+ 0072           ;         icr_value = 65535;
+ 0072 8FEF              ldi R24,255
+ 0074 8883              std y+0,R24
+ 0076 8983              std y+1,R24
+ 0078 80E0              ldi R24,0
+ 007A 8A83              std y+2,R24
+ 007C 8B83              std y+3,R24
+ 007E                   .dbline 27
+ 007E           ;     }
+ 007E           L3:
+ 007E                   .dbline 29
+ 007E           ; 
+ 007E           ;     ICR1 = (uint16_t)icr_value;
+ 007E 2880              ldd R2,y+0
+ 0080 3980              ldd R3,y+1
+ 0082 37BC              out 0x27,R3
+ 0084 26BC              out 0x26,R2
+ 0086                   .dbline -2
+ 0086           L2:
+ 0086                   .dbline 0 ; func end
+ 0086 2496              adiw R28,4
+ 0088 0C940000          xjmp pop_xgsetF00C
+ 008C                   .dbsym l icr_value 0 l
+ 008C                   .dbsym r frequency 10 s
+ 008C                   .dbend
+ 008C                   .dbfunc e PWM_SetDutyCycle _PWM_SetDutyCycle fV
+ 008C           ;      ocr_value -> y+0
+ 008C           ;     duty_cycle -> R10
+                        .even
+ 008C           _PWM_SetDutyCycle::
+ 008C 0E940000          xcall push_xgsetF00C
+ 0090 A02E              mov R10,R16
+ 0092 2497              sbiw R28,4
+ 0094                   .dbline -1
+ 0094                   .dbline 32
+ 0094           ; }
+ 0094           ; 
+ 0094           ; void PWM_SetDutyCycle(uint8_t duty_cycle) {
+ 0094                   .dbline 34
+ 0094           ;     // 计算OCR1A的值：OCR1A = (ICR1 * duty_cycle) / 100
+ 0094           ;     uint32_t ocr_value = ((uint32_t)ICR1 * duty_cycle) / 100;
+ 0094 2A2C              mov R2,R10
+ 0096 3324              clr R3
+ 0098 4424              clr R4
+ 009A 5524              clr R5
+ 009C 06B5              in R16,0x26
+ 009E 17B5              in R17,0x27
+ 00A0 2227              clr R18
+ 00A2 3327              clr R19
+ 00A4 5A92              st -y,R5
+ 00A6 4A92              st -y,R4
+ 00A8 3A92              st -y,R3
+ 00AA 2A92              st -y,R2
+ 00AC 0E940000          xcall empy32u
+ 00B0 44E6              ldi R20,100
+ 00B2 50E0              ldi R21,0
+ 00B4 60E0              ldi R22,0
+ 00B6 70E0              ldi R23,0
+ 00B8 7A93              st -y,R23
+ 00BA 6A93              st -y,R22
+ 00BC 5A93              st -y,R21
+ 00BE 4A93              st -y,R20
+ 00C0 0E940000          xcall div32u
+ 00C4 0883              std y+0,R16
+ 00C6 1983              std y+1,R17
+ 00C8 2A83              std y+2,R18
+ 00CA 3B83              std y+3,R19
+ 00CC                   .dbline 37
+ 00CC           ; 
+ 00CC           ;     // 确保OCR1A不超过ICR1
+ 00CC           ;     if (ocr_value > ICR1) {
+ 00CC 26B4              in R2,0x26
+ 00CE 37B4              in R3,0x27
+ 00D0 4424              clr R4
+ 00D2 5524              clr R5
+ 00D4 6880              ldd R6,y+0
+ 00D6 7980              ldd R7,y+1
+ 00D8 8A80              ldd R8,y+2
+ 00DA 9B80              ldd R9,y+3
+ 00DC 2614              cp R2,R6
+ 00DE 3704              cpc R3,R7
+ 00E0 4804              cpc R4,R8
+ 00E2 5904              cpc R5,R9
+ 00E4 40F4              brsh L6
+ 00E6           X1:
+ 00E6                   .dbline 37
+ 00E6                   .dbline 38
+ 00E6           ;         ocr_value = ICR1;
+ 00E6 26B4              in R2,0x26
+ 00E8 37B4              in R3,0x27
+ 00EA 4424              clr R4
+ 00EC 5524              clr R5
+ 00EE 2882              std y+0,R2
+ 00F0 3982              std y+1,R3
+ 00F2 4A82              std y+2,R4
+ 00F4 5B82              std y+3,R5
+ 00F6                   .dbline 39
+ 00F6           ;     }
+ 00F6           L6:
+ 00F6                   .dbline 41
+ 00F6           ; 
+ 00F6           ;     OCR1A = (uint16_t)ocr_value;
+ 00F6 2880              ldd R2,y+0
+ 00F8 3980              ldd R3,y+1
+ 00FA 3BBC              out 0x2b,R3
+ 00FC 2ABC              out 0x2a,R2
+ 00FE                   .dbline -2
+ 00FE           L5:
+ 00FE                   .dbline 0 ; func end
+ 00FE 2496              adiw R28,4
+ 0100 0C940000          xjmp pop_xgsetF00C
+ 0104                   .dbsym l ocr_value 0 l
+ 0104                   .dbsym r duty_cycle 10 c
+ 0104                   .dbend
+ 0104           ; }

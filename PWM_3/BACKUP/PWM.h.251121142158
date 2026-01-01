@@ -1,0 +1,24 @@
+#ifndef PWM_H
+#define PWM_H
+
+#include <iom16v.h>
+
+// 类型定义
+typedef unsigned char uint8_t;
+typedef unsigned short uint16_t;
+typedef unsigned long uint32_t;
+
+// 函数声明
+void PWM_Init(void);
+void PWM_SetFrequency(uint16_t frequency);
+void PWM_SetDutyCycle(uint8_t duty_cycle);
+void PWM_SetFrequencyAndDuty(uint16_t frequency, uint8_t duty_cycle);
+void PWM_Enable(void);
+void PWM_Disable(void);
+uint16_t PWM_GetCurrentFrequency(void);
+uint8_t PWM_GetCurrentDutyCycle(void);
+
+// 默认CPU频率 (根据实际情况修改)
+#define F_CPU 4000000UL
+
+#endif

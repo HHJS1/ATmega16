@@ -1,0 +1,232 @@
+Interrupt Vectors
+    00000 940C 002A JMP	__text_start|__start
+
+Program Code (text area)
+__text_start|__start:
+    0002A E5CF      LDI	R28,0x5F
+    0002B E0D4      LDI	R29,4
+    0002C BFCD      OUT	0x3D,R28
+    0002D BFDE      OUT	0x3E,R29
+    0002E 51CE      SUBI	R28,0x1E
+    0002F 40D0      SBCI	R29,0
+    00030 EA0A      LDI	R16,0xAA
+    00031 8308      ST	Y,R16
+    00032 2400      CLR	R0
+    00033 E6E0      LDI	R30,0x60
+    00034 E0F0      LDI	R31,0
+    00035 E010      LDI	R17,0
+    00036 36E0      CPI	R30,0x60
+    00037 07F1      CPC	R31,R17
+    00038 F011      BEQ	0x003B
+    00039 9201      ST	Z+,R0
+    0003A CFFB      RJMP	0x0036
+    0003B 8300      ST	Z,R16
+    0003C E5E4      LDI	R30,0x54
+    0003D E0F0      LDI	R31,0
+    0003E E6A0      LDI	R26,0x60
+    0003F E0B0      LDI	R27,0
+    00040 E010      LDI	R17,0
+    00041 E000      LDI	R16,0
+    00042 BF0B      OUT	0x3B,R16
+    00043 35E4      CPI	R30,0x54
+    00044 07F1      CPC	R31,R17
+    00045 F021      BEQ	0x004A
+    00046 95C8      LPM
+    00047 9631      ADIW	R30,1
+    00048 920D      ST	X+,R0
+    00049 CFF9      RJMP	0x0043
+    0004A 940E 007F CALL	_main
+_exit:
+    0004C CFFF      RJMP	_exit
+FILE: F:\daima\AVR\ATmega16\PWM\PWM.c
+(0001) #include <iom16v.h>
+(0002) 
+(0003) typedef unsigned char uint8_t;
+(0004) typedef unsigned short uint16_t;
+(0005) typedef unsigned long uint32_t;
+(0006) typedef char int8_t;
+(0007) typedef short int16_t;
+(0008) typedef long int32_t;
+(0009) 
+(0010) 
+(0011) 
+(0012) void init_ports(void) {
+(0013)     // 明确设置PD4(OC1B)和PD5(OC1A)为输出
+(0014)     DDRD |= (1 << DDD5);
+_init_ports:
+    0004D 9A8D      SBI	0x11,5
+(0015)     // 初始化为低电平
+(0016)     PORTD &= ~(1 << PORTD5);
+    0004E 9895      CBI	0x12,5
+    0004F 9508      RET
+(0017) }
+(0018) 
+(0019) void init_PWM(void) {
+(0020)     // 完全停止定时器1
+(0021)     TCCR1A = 0;
+_init_PWM:
+    00050 2422      CLR	R2
+    00051 BC2F      OUT	0x2F,R2
+(0022)     TCCR1B = 0;
+    00052 BC2E      OUT	0x2E,R2
+(0023)     
+(0024)     // 配置TCCR1A: COM1A1=1, COM1A0=0 (非反相PWM)
+(0025)     // WGM11=1, WGM10=0 (与TCCR1B配合使用模式14)
+(0026)     TCCR1A = (1 << COM1A1)  | (1 << WGM11);
+    00053 E882      LDI	R24,0x82
+    00054 BD8F      OUT	0x2F,R24
+(0027)     
+(0028)     // 配置TCCR1B: WGM13=1, WGM12=1 (模式14), CS10=1 (无分频)
+(0029)     TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10);
+    00055 E189      LDI	R24,0x19
+    00056 BD8E      OUT	0x2E,R24
+(0030)     
+(0031)     // 设置PWM周期 (ICR1 = TOP值)
+(0032)     ICR1 = 3999;  // 
+    00057 E98F      LDI	R24,0x9F
+    00058 E09F      LDI	R25,0xF
+    00059 BD97      OUT	0x27,R25
+    0005A BD86      OUT	0x26,R24
+(0033)     
+(0034)     // 设置初始占空比 (50%)
+(0035)     OCR1A = 1999;  // OC1A占空比
+    0005B EC8F      LDI	R24,0xCF
+    0005C E097      LDI	R25,7
+    0005D BD9B      OUT	0x2B,R25
+    0005E BD8A      OUT	0x2A,R24
+    0005F 9508      RET
+_Set_PWM:
+  duty                 --> R10
+  fre                  --> R12
+    00060 92AA      ST	-Y,R10
+    00061 92CA      ST	-Y,R12
+    00062 2EA2      MOV	R10,R18
+    00063 2EC0      MOV	R12,R16
+(0036) }
+(0037) 
+(0038) void Set_PWM(int8_t fre,int8_t duty){
+(0039) 
+(0040) 	 ICR1 = (4000/fre)-1;
+    00064 2D2C      MOV	R18,R12
+    00065 2733      CLR	R19
+    00066 EA00      LDI	R16,0xA0
+    00067 E01F      LDI	R17,0xF
+    00068 940E 008A CALL	div16s
+    0006A 01C8      MOVW	R24,R16
+    0006B 9701      SBIW	R24,1
+    0006C BD97      OUT	0x27,R25
+    0006D BD86      OUT	0x26,R24
+(0041) 	 OCR1A =  (ICR1*duty/100)-1;
+    0006E 2D2A      MOV	R18,R10
+    0006F 2733      CLR	R19
+    00070 B506      IN	R16,0x26
+    00071 B517      IN	R17,0x27
+    00072 940E 00C0 CALL	empy16s
+    00074 E624      LDI	R18,0x64
+    00075 E030      LDI	R19,0
+    00076 940E 00A6 CALL	div16u
+    00078 01C8      MOVW	R24,R16
+    00079 9701      SBIW	R24,1
+    0007A BD9B      OUT	0x2B,R25
+    0007B BD8A      OUT	0x2A,R24
+    0007C 90C9      LD	R12,Y+
+    0007D 90A9      LD	R10,Y+
+    0007E 9508      RET
+(0042) 	 		   
+(0043) }
+(0044) 
+(0045) 
+(0046) 
+(0047) int main(void) {
+(0048)     init_ports();
+_main:
+    0007F DFCD      RCALL	_init_ports
+(0049)     init_PWM();
+    00080 DFCF      RCALL	_init_PWM
+(0050)     Set_PWM(5,10);
+    00081 E02A      LDI	R18,0xA
+    00082 E005      LDI	R16,5
+    00083 DFDC      RCALL	_Set_PWM
+(0051)     while(1) {
+FILE: <library>
+    00084 CFFF      RJMP	0x0084
+    00085 9508      RET
+mod16s:
+    00086 9468      BSET	6
+    00087 92DA      ST	-Y,R13
+    00088 2ED1      MOV	R13,R17
+    00089 C004      RJMP	0x008E
+div16s:
+    0008A 94E8      BCLR	6
+    0008B 92DA      ST	-Y,R13
+    0008C 2ED1      MOV	R13,R17
+    0008D 26D3      EOR	R13,R19
+    0008E FF17      SBRS	R17,7
+    0008F C004      RJMP	0x0094
+    00090 9510      COM	R17
+    00091 9500      COM	R16
+    00092 5F0F      SUBI	R16,0xFF
+    00093 4F1F      SBCI	R17,0xFF
+    00094 FF37      SBRS	R19,7
+    00095 C004      RJMP	0x009A
+    00096 9530      COM	R19
+    00097 9520      COM	R18
+    00098 5F2F      SUBI	R18,0xFF
+    00099 4F3F      SBCI	R19,0xFF
+    0009A 940E 00A7 CALL	xdiv16u
+    0009C FED7      SBRS	R13,7
+    0009D C004      RJMP	0x00A2
+    0009E 9510      COM	R17
+    0009F 9500      COM	R16
+    000A0 5F0F      SUBI	R16,0xFF
+    000A1 4F1F      SBCI	R17,0xFF
+    000A2 90D9      LD	R13,Y+
+    000A3 9508      RET
+mod16u:
+    000A4 9468      BSET	6
+    000A5 C001      RJMP	xdiv16u
+div16u:
+    000A6 94E8      BCLR	6
+xdiv16u:
+    000A7 92EA      ST	-Y,R14
+    000A8 92FA      ST	-Y,R15
+    000A9 938A      ST	-Y,R24
+    000AA 24EE      CLR	R14
+    000AB 24FF      CLR	R15
+    000AC E180      LDI	R24,0x10
+    000AD 0F00      LSL	R16
+    000AE 1F11      ROL	R17
+    000AF 1CEE      ROL	R14
+    000B0 1CFF      ROL	R15
+    000B1 16E2      CP	R14,R18
+    000B2 06F3      CPC	R15,R19
+    000B3 F018      BCS	0x00B7
+    000B4 1AE2      SUB	R14,R18
+    000B5 0AF3      SBC	R15,R19
+    000B6 9503      INC	R16
+    000B7 958A      DEC	R24
+    000B8 F7A1      BNE	0x00AD
+    000B9 F416      BRTC	0x00BC
+    000BA 2D0E      MOV	R16,R14
+    000BB 2D1F      MOV	R17,R15
+    000BC 9189      LD	R24,Y+
+    000BD 90F9      LD	R15,Y+
+    000BE 90E9      LD	R14,Y+
+    000BF 9508      RET
+empy16s:
+    000C0 920A      ST	-Y,R0
+    000C1 921A      ST	-Y,R1
+    000C2 938A      ST	-Y,R24
+    000C3 939A      ST	-Y,R25
+    000C4 9F02      MUL	R16,R18
+    000C5 01C0      MOVW	R24,R0
+    000C6 9F12      MUL	R17,R18
+    000C7 0D90      ADD	R25,R0
+    000C8 9F03      MUL	R16,R19
+    000C9 0D90      ADD	R25,R0
+    000CA 018C      MOVW	R16,R24
+    000CB 9199      LD	R25,Y+
+    000CC 9189      LD	R24,Y+
+    000CD 9019      LD	R1,Y+
+    000CE 9009      LD	R0,Y+
+    000CF 9508      RET

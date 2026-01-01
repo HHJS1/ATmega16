@@ -1,0 +1,1047 @@
+                        .module adc.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile adc.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile adc.c
+ 0000           _adc_buffer_6::
+ 0000                   .blkb 2
+                        .area idata
+ 0000 0000              .word 0
+                        .area data(ram, con, rel)
+ 0002                   .dbfile adc.c
+ 0002                   .blkb 30
+                        .area idata
+ 0002 00000000000000000000      .word 0,0,0,0,0
+ 000C 00000000000000000000      .word 0,0,0,0,0
+ 0016 00000000000000000000      .byte 0,0,0,0,0,0,0,0,0,0
+                        .area data(ram, con, rel)
+ 0020                   .dbfile adc.c
+ 0020                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0020                   .dbsym e adc_buffer_6 _adc_buffer_6 A[32:16]s
+ 0020           _adc_buffer_7::
+ 0020                   .blkb 2
+                        .area idata
+ 0020 0000              .word 0
+                        .area data(ram, con, rel)
+ 0022                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0022                   .blkb 30
+                        .area idata
+ 0022 00000000000000000000      .word 0,0,0,0,0
+ 002C 00000000000000000000      .word 0,0,0,0,0
+ 0036 00000000000000000000      .byte 0,0,0,0,0,0,0,0,0,0
+                        .area data(ram, con, rel)
+ 0040                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0040                   .dbsym e adc_buffer_7 _adc_buffer_7 A[32:16]s
+ 0040           _adc_buffer_index::
+ 0040                   .blkb 1
+                        .area idata
+ 0040 00                .byte 0
+                        .area data(ram, con, rel)
+ 0041                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0041                   .dbsym e adc_buffer_index _adc_buffer_index c
+ 0041           _adc_ready::
+ 0041                   .blkb 1
+                        .area idata
+ 0041 00                .byte 0
+                        .area data(ram, con, rel)
+ 0042                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0042                   .dbsym e adc_ready _adc_ready c
+ 0042           _current_channel::
+ 0042                   .blkb 1
+                        .area idata
+ 0042 06                .byte 6
+                        .area data(ram, con, rel)
+ 0043                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0043                   .dbsym e current_channel _current_channel c
+ 0043           _adc_0::
+ 0043                   .blkb 14
+                        .area idata
+ 0043 4144435F303A202E202020205600      .byte 'A,'D,'C,95,48,58,32,46,32,32,32,32,'V,0
+                        .area data(ram, con, rel)
+ 0051                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0051                   .dbsym e adc_0 _adc_0 A[14:14]c
+ 0051           _adc_1::
+ 0051                   .blkb 14
+                        .area idata
+ 0051 4144435F313A202E202020205600      .byte 'A,'D,'C,95,49,58,32,46,32,32,32,32,'V,0
+                        .area data(ram, con, rel)
+ 005F                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 005F                   .dbsym e adc_1 _adc_1 A[14:14]c
+ 005F           _ASCII::
+ 005F                   .blkb 2
+                        .area idata
+ 005F 3031              .byte 48,49
+                        .area data(ram, con, rel)
+ 0061                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0061                   .blkb 2
+                        .area idata
+ 0061 3233              .byte 50,51
+                        .area data(ram, con, rel)
+ 0063                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0063                   .blkb 2
+                        .area idata
+ 0063 3435              .byte 52,53
+                        .area data(ram, con, rel)
+ 0065                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0065                   .blkb 2
+                        .area idata
+ 0065 3637              .byte 54,55
+                        .area data(ram, con, rel)
+ 0067                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0067                   .blkb 2
+                        .area idata
+ 0067 3839              .byte 56,57
+                        .area data(ram, con, rel)
+ 0069                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0069                   .blkb 2
+                        .area idata
+ 0069 4142              .byte 'A,'B
+                        .area data(ram, con, rel)
+ 006B                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 006B                   .blkb 2
+                        .area idata
+ 006B 4344              .byte 'C,'D
+                        .area data(ram, con, rel)
+ 006D                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 006D                   .blkb 2
+                        .area idata
+ 006D 4546              .byte 'E,'F
+                        .area data(ram, con, rel)
+ 006F                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 006F                   .dbsym e ASCII _ASCII A[16:16]c
+ 006F           _disbuf::
+ 006F                   .blkb 2
+                        .area idata
+ 006F 0000              .byte 0,0
+                        .area data(ram, con, rel)
+ 0071                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0071                   .blkb 2
+                        .area idata
+ 0071 0000              .byte 0,0
+                        .area data(ram, con, rel)
+ 0073                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0073                   .blkb 1
+                        .area idata
+ 0073 00                .byte 0
+                        .area data(ram, con, rel)
+ 0074                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0074                   .dbsym e disbuf _disbuf A[5:5]c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0000                   .dbfunc e ADC_Dual_Init _ADC_Dual_Init fV
+                        .even
+ 0000           _ADC_Dual_Init::
+ 0000 2497              sbiw R28,4
+ 0002                   .dbline -1
+ 0002                   .dbline 16
+ 0002           ; #include "adc.h"
+ 0002           ; 
+ 0002           ; // 全局变量定义
+ 0002           ; uint16_t adc_buffer_6[ADC_BUFFER_SIZE] = {0};
+ 0002           ; uint16_t adc_buffer_7[ADC_BUFFER_SIZE] = {0};
+ 0002           ; uint8_t adc_buffer_index = 0;
+ 0002           ; uint8_t adc_ready = 0;
+ 0002           ; uint8_t current_channel = ADC_CH6;  // 从通道6开始
+ 0002           ; 
+ 0002           ; uint8_t adc_0[]={"ADC_0: .    V"};    
+ 0002           ; uint8_t adc_1[]={"ADC_1: .    V"};    
+ 0002           ; uint8_t ASCII[] =    {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'};        
+ 0002           ; uint8_t       disbuf[5]={0,0,0,0,0};   
+ 0002           ; // ADC双通道初始化
+ 0002           ; void ADC_Dual_Init(void)
+ 0002           ; {
+ 0002                   .dbline 18
+ 0002           ; 
+ 0002           ;       DDRA = 0xff;
+ 0002 8FEF              ldi R24,255
+ 0004 8ABB              out 0x1a,R24
+ 0006                   .dbline 19
+ 0006           ;       PORTA = 0xff;
+ 0006 8BBB              out 0x1b,R24
+ 0008                   .dbline 21
+ 0008           ;       
+ 0008           ;       DDRB |= 0xff;
+ 0008 87B3              in R24,0x17
+ 000A 8F6F              ori R24,255
+ 000C 87BB              out 0x17,R24
+ 000E                   .dbline 22
+ 000E           ;       PORTB = 0xff;
+ 000E 8FEF              ldi R24,255
+ 0010 88BB              out 0x18,R24
+ 0012                   .dbline 24
+ 0012           ;       
+ 0012           ;       CLI();//关闭所有中断
+ 0012 F894              cli
+ 0014                   .dbline 28
+ 0014           ;     // 等待电源稳定
+ 0014           ;     //uint32_t i;
+ 0014           ;     //for(i = 0; i < 10000; i++);
+ 0014           ;       s_ms(5000);
+ 0014 08E8              ldi R16,5000
+ 0016 13E1              ldi R17,19
+ 0018 0E940000          xcall _s_ms
+ 001C                   .dbline 29
+ 001C           ;       LcdInit();      //设置液晶显示器
+ 001C 0E940000          xcall _LcdInit
+ 0020                   .dbline 30
+ 0020           ;     WriteChar(1,0,13,adc_0);//显示
+ 0020 80E0              ldi R24,<_adc_0
+ 0022 90E0              ldi R25,>_adc_0
+ 0024 9B83              std y+3,R25
+ 0026 8A83              std y+2,R24
+ 0028 8DE0              ldi R24,13
+ 002A 90E0              ldi R25,0
+ 002C 9983              std y+1,R25
+ 002E 8883              std y+0,R24
+ 0030 2227              clr R18
+ 0032 01E0              ldi R16,1
+ 0034 0E940000          xcall _WriteChar
+ 0038                   .dbline 31
+ 0038           ;     WriteChar(2,0,13,adc_1);//显示
+ 0038 80E0              ldi R24,<_adc_1
+ 003A 90E0              ldi R25,>_adc_1
+ 003C 9B83              std y+3,R25
+ 003E 8A83              std y+2,R24
+ 0040 8DE0              ldi R24,13
+ 0042 90E0              ldi R25,0
+ 0044 9983              std y+1,R25
+ 0046 8883              std y+0,R24
+ 0048 2227              clr R18
+ 004A 02E0              ldi R16,2
+ 004C 0E940000          xcall _WriteChar
+ 0050                   .dbline 33
+ 0050           ;     // 禁用ADC
+ 0050           ;     ADCSRA = 0;
+ 0050 2224              clr R2
+ 0052 26B8              out 0x6,R2
+ 0054                   .dbline 37
+ 0054           ;     
+ 0054           ;     // 配置参考电压为AVCC(3.3V)，右对齐
+ 0054           ;     // REFS1:0 = 01 (AVCC参考)
+ 0054           ;     ADMUX = (1 << REFS0);
+ 0054 80E4              ldi R24,64
+ 0056 87B9              out 0x7,R24
+ 0058                   .dbline 41
+ 0058           ;     
+ 0058           ;     // 初始选择ADC6通道
+ 0058           ;     // MUX4:0 = 00110 (ADC6)
+ 0058           ;     ADMUX |= (1 << MUX2) | (1 << MUX1);
+ 0058 87B1              in R24,0x7
+ 005A 8660              ori R24,6
+ 005C 87B9              out 0x7,R24
+ 005E                   .dbline 44
+ 005E           ;     
+ 005E           ;     // 使能ADC，预分频128，使能ADC中断
+ 005E           ;     ADCSRA = (1 << ADEN) | (1 << ADIE) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
+ 005E 8FE8              ldi R24,143
+ 0060 86B9              out 0x6,R24
+ 0062                   .dbline 52
+ 0062           ;     
+ 0062           ;     // 禁用PA6和PA7的数字输入缓冲以降低噪声
+ 0062           ;     //DIDR |= (1 << ADC6D) | (1 << ADC7D);
+ 0062           ;     
+ 0062           ;     // 延时等待基准电压稳定
+ 0062           ;    // for(i = 0; i < 10000; i++);
+ 0062           ;     
+ 0062           ;    SEI();//开中断
+ 0062 7894              sei
+ 0064                   .dbline -2
+ 0064           L1:
+ 0064                   .dbline 0 ; func end
+ 0064 2496              adiw R28,4
+ 0066 0895              ret
+ 0068                   .dbend
+ 0068                   .dbfunc e ADC_StartDualConversion _ADC_StartDualConversion fV
+                        .even
+ 0068           _ADC_StartDualConversion::
+ 0068                   .dbline -1
+ 0068                   .dbline 58
+ 0068           ;    
+ 0068           ; }
+ 0068           ; 
+ 0068           ; // 开始双通道连续转换
+ 0068           ; void ADC_StartDualConversion(void)
+ 0068           ; {
+ 0068                   .dbline 60
+ 0068           ;     // 重置缓冲区
+ 0068           ;     adc_buffer_index = 0;
+ 0068 2224              clr R2
+ 006A 20924000          sts _adc_buffer_index,R2
+ 006E                   .dbline 61
+ 006E           ;     adc_ready = 0;
+ 006E 20924100          sts _adc_ready,R2
+ 0072                   .dbline 62
+ 0072           ;     current_channel = ADC_CH6;
+ 0072 86E0              ldi R24,6
+ 0074 80934200          sts _current_channel,R24
+ 0078                   .dbline 65
+ 0078           ;     
+ 0078           ;     // 选择初始通道 (ADC6)
+ 0078           ;     ADMUX = (ADMUX & 0xF0) | (1 << MUX2) | (1 << MUX1);
+ 0078 87B1              in R24,0x7
+ 007A 807F              andi R24,240
+ 007C 8660              ori R24,6
+ 007E 87B9              out 0x7,R24
+ 0080                   .dbline 68
+ 0080           ;     
+ 0080           ;     // 开始第一次转换
+ 0080           ;     ADCSRA |= (1 << ADSC);
+ 0080 369A              sbi 0x6,6
+ 0082                   .dbline -2
+ 0082           L2:
+ 0082                   .dbline 0 ; func end
+ 0082 0895              ret
+ 0084                   .dbend
+ 0084                   .dbfunc e ADC_StopDualConversion _ADC_StopDualConversion fV
+                        .even
+ 0084           _ADC_StopDualConversion::
+ 0084                   .dbline -1
+ 0084                   .dbline 73
+ 0084           ; }
+ 0084           ; 
+ 0084           ; // 停止双通道连续转换
+ 0084           ; void ADC_StopDualConversion(void)
+ 0084           ; {
+ 0084                   .dbline 75
+ 0084           ;     // 禁用ADC中断
+ 0084           ;     ADCSRA &= ~(1 << ADIE);
+ 0084 3398              cbi 0x6,3
+ 0086                   .dbline -2
+ 0086           L3:
+ 0086                   .dbline 0 ; func end
+ 0086 0895              ret
+ 0088                   .dbend
+ 0088                   .dbfunc e ADC_DataReady _ADC_DataReady fc
+                        .even
+ 0088           _ADC_DataReady::
+ 0088                   .dbline -1
+ 0088                   .dbline 80
+ 0088           ; }
+ 0088           ; 
+ 0088           ; // 检查是否有新数据
+ 0088           ; uint8_t ADC_DataReady(void)
+ 0088           ; {
+ 0088                   .dbline 81
+ 0088           ;     if (adc_ready)
+ 0088 20904100          lds R2,_adc_ready
+ 008C 2220              tst R2
+ 008E 29F0              breq L5
+ 0090           X0:
+ 0090                   .dbline 82
+ 0090           ;     {
+ 0090                   .dbline 83
+ 0090           ;         adc_ready = 0;
+ 0090 2224              clr R2
+ 0092 20924100          sts _adc_ready,R2
+ 0096                   .dbline 84
+ 0096           ;         return 1;
+ 0096 01E0              ldi R16,1
+ 0098 01C0              xjmp L4
+ 009A           L5:
+ 009A                   .dbline 86
+ 009A           ;     }
+ 009A           ;     return 0;
+ 009A 0027              clr R16
+ 009C                   .dbline -2
+ 009C           L4:
+ 009C                   .dbline 0 ; func end
+ 009C 0895              ret
+ 009E                   .dbend
+ 009E                   .dbfunc e ADC_GetAverage_6 _ADC_GetAverage_6 fs
+ 009E           ;            sum -> y+0
+ 009E           ;              i -> R20
+                        .even
+ 009E           _ADC_GetAverage_6::
+ 009E 4A93              st -y,R20
+ 00A0 2497              sbiw R28,4
+ 00A2                   .dbline -1
+ 00A2                   .dbline 91
+ 00A2           ; }
+ 00A2           ; 
+ 00A2           ; // 获取通道6的平均值
+ 00A2           ; uint16_t ADC_GetAverage_6(void)
+ 00A2           ; {
+ 00A2                   .dbline 92
+ 00A2           ;     uint32_t sum = 0;
+ 00A2 80E0              ldi R24,0
+ 00A4 8883              std y+0,R24
+ 00A6 8983              std y+1,R24
+ 00A8 8A83              std y+2,R24
+ 00AA 8B83              std y+3,R24
+ 00AC                   .dbline 95
+ 00AC           ;     uint8_t i;
+ 00AC           ;     
+ 00AC           ;     for (i = 0; i < ADC_BUFFER_SIZE; i++)
+ 00AC 4427              clr R20
+ 00AE 19C0              xjmp L11
+ 00B0           L8:
+ 00B0                   .dbline 96
+ 00B0           ;     {
+ 00B0                   .dbline 97
+ 00B0           ;         sum += adc_buffer_6[i];
+ 00B0 80E0              ldi R24,<_adc_buffer_6
+ 00B2 90E0              ldi R25,>_adc_buffer_6
+ 00B4 E42F              mov R30,R20
+ 00B6 FF27              clr R31
+ 00B8 EE0F              lsl R30
+ 00BA FF1F              rol R31
+ 00BC E80F              add R30,R24
+ 00BE F91F              adc R31,R25
+ 00C0 2080              ldd R2,z+0
+ 00C2 3180              ldd R3,z+1
+ 00C4 4424              clr R4
+ 00C6 5524              clr R5
+ 00C8 6880              ldd R6,y+0
+ 00CA 7980              ldd R7,y+1
+ 00CC 8A80              ldd R8,y+2
+ 00CE 9B80              ldd R9,y+3
+ 00D0 620C              add R6,R2
+ 00D2 731C              adc R7,R3
+ 00D4 841C              adc R8,R4
+ 00D6 951C              adc R9,R5
+ 00D8 6882              std y+0,R6
+ 00DA 7982              std y+1,R7
+ 00DC 8A82              std y+2,R8
+ 00DE 9B82              std y+3,R9
+ 00E0                   .dbline 98
+ 00E0           ;     }
+ 00E0           L9:
+ 00E0                   .dbline 95
+ 00E0 4395              inc R20
+ 00E2           L11:
+ 00E2                   .dbline 95
+ 00E2 4031              cpi R20,16
+ 00E4 28F3              brlo L8
+ 00E6           X1:
+ 00E6                   .dbline 100
+ 00E6           ;     
+ 00E6           ;     return sum / ADC_BUFFER_SIZE;
+ 00E6 84E0              ldi R24,4
+ 00E8 90E0              ldi R25,0
+ 00EA 0881              ldd R16,y+0
+ 00EC 1981              ldd R17,y+1
+ 00EE 2A81              ldd R18,y+2
+ 00F0 3B81              ldd R19,y+3
+ 00F2 8A93              st -y,R24
+ 00F4 0E940000          xcall lsr32
+ 00F8                   .dbline -2
+ 00F8           L7:
+ 00F8                   .dbline 0 ; func end
+ 00F8 2496              adiw R28,4
+ 00FA 4991              ld R20,y+
+ 00FC 0895              ret
+ 00FE                   .dbsym l sum 0 l
+ 00FE                   .dbsym r i 20 c
+ 00FE                   .dbend
+ 00FE                   .dbfunc e ADC_GetAverage_7 _ADC_GetAverage_7 fs
+ 00FE           ;            sum -> y+0
+ 00FE           ;              i -> R20
+                        .even
+ 00FE           _ADC_GetAverage_7::
+ 00FE 4A93              st -y,R20
+ 0100 2497              sbiw R28,4
+ 0102                   .dbline -1
+ 0102                   .dbline 105
+ 0102           ; }
+ 0102           ; 
+ 0102           ; // 获取通道7的平均值
+ 0102           ; uint16_t ADC_GetAverage_7(void)
+ 0102           ; {
+ 0102                   .dbline 106
+ 0102           ;     uint32_t sum = 0;
+ 0102 80E0              ldi R24,0
+ 0104 8883              std y+0,R24
+ 0106 8983              std y+1,R24
+ 0108 8A83              std y+2,R24
+ 010A 8B83              std y+3,R24
+ 010C                   .dbline 109
+ 010C           ;     uint8_t i;
+ 010C           ;     
+ 010C           ;     for (i = 0; i < ADC_BUFFER_SIZE; i++)
+ 010C 4427              clr R20
+ 010E 19C0              xjmp L16
+ 0110           L13:
+ 0110                   .dbline 110
+ 0110           ;     {
+ 0110                   .dbline 111
+ 0110           ;         sum += adc_buffer_7[i];
+ 0110 80E0              ldi R24,<_adc_buffer_7
+ 0112 90E0              ldi R25,>_adc_buffer_7
+ 0114 E42F              mov R30,R20
+ 0116 FF27              clr R31
+ 0118 EE0F              lsl R30
+ 011A FF1F              rol R31
+ 011C E80F              add R30,R24
+ 011E F91F              adc R31,R25
+ 0120 2080              ldd R2,z+0
+ 0122 3180              ldd R3,z+1
+ 0124 4424              clr R4
+ 0126 5524              clr R5
+ 0128 6880              ldd R6,y+0
+ 012A 7980              ldd R7,y+1
+ 012C 8A80              ldd R8,y+2
+ 012E 9B80              ldd R9,y+3
+ 0130 620C              add R6,R2
+ 0132 731C              adc R7,R3
+ 0134 841C              adc R8,R4
+ 0136 951C              adc R9,R5
+ 0138 6882              std y+0,R6
+ 013A 7982              std y+1,R7
+ 013C 8A82              std y+2,R8
+ 013E 9B82              std y+3,R9
+ 0140                   .dbline 112
+ 0140           ;     }
+ 0140           L14:
+ 0140                   .dbline 109
+ 0140 4395              inc R20
+ 0142           L16:
+ 0142                   .dbline 109
+ 0142 4031              cpi R20,16
+ 0144 28F3              brlo L13
+ 0146           X2:
+ 0146                   .dbline 114
+ 0146           ;     
+ 0146           ;     return sum / ADC_BUFFER_SIZE;
+ 0146 84E0              ldi R24,4
+ 0148 90E0              ldi R25,0
+ 014A 0881              ldd R16,y+0
+ 014C 1981              ldd R17,y+1
+ 014E 2A81              ldd R18,y+2
+ 0150 3B81              ldd R19,y+3
+ 0152 8A93              st -y,R24
+ 0154 0E940000          xcall lsr32
+ 0158                   .dbline -2
+ 0158           L12:
+ 0158                   .dbline 0 ; func end
+ 0158 2496              adiw R28,4
+ 015A 4991              ld R20,y+
+ 015C 0895              ret
+ 015E                   .dbsym l sum 0 l
+ 015E                   .dbsym r i 20 c
+ 015E                   .dbend
+ 015E                   .dbfunc e ADC_Voltage_mV _ADC_Voltage_mV fl
+ 015E           ;      adc_value -> y+4
+                        .even
+ 015E           _ADC_Voltage_mV::
+ 015E 0E940000          xcall push_arg4
+ 0162 0E940000          xcall push_xgsetF000
+ 0166                   .dbline -1
+ 0166                   .dbline 119
+ 0166           ; }
+ 0166           ; 
+ 0166           ; // 将ADC值转换为电压（毫伏）
+ 0166           ; uint32_t ADC_Voltage_mV(uint32_t adc_value)
+ 0166           ; {
+ 0166                   .dbline 121
+ 0166           ;     // 电压(mV) = (ADC值 × 参考电压(mV)) / 1024
+ 0166           ;     return ((adc_value * ADC_REF_VOLTAGE) / 1024);
+ 0166 2C80              ldd R2,y+4
+ 0168 3D80              ldd R3,y+5
+ 016A 4E80              ldd R4,y+6
+ 016C 5F80              ldd R5,y+7
+ 016E 44EE              ldi R20,228
+ 0170 5CE0              ldi R21,12
+ 0172 60E0              ldi R22,0
+ 0174 70E0              ldi R23,0
+ 0176 5A92              st -y,R5
+ 0178 4A92              st -y,R4
+ 017A 3A92              st -y,R3
+ 017C 2A92              st -y,R2
+ 017E 8A01              movw R16,R20
+ 0180 9B01              movw R18,R22
+ 0182 0E940000          xcall empy32u
+ 0186 8AE0              ldi R24,10
+ 0188 90E0              ldi R25,0
+ 018A 8A93              st -y,R24
+ 018C 0E940000          xcall lsr32
+ 0190                   .dbline -2
+ 0190           L17:
+ 0190                   .dbline 0 ; func end
+ 0190 0E940000          xcall pop_xgsetF000
+ 0194 2496              adiw R28,4
+ 0196 0895              ret
+ 0198                   .dbsym l adc_value 4 l
+ 0198                   .dbend
+ 0198                   .dbfunc e ADC_Display _ADC_Display fV
+ 0198           ;              i -> y+2
+ 0198           ;     voltage_mv -> y+7
+ 0198           ;           hang -> R10
+                        .even
+ 0198           _ADC_Display::
+ 0198 3A93              st -y,r19
+ 019A 2A93              st -y,r18
+ 019C AA92              st -y,R10
+ 019E A02E              mov R10,R16
+ 01A0 2697              sbiw R28,6
+ 01A2                   .dbline -1
+ 01A2                   .dbline 127
+ 01A2           ;       
+ 01A2           ; }
+ 01A2           ; 
+ 01A2           ; 
+ 01A2           ; void ADC_Display(uint8_t hang,uint32_t voltage_mv)
+ 01A2           ; {
+ 01A2                   .dbline 129
+ 01A2           ;        
+ 01A2           ;         uint32_t i = voltage_mv;                        
+ 01A2 2F80              ldd R2,y+7
+ 01A4 3884              ldd R3,y+8
+ 01A6 4984              ldd R4,y+9
+ 01A8 5A84              ldd R5,y+10
+ 01AA 2A82              std y+2,R2
+ 01AC 3B82              std y+3,R3
+ 01AE 4C82              std y+4,R4
+ 01B0 5D82              std y+5,R5
+ 01B2                   .dbline 132
+ 01B2           ;         //disbuf[4]=i/10000;
+ 01B2           ;       //i=i%10000;
+ 01B2           ;       disbuf[3]=i/1000;
+ 01B2 88EE              ldi R24,232
+ 01B4 93E0              ldi R25,3
+ 01B6 A0E0              ldi R26,0
+ 01B8 B0E0              ldi R27,0
+ 01BA 0A81              ldd R16,y+2
+ 01BC 1B81              ldd R17,y+3
+ 01BE 2C81              ldd R18,y+4
+ 01C0 3D81              ldd R19,y+5
+ 01C2 BA93              st -y,R27
+ 01C4 AA93              st -y,R26
+ 01C6 9A93              st -y,R25
+ 01C8 8A93              st -y,R24
+ 01CA 0E940000          xcall div32u
+ 01CE 00937200          sts _disbuf+3,R16
+ 01D2                   .dbline 133
+ 01D2           ;       i=i%1000;
+ 01D2 88EE              ldi R24,232
+ 01D4 93E0              ldi R25,3
+ 01D6 A0E0              ldi R26,0
+ 01D8 B0E0              ldi R27,0
+ 01DA 0A81              ldd R16,y+2
+ 01DC 1B81              ldd R17,y+3
+ 01DE 2C81              ldd R18,y+4
+ 01E0 3D81              ldd R19,y+5
+ 01E2 BA93              st -y,R27
+ 01E4 AA93              st -y,R26
+ 01E6 9A93              st -y,R25
+ 01E8 8A93              st -y,R24
+ 01EA 0E940000          xcall mod32u
+ 01EE 0A83              std y+2,R16
+ 01F0 1B83              std y+3,R17
+ 01F2 2C83              std y+4,R18
+ 01F4 3D83              std y+5,R19
+ 01F6                   .dbline 134
+ 01F6           ;       disbuf[2]=i/100;
+ 01F6 84E6              ldi R24,100
+ 01F8 90E0              ldi R25,0
+ 01FA A0E0              ldi R26,0
+ 01FC B0E0              ldi R27,0
+ 01FE 0A81              ldd R16,y+2
+ 0200 1B81              ldd R17,y+3
+ 0202 2C81              ldd R18,y+4
+ 0204 3D81              ldd R19,y+5
+ 0206 BA93              st -y,R27
+ 0208 AA93              st -y,R26
+ 020A 9A93              st -y,R25
+ 020C 8A93              st -y,R24
+ 020E 0E940000          xcall div32u
+ 0212 00937100          sts _disbuf+2,R16
+ 0216                   .dbline 135
+ 0216           ;       i=i%100;
+ 0216 84E6              ldi R24,100
+ 0218 90E0              ldi R25,0
+ 021A A0E0              ldi R26,0
+ 021C B0E0              ldi R27,0
+ 021E 0A81              ldd R16,y+2
+ 0220 1B81              ldd R17,y+3
+ 0222 2C81              ldd R18,y+4
+ 0224 3D81              ldd R19,y+5
+ 0226 BA93              st -y,R27
+ 0228 AA93              st -y,R26
+ 022A 9A93              st -y,R25
+ 022C 8A93              st -y,R24
+ 022E 0E940000          xcall mod32u
+ 0232 0A83              std y+2,R16
+ 0234 1B83              std y+3,R17
+ 0236 2C83              std y+4,R18
+ 0238 3D83              std y+5,R19
+ 023A                   .dbline 136
+ 023A           ;         disbuf[1]=i/10;
+ 023A 8AE0              ldi R24,10
+ 023C 90E0              ldi R25,0
+ 023E A0E0              ldi R26,0
+ 0240 B0E0              ldi R27,0
+ 0242 0A81              ldd R16,y+2
+ 0244 1B81              ldd R17,y+3
+ 0246 2C81              ldd R18,y+4
+ 0248 3D81              ldd R19,y+5
+ 024A BA93              st -y,R27
+ 024C AA93              st -y,R26
+ 024E 9A93              st -y,R25
+ 0250 8A93              st -y,R24
+ 0252 0E940000          xcall div32u
+ 0256 00937000          sts _disbuf+1,R16
+ 025A                   .dbline 137
+ 025A           ;         i=i%10;
+ 025A 8AE0              ldi R24,10
+ 025C 90E0              ldi R25,0
+ 025E A0E0              ldi R26,0
+ 0260 B0E0              ldi R27,0
+ 0262 0A81              ldd R16,y+2
+ 0264 1B81              ldd R17,y+3
+ 0266 2C81              ldd R18,y+4
+ 0268 3D81              ldd R19,y+5
+ 026A BA93              st -y,R27
+ 026C AA93              st -y,R26
+ 026E 9A93              st -y,R25
+ 0270 8A93              st -y,R24
+ 0272 0E940000          xcall mod32u
+ 0276 0A83              std y+2,R16
+ 0278 1B83              std y+3,R17
+ 027A 2C83              std y+4,R18
+ 027C 3D83              std y+5,R19
+ 027E                   .dbline 138
+ 027E           ;         disbuf[0]=i;
+ 027E 2A80              ldd R2,y+2
+ 0280 3B80              ldd R3,y+3
+ 0282 4C80              ldd R4,y+4
+ 0284 5D80              ldd R5,y+5
+ 0286 20926F00          sts _disbuf,R2
+ 028A                   .dbline 140
+ 028A           ;         
+ 028A           ;         WriteNum(hang,6,ASCII[disbuf[3]]);
+ 028A 80E0              ldi R24,<_ASCII
+ 028C 90E0              ldi R25,>_ASCII
+ 028E E0917200          lds R30,_disbuf+3
+ 0292 FF27              clr R31
+ 0294 E80F              add R30,R24
+ 0296 F91F              adc R31,R25
+ 0298 2080              ldd R2,z+0
+ 029A 3324              clr R3
+ 029C 3982              std y+1,R3
+ 029E 2882              std y+0,R2
+ 02A0 26E0              ldi R18,6
+ 02A2 30E0              ldi R19,0
+ 02A4 0A2D              mov R16,R10
+ 02A6 1127              clr R17
+ 02A8 0E940000          xcall _WriteNum
+ 02AC                   .dbline 141
+ 02AC           ;         WriteNum(hang,8,ASCII[disbuf[2]]);
+ 02AC 80E0              ldi R24,<_ASCII
+ 02AE 90E0              ldi R25,>_ASCII
+ 02B0 E0917100          lds R30,_disbuf+2
+ 02B4 FF27              clr R31
+ 02B6 E80F              add R30,R24
+ 02B8 F91F              adc R31,R25
+ 02BA 2080              ldd R2,z+0
+ 02BC 3324              clr R3
+ 02BE 3982              std y+1,R3
+ 02C0 2882              std y+0,R2
+ 02C2 28E0              ldi R18,8
+ 02C4 30E0              ldi R19,0
+ 02C6 0A2D              mov R16,R10
+ 02C8 1127              clr R17
+ 02CA 0E940000          xcall _WriteNum
+ 02CE                   .dbline 142
+ 02CE           ;         WriteNum(hang,9,ASCII[disbuf[1]]);
+ 02CE 80E0              ldi R24,<_ASCII
+ 02D0 90E0              ldi R25,>_ASCII
+ 02D2 E0917000          lds R30,_disbuf+1
+ 02D6 FF27              clr R31
+ 02D8 E80F              add R30,R24
+ 02DA F91F              adc R31,R25
+ 02DC 2080              ldd R2,z+0
+ 02DE 3324              clr R3
+ 02E0 3982              std y+1,R3
+ 02E2 2882              std y+0,R2
+ 02E4 29E0              ldi R18,9
+ 02E6 30E0              ldi R19,0
+ 02E8 0A2D              mov R16,R10
+ 02EA 1127              clr R17
+ 02EC 0E940000          xcall _WriteNum
+ 02F0                   .dbline 143
+ 02F0           ;         WriteNum(hang,10,ASCII[disbuf[0]]);
+ 02F0 80E0              ldi R24,<_ASCII
+ 02F2 90E0              ldi R25,>_ASCII
+ 02F4 E0916F00          lds R30,_disbuf
+ 02F8 FF27              clr R31
+ 02FA E80F              add R30,R24
+ 02FC F91F              adc R31,R25
+ 02FE 2080              ldd R2,z+0
+ 0300 3324              clr R3
+ 0302 3982              std y+1,R3
+ 0304 2882              std y+0,R2
+ 0306 2AE0              ldi R18,10
+ 0308 30E0              ldi R19,0
+ 030A 0A2D              mov R16,R10
+ 030C 1127              clr R17
+ 030E 0E940000          xcall _WriteNum
+ 0312                   .dbline -2
+ 0312           L18:
+ 0312                   .dbline 0 ; func end
+ 0312 2696              adiw R28,6
+ 0314 A990              ld R10,y+
+ 0316 2296              adiw R28,2
+ 0318 0895              ret
+ 031A                   .dbsym l i 2 l
+ 031A                   .dbsym l voltage_mv 7 l
+ 031A                   .dbsym r hang 10 c
+ 031A                   .dbend
+ 031A                   .dbfunc e ADC_Dual_Display _ADC_Dual_Display fV
+ 031A           ;      voltage_7 -> R10,R11
+ 031A           ;    adc_value_7 -> R10,R11
+ 031A           ;      voltage_6 -> R10,R11
+ 031A           ;    adc_value_6 -> R10,R11
+                        .even
+ 031A           _ADC_Dual_Display::
+ 031A 0E940000          xcall push_xgset003C
+ 031E 2297              sbiw R28,2
+ 0320                   .dbline -1
+ 0320                   .dbline 150
+ 0320           ;         //WriteNum(1,11,ASCII[disbuf[0]]);
+ 0320           ; 
+ 0320           ; }
+ 0320           ; 
+ 0320           ; 
+ 0320           ; void ADC_Dual_Display(void)
+ 0320           ; {
+ 0320                   .dbline 153
+ 0320           ;        uint16_t adc_value_6, voltage_6;
+ 0320           ;        uint16_t adc_value_7, voltage_7;
+ 0320           ;        if (ADC_DataReady())
+ 0320 B3DE              xcall _ADC_DataReady
+ 0322 0023              tst R16
+ 0324 81F0              breq L26
+ 0326           X3:
+ 0326                   .dbline 154
+ 0326           ;         {
+ 0326                   .dbline 156
+ 0326           ;             // 获取通道6的平均值
+ 0326           ;             adc_value_6 = ADC_GetAverage_6();
+ 0326 BBDE              xcall _ADC_GetAverage_6
+ 0328 5801              movw R10,R16
+ 032A                   .dbline 159
+ 032A           ;             
+ 032A           ;             // 转换为电压值
+ 032A           ;             voltage_6 = ADC_Voltage_mV(adc_value_6);
+ 032A 8501              movw R16,R10
+ 032C 9601              movw R18,R12
+ 032E 2227              clr R18
+ 0330 3327              clr R19
+ 0332 15DF              xcall _ADC_Voltage_mV
+ 0334 5801              movw R10,R16
+ 0336                   .dbline 162
+ 0336           ;             
+ 0336           ;             // 显示电压值
+ 0336           ;             ADC_Display(1,voltage_6);
+ 0336 1501              movw R2,R10
+ 0338 4424              clr R4
+ 033A 5524              clr R5
+ 033C 4882              std y+0,R4
+ 033E 5982              std y+1,R5
+ 0340 9101              movw R18,R2
+ 0342 01E0              ldi R16,1
+ 0344 29DF              xcall _ADC_Display
+ 0346                   .dbline 163
+ 0346           ;         }
+ 0346           L26:
+ 0346                   .dbline 164
+ 0346           ;               if (ADC_DataReady())
+ 0346 A0DE              xcall _ADC_DataReady
+ 0348 A02E              mov R10,R16
+ 034A 0023              tst R16
+ 034C 81F0              breq L28
+ 034E           X4:
+ 034E                   .dbline 165
+ 034E           ;         {
+ 034E                   .dbline 167
+ 034E           ;             // 获取通道6的平均值
+ 034E           ;             adc_value_7 = ADC_GetAverage_7();
+ 034E D7DE              xcall _ADC_GetAverage_7
+ 0350 5801              movw R10,R16
+ 0352                   .dbline 170
+ 0352           ;             
+ 0352           ;             // 转换为电压值
+ 0352           ;             voltage_7 = ADC_Voltage_mV(adc_value_7);
+ 0352 8501              movw R16,R10
+ 0354 9601              movw R18,R12
+ 0356 2227              clr R18
+ 0358 3327              clr R19
+ 035A 01DF              xcall _ADC_Voltage_mV
+ 035C 5801              movw R10,R16
+ 035E                   .dbline 173
+ 035E           ;             
+ 035E           ;             // 显示电压值
+ 035E           ;             ADC_Display(2,voltage_7);
+ 035E 1501              movw R2,R10
+ 0360 4424              clr R4
+ 0362 5524              clr R5
+ 0364 4882              std y+0,R4
+ 0366 5982              std y+1,R5
+ 0368 9101              movw R18,R2
+ 036A 02E0              ldi R16,2
+ 036C 15DF              xcall _ADC_Display
+ 036E                   .dbline 174
+ 036E           ;         }
+ 036E           L28:
+ 036E                   .dbline -2
+ 036E           L25:
+ 036E                   .dbline 0 ; func end
+ 036E 2296              adiw R28,2
+ 0370 0C940000          xjmp pop_xgset003C
+ 0374                   .dbsym r voltage_7 10 s
+ 0374                   .dbsym r adc_value_7 10 s
+ 0374                   .dbsym r voltage_6 10 s
+ 0374                   .dbsym r adc_value_6 10 s
+ 0374                   .dbend
+                        .area vector(rom, abs)
+                        .org 56
+ 0038 0C94BA01          jmp _adc_isr
+                        .area text(rom, con, rel)
+ 0374                   .dbfile F:\daima\AVR\ATmega16\ADC\adc.c
+ 0374                   .dbfunc e adc_isr _adc_isr fV
+ 0374           ;      adc_value -> R16,R17
+                        .even
+ 0374           _adc_isr::
+ 0374 1A92              st -y,R1
+ 0376 2A92              st -y,R2
+ 0378 0A93              st -y,R16
+ 037A 1A93              st -y,R17
+ 037C 8A93              st -y,R24
+ 037E 9A93              st -y,R25
+ 0380 EA93              st -y,R30
+ 0382 FA93              st -y,R31
+ 0384 1FB6              IN R1,63
+ 0386 1A92              st -y,R1
+ 0388                   .dbline -1
+ 0388                   .dbline 183
+ 0388           ;         
+ 0388           ;         //delay_ms(100);  // 主循环延时
+ 0388           ; }
+ 0388           ; 
+ 0388           ; 
+ 0388           ; // ADC中断服务程序 - 双通道轮流采样
+ 0388           ; #pragma interrupt_handler adc_isr:iv_ADC 
+ 0388           ; void adc_isr(void)
+ 0388           ; {
+ 0388                   .dbline 184
+ 0388           ;     uint16_t adc_value = ADC;
+ 0388 04B1              in R16,0x4
+ 038A 15B1              in R17,0x5
+ 038C                   .dbline 187
+ 038C           ;     
+ 038C           ;     // 根据当前通道存储数据
+ 038C           ;     if (current_channel == ADC_CH6)
+ 038C 80914200          lds R24,_current_channel
+ 0390 8630              cpi R24,6
+ 0392 99F4              brne L31
+ 0394           X5:
+ 0394                   .dbline 188
+ 0394           ;     {
+ 0394                   .dbline 189
+ 0394           ;         adc_buffer_6[adc_buffer_index] = adc_value;
+ 0394 80E0              ldi R24,<_adc_buffer_6
+ 0396 90E0              ldi R25,>_adc_buffer_6
+ 0398 E0914000          lds R30,_adc_buffer_index
+ 039C FF27              clr R31
+ 039E EE0F              lsl R30
+ 03A0 FF1F              rol R31
+ 03A2 E80F              add R30,R24
+ 03A4 F91F              adc R31,R25
+ 03A6 1183              std z+1,R17
+ 03A8 0083              std z+0,R16
+ 03AA                   .dbline 192
+ 03AA           ;         
+ 03AA           ;         // 切换到通道7
+ 03AA           ;         current_channel = ADC_CH7;
+ 03AA 87E0              ldi R24,7
+ 03AC 80934200          sts _current_channel,R24
+ 03B0                   .dbline 193
+ 03B0           ;         ADMUX = (ADMUX & 0xF0) | (1 << MUX2) | (1 << MUX1) | (1 << MUX0);  // ADC7
+ 03B0 87B1              in R24,0x7
+ 03B2 807F              andi R24,240
+ 03B4 8760              ori R24,7
+ 03B6 87B9              out 0x7,R24
+ 03B8                   .dbline 194
+ 03B8           ;     }
+ 03B8 1FC0              xjmp L32
+ 03BA           L31:
+ 03BA                   .dbline 196
+ 03BA           ;     else
+ 03BA           ;     {
+ 03BA                   .dbline 197
+ 03BA           ;         adc_buffer_7[adc_buffer_index] = adc_value;
+ 03BA 80E0              ldi R24,<_adc_buffer_7
+ 03BC 90E0              ldi R25,>_adc_buffer_7
+ 03BE E0914000          lds R30,_adc_buffer_index
+ 03C2 FF27              clr R31
+ 03C4 EE0F              lsl R30
+ 03C6 FF1F              rol R31
+ 03C8 E80F              add R30,R24
+ 03CA F91F              adc R31,R25
+ 03CC 1183              std z+1,R17
+ 03CE 0083              std z+0,R16
+ 03D0                   .dbline 200
+ 03D0           ;         
+ 03D0           ;         // 切换到通道6
+ 03D0           ;         current_channel = ADC_CH6;
+ 03D0 86E0              ldi R24,6
+ 03D2 80934200          sts _current_channel,R24
+ 03D6                   .dbline 201
+ 03D6           ;         ADMUX = (ADMUX & 0xF0) | (1 << MUX2) | (1 << MUX1);  // ADC6
+ 03D6 87B1              in R24,0x7
+ 03D8 807F              andi R24,240
+ 03DA 8660              ori R24,6
+ 03DC 87B9              out 0x7,R24
+ 03DE                   .dbline 204
+ 03DE           ;         
+ 03DE           ;         // 增加缓冲区索引（每完成一对采样增加一次）
+ 03DE           ;         adc_buffer_index++;
+ 03DE 80914000          lds R24,_adc_buffer_index
+ 03E2 8F5F              subi R24,255    ; addi 1
+ 03E4 80934000          sts _adc_buffer_index,R24
+ 03E8                   .dbline 207
+ 03E8           ;         
+ 03E8           ;         // 如果缓冲区已满，重置索引并设置数据就绪标志
+ 03E8           ;         if (adc_buffer_index >= ADC_BUFFER_SIZE)
+ 03E8 8031              cpi R24,16
+ 03EA 30F0              brlo L33
+ 03EC           X6:
+ 03EC                   .dbline 208
+ 03EC           ;         {
+ 03EC                   .dbline 209
+ 03EC           ;             adc_buffer_index = 0;
+ 03EC 2224              clr R2
+ 03EE 20924000          sts _adc_buffer_index,R2
+ 03F2                   .dbline 210
+ 03F2           ;             adc_ready = 1;
+ 03F2 81E0              ldi R24,1
+ 03F4 80934100          sts _adc_ready,R24
+ 03F8                   .dbline 211
+ 03F8           ;         }
+ 03F8           L33:
+ 03F8                   .dbline 212
+ 03F8           ;     }
+ 03F8           L32:
+ 03F8                   .dbline 216
+ 03F8           ;       
+ 03F8           ;     //ADC_Display(ADC_Voltage_mV);
+ 03F8           ;     // 启动下一次转换
+ 03F8           ;     ADCSRA |= (1 << ADSC);
+ 03F8 369A              sbi 0x6,6
+ 03FA                   .dbline -2
+ 03FA           L30:
+ 03FA                   .dbline 0 ; func end
+ 03FA 1990              ld R1,y+
+ 03FC 1FBE              OUT 63,R1
+ 03FE F991              ld R31,y+
+ 0400 E991              ld R30,y+
+ 0402 9991              ld R25,y+
+ 0404 8991              ld R24,y+
+ 0406 1991              ld R17,y+
+ 0408 0991              ld R16,y+
+ 040A 2990              ld R2,y+
+ 040C 1990              ld R1,y+
+ 040E 1895              reti
+ 0410                   .dbsym r adc_value 16 s
+ 0410                   .dbend
+ 0410           ; }

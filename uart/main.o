@@ -1,0 +1,121 @@
+XL
+H 4 areas F global symbols
+M main.c
+S elpm32 Ref0000
+S mod16u Ref0000
+S push_xgsetF000 Ref0000
+S fpadd2 Ref0000
+S fpdiv2 Ref0000
+S _UART_Init Ref0000
+S pop_xgsetF000 Ref0000
+S uint2fp Ref0000
+S _UART_Process Ref0000
+A text size F4 flags 0
+dbfile soures\main.c
+dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+dbfunc e delay_ms 0 fV
+dbsym r i 14 i
+dbsym r j 16 i
+dbsym r ms 10 i
+dbline FFFFFFFF 4
+dbline C 4
+dbline F 4
+dbline 10 A
+dbline 11 A
+dbline 12 10
+dbline 13 10
+dbline 14 12
+dbline 11 12
+dbline 11 16
+dbline 15 1E
+dbline F 1E
+dbline F 22
+dbline FFFFFFFE 28
+dbline 0 28
+dbfunc e System_Init 2C fV
+dbline FFFFFFFF 2C
+dbline 1A 2C
+dbline 1C 2C
+dbline FFFFFFFE 34
+dbline 0 34
+dbfunc e main 38 fI
+dbsym r loop_counter 14 i
+dbline FFFFFFFF 38
+dbline 26 38
+dbline 2A 38
+dbline 2D 3A
+dbline 2F 40
+dbline 32 40
+dbline 33 66
+dbline 34 BC
+dbline 38 D4
+dbline 3C D8
+dbline 3F DE
+dbline 40 E2
+dbline 41 EC
+dbline 42 EC
+dbline 43 F0
+dbline 44 F0
+dbline 2E F0
+dbline FFFFFFFE F2
+dbline 0 F2
+S _main Def0038
+S _delay_ms Def0000
+S _System_Init Def002C
+A data size A flags 20
+dbfile soures\main.c
+dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+dbsym e measured_freq 0 l
+dbsym e measured_temp 4 D
+dbsym e light_voltage 8 i
+S _measured_freq Def0000
+S _light_voltage Def0008
+S _measured_temp Def0004
+A idata size A flags 0
+A lit size 8 flags 0
+T 00 00 00 00 00 00
+R 00 00 02 00
+T 04 00 00 00 00 00
+R 00 00 02 00
+T 08 00 00 00
+R 00 00 02 00
+T 00 00 0E 94 00 00 44 27 55 27 0C C0 66 27 77 27
+R 00 00 00 00 12 04 02 00
+T 0E 00 03 C0 00 00 6F 5F 7F 4F 68 3E E3 E0 7E 07
+R 00 00 00 00
+T 1C 00 C8 F3 4F 5F 5F 4F 40 17 51 07 88 F3
+R 00 00 00 00
+T 28 00 0C 94 00 00
+R 00 00 00 00 12 04 06 00
+T 2C 00 00 E8 15 E2 20 E0 30 E0 0C 94 00 00
+R 00 00 00 00 12 0C 05 00
+T 38 00 F9 DF 44 27 55 27 58 C0 28 EE 33 E0 8A 01
+R 00 00 00 00
+T 46 00 0E 94 00 00 C8 01 88 51 9C 4F 1C 01 44 24
+R 00 00 00 00 12 04 01 00
+T 54 00 55 24 30 92 01 00 20 92 00 00 50 92 03 00
+R 00 00 00 00 00 06 01 00 00 0A 01 00 00 0E 01 00
+T 62 00 40 92 02 00 24 E6 30 E0 8A 01 0E 94 00 00
+R 00 00 00 00 00 04 01 00 12 0E 01 00
+T 70 00 0E 94 00 00 18 01 29 01 00 E0
+R 00 00 00 00 12 04 07 00 20 0A 03 00 04 00
+T 7A 00 10 E0 0E 94 00 00 3A 93 2A 93 1A 93 0A 93
+R 00 00 00 00 40 02 03 00 04 00 12 06 00 00
+T 88 00 81 01 92 01 0E 94 00 00 18 01 29 01 00 E0
+R 00 00 00 00 12 08 04 00 20 0E 03 00 00 00
+T 96 00 10 E0 0E 94 00 00 3A 93 2A 93 1A 93 0A 93
+R 00 00 00 00 40 02 03 00 00 00 12 06 00 00
+T A4 00 81 01 92 01 0E 94 00 00 10 93 05 00 00 93
+R 00 00 00 00 12 08 03 00 00 0C 01 00
+T B2 00 04 00 30 93 07 00 20 93 06 00 24 EF 31 E0
+R 00 00 00 00 00 02 01 00 00 06 01 00 00 0A 01 00
+T C0 00 8A 01 0E 94 00 00 C8 01 88 51 9C 4F 90 93
+R 00 00 00 00 12 06 01 00
+T CE 00 09 00 80 93 08 00 0E 94 00 00 01 E0 10 E0
+R 00 00 00 00 00 02 01 00 00 06 01 00 12 0A 08 00
+T DC 00 91 DF 4F 5F 5F 4F 80 E1 97 E2 84 17 95 07
+R 00 00 00 00
+T EA 00 10 F4 44 27 55 27 A7 CF 08 95
+R 00 00 00 00
+T 00 00 00 00 C8 41 00 00 20 41
+R 00 00 03 00

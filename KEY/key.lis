@@ -1,0 +1,163 @@
+                        .module key.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile key.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile key.c
+ 0000           _key_pressed::
+ 0000                   .blkb 1
+                        .area idata
+ 0000 00                .byte 0
+                        .area data(ram, con, rel)
+ 0001                   .dbfile key.c
+ 0001                   .dbfile F:\daima\AVR\ATmega16\KEY\key.c
+ 0001                   .dbsym e key_pressed _key_pressed c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\KEY\key.c
+ 0000                   .dbfunc e KEY_Init _KEY_Init fV
+                        .even
+ 0000           _KEY_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 7
+ 0000           ; #include "key.h"
+ 0000           ; 
+ 0000           ; // 全局变量 - 按键按下标志
+ 0000           ; uint8_t key_pressed = 0;
+ 0000           ; 
+ 0000           ; // 按键初始化
+ 0000           ; void KEY_Init(void) {
+ 0000                   .dbline 9
+ 0000           ;     // 设置按键引脚为输入，启用内部上拉电阻
+ 0000           ;     KEY_DDR &= ~(1 << KEY_BIT);
+ 0000 8A98              cbi 0x11,2
+ 0002                   .dbline 10
+ 0002           ;     KEY_PORT |= (1 << KEY_BIT);
+ 0002 929A              sbi 0x12,2
+ 0004                   .dbline 13
+ 0004           ;     
+ 0004           ;     // 配置外部中断0为下降沿触发（按键按下）
+ 0004           ;     MCUCR |= (1 << ISC01);
+ 0004 85B7              in R24,0x35
+ 0006 8260              ori R24,2
+ 0008 85BF              out 0x35,R24
+ 000A                   .dbline 14
+ 000A           ;     MCUCR &= ~(1 << ISC00);
+ 000A 85B7              in R24,0x35
+ 000C 8E7F              andi R24,254
+ 000E 85BF              out 0x35,R24
+ 0010                   .dbline 17
+ 0010           ;     
+ 0010           ;     // 使能外部中断0
+ 0010           ;     GICR |= (1 << INT0);
+ 0010 8BB7              in R24,0x3b
+ 0012 8064              ori R24,64
+ 0014 8BBF              out 0x3b,R24
+ 0016                   .dbline 20
+ 0016           ;     
+ 0016           ;     // 初始化状态
+ 0016           ;     key_pressed = 0;
+ 0016 2224              clr R2
+ 0018 20920000          sts _key_pressed,R2
+ 001C                   .dbline -2
+ 001C           L1:
+ 001C                   .dbline 0 ; func end
+ 001C 0895              ret
+ 001E                   .dbend
+                        .area vector(rom, abs)
+                        .org 4
+ 0004 0C940000          jmp _int0_isr
+                        .area text(rom, con, rel)
+ 001E                   .dbfile F:\daima\AVR\ATmega16\KEY\key.c
+ 001E                   .dbfunc e INT0_ISR _INT0_ISR fV
+                        .even
+ 001E           _INT0_ISR::
+ 001E                   .dbline -1
+ 001E                   .dbline 32
+ 001E           ; }
+ 001E           ; 
+ 001E           ; // 外部中断0服务程序 - 按键按下时触发
+ 001E           ; /*#pragma vector=INT0_vect
+ 001E           ; __interrupt void INT0_ISR(void) {
+ 001E           ;     // 设置按键按下标志
+ 001E           ;     key_pressed = 1;
+ 001E           ; }
+ 001E           ; */
+ 001E           ; 
+ 001E           ; #pragma interrupt_handler int0_isr: 2
+ 001E           ; void INT0_ISR(void) {
+ 001E                   .dbline 34
+ 001E           ;     // 设置按键按下标志
+ 001E           ;     key_pressed = 1;
+ 001E 81E0              ldi R24,1
+ 0020 80930000          sts _key_pressed,R24
+ 0024                   .dbline -2
+ 0024           L2:
+ 0024                   .dbline 0 ; func end
+ 0024 0895              ret
+ 0026                   .dbend
+ 0026                   .dbfunc e KEY_IsPressed _KEY_IsPressed fc
+                        .even
+ 0026           _KEY_IsPressed::
+ 0026                   .dbline -1
+ 0026                   .dbline 39
+ 0026           ; }
+ 0026           ; 
+ 0026           ; 
+ 0026           ; // 检查按键是否按下（非阻塞）
+ 0026           ; uint8_t KEY_IsPressed(void) {
+ 0026                   .dbline 40
+ 0026           ;     if (key_pressed) {
+ 0026 20900000          lds R2,_key_pressed
+ 002A 2220              tst R2
+ 002C 29F0              breq L4
+ 002E           X0:
+ 002E                   .dbline 40
+ 002E                   .dbline 41
+ 002E           ;         key_pressed = 0;  // 清除标志
+ 002E 2224              clr R2
+ 0030 20920000          sts _key_pressed,R2
+ 0034                   .dbline 42
+ 0034           ;         return 1;
+ 0034 01E0              ldi R16,1
+ 0036 01C0              xjmp L3
+ 0038           L4:
+ 0038                   .dbline 44
+ 0038           ;     }
+ 0038           ;     return 0;
+ 0038 0027              clr R16
+ 003A                   .dbline -2
+ 003A           L3:
+ 003A                   .dbline 0 ; func end
+ 003A 0895              ret
+ 003C                   .dbend
+ 003C                   .dbfunc e KEY_WaitForPress _KEY_WaitForPress fV
+                        .even
+ 003C           _KEY_WaitForPress::
+ 003C                   .dbline -1
+ 003C                   .dbline 48
+ 003C           ; }
+ 003C           ; 
+ 003C           ; // 等待按键按下（阻塞）
+ 003C           ; void KEY_WaitForPress(void) {
+ 003C           L7:
+ 003C                   .dbline 50
+ 003C           ;     // 等待按键按下标志
+ 003C           ;     while (!key_pressed) {
+ 003C                   .dbline 52
+ 003C           ;         // 空循环等待
+ 003C           ;     }
+ 003C           L8:
+ 003C                   .dbline 50
+ 003C 20900000          lds R2,_key_pressed
+ 0040 2220              tst R2
+ 0042 E1F3              breq L7
+ 0044           X1:
+ 0044                   .dbline 53
+ 0044           ;     key_pressed = 0;  // 清除标志
+ 0044 2224              clr R2
+ 0046 20920000          sts _key_pressed,R2
+ 004A                   .dbline -2
+ 004A           L6:
+ 004A                   .dbline 0 ; func end
+ 004A 0895              ret
+ 004C                   .dbend
+ 004C           ; }

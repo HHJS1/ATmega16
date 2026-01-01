@@ -1,0 +1,106 @@
+#include "pwm.h"
+
+// 私有全局变量
+static uint16_t current_frequency = 1000;  // 默认1kHz
+static uint8_t current_duty_cycle = 50;    // 默认50%
+static uint8_t pwm_enabled = 0;
+
+// PWM初始化
+void PWM_Init(void) {
+    // 设置PD5(OC1A)为输出
+    DDRD |= (1 << 5);
+    PORTD &= ~(1 << 5);
+    
+    // 初始化定时器1
+    PWM_Disable();  // 先停止定时器
+    
+    // 配置为模式14 (快速PWM，TOP=ICR1)
+    TCCR1A = (1 << COM1A1) | (1 << WGM11);
+    TCCR1B = (1 << WGM13) | (1 << WGM12);
+    
+    // 设置默认频率和占空比
+    PWM_SetFrequencyAndDuty(current_frequency, current_duty_cycle);
+    
+    PWM_Enable();  // 启用PWM
+}
+
+// 设置PWM频率
+void PWM_SetFrequency(uint16_t frequency) {
+    if (frequency < 1) frequency = 1;
+    if (frequency > 20000) frequency = 20000;  // 限制范围
+    
+    current_frequency = frequency;
+    
+    // 计算ICR1值 (无预分频)
+    uint32_t icr_value = (F_CPU / frequency) - 1;
+    
+    // 如果超出16位范围，使用预分频
+    uint8_t prescaler = 1;
+    if (icr_value > 65535) {
+        prescaler = 8;
+        icr_value = (F_CPU / (8 * frequency)) - 1;
+        
+        if (icr_value > 65535) {
+            prescaler = 64;
+            icr_value = (F_CPU / (64 * frequency)) - 1;
+        }
+    }
+    
+    // 设置预分频
+    TCCR1B &= ~((1 << CS12) | (1 << CS11) | (1 << CS10));
+    switch(prescaler) {
+        case 1:   TCCR1B |= (1 << CS10); break;
+        case 8:   TCCR1B |= (1 << CS11); break;
+        case 64:  TCCR1B |= (1 << CS11) | (1 << CS10); break;
+        default:  TCCR1B |= (1 << CS10); break;
+    }
+    
+    ICR1 = (uint16_t)icr_value;
+    
+    // 重新设置占空比以保持比例
+    PWM_SetDutyCycle(current_duty_cycle);
+}
+
+// 设置PWM占空比
+void PWM_SetDutyCycle(uint8_t duty_cycle) {
+    if (duty_cycle > 100) duty_cycle = 100;
+    
+    current_duty_cycle = duty_cycle;
+    
+    // 计算OCR1A值
+    uint32_t ocr_value = ((uint32_t)(ICR1 + 1) * duty_cycle) / 100;
+    
+    if (ocr_value > ICR1) {
+        ocr_value = ICR1;
+    }
+    
+    OCR1A = (uint16_t)ocr_value;
+}
+
+// 同时设置频率和占空比
+void PWM_SetFrequencyAndDuty(uint16_t frequency, uint8_t duty_cycle) {
+    PWM_SetFrequency(frequency);
+    PWM_SetDutyCycle(duty_cycle);
+}
+
+// 启用PWM输出
+void PWM_Enable(void) {
+    TCCR1A |= (1 << COM1A1);  // 启用非反相PWM输出
+    pwm_enabled = 1;
+}
+
+// 禁用PWM输出
+void PWM_Disable(void) {
+    TCCR1A &= ~(1 << COM1A1);  // 禁用PWM输出
+    pwm_enabled = 0;
+}
+
+// 获取当前频率
+uint16_t PWM_GetCurrentFrequency(void) {
+    return current_frequency;
+}
+
+// 获取当前占空比
+uint8_t PWM_GetCurrentDutyCycle(void) {
+    return current_duty_cycle;
+}

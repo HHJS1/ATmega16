@@ -1,0 +1,25 @@
+#include<iom16v.h>
+
+void init_ports(void) {
+    // Set all ports as output
+    DDRD |= 0b00110000;
+    //PORTD |= 0b00001000; // Set PD4 high
+}
+void init_PWM(void) {
+    init_ports();
+    TCCR1A = 0b10000010; // Fast PWM, non-inverting mode on OC1A
+    TCCR1B = 0b00011001; // Prescaler = 1, Fast PWM mode
+    ICR1 = 10000; // Top value for PWM signal
+    OCR1A = 0x1388; // Initial value for PWM signal
+}
+
+
+int main(void)
+{
+    init_ports();
+    init_PWM();
+	while(1){
+	
+	}
+	return 0;
+}

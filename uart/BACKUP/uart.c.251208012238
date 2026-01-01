@@ -1,0 +1,190 @@
+#include "uart.h"
+
+// 全局变量定义
+uint8_t uart_tx_busy = 0;
+uint8_t uart_rx_buffer[32];
+uint8_t uart_rx_index = 0;
+
+// UART初始化
+void UART_Init(uint32_t baud_rate)
+{
+    uint16_t ubrr_value;
+    
+    // 计算波特率设置值
+    ubrr_value = (16000000UL / (16UL * baud_rate)) - 1;
+    
+    // 设置波特率寄存器
+    UBRRL = (uint8_t)ubrr_value;
+    UBRRH = (uint8_t)(ubrr_value >> 8);
+    
+    // 使能接收器和发送器
+    UCSRB = (1 << RXEN) | (1 << TXEN);
+    
+    // 设置帧格式：8数据位，1停止位，无校验
+    UCSRC = (1 << URSEL) | (1 << UCSZ1) | (1 << UCSZ0);
+    
+    // 初始化接收缓冲区
+    uart_rx_index = 0;
+    uart_tx_busy = 0;
+}
+
+// 发送一个字节
+void UART_TransmitByte(uint8_t data)
+{
+    // 等待发送缓冲区为空
+    while (!(UCSRA & (1 << UDRE)));
+    
+    // 放入数据，启动发送
+    UDR = data;
+}
+
+// 接收一个字节（非阻塞）
+uint8_t UART_ReceiveByte(void)
+{
+    // 检查是否有数据接收完成
+    if (UCSRA & (1 << RXC)) {
+        return UDR;
+    }
+    return 0xFF;  // 无数据
+}
+
+// 发送字符串
+void UART_TransmitString(const char *str)
+{
+    while (*str) {
+        UART_TransmitByte(*str++);
+    }
+}
+
+// 发送16位整数（分高低字节发送）
+void UART_SendUint16(uint16_t value)
+{
+    UART_TransmitByte((uint8_t)(value >> 8));  // 高字节
+    UART_TransmitByte((uint8_t)(value & 0xFF));  // 低字节
+}
+
+// 发送32位整数（分4个字节发送）
+void UART_SendUint32(uint32_t value)
+{
+    UART_TransmitByte((uint8_t)(value >> 24));  // 字节3
+    UART_TransmitByte((uint8_t)(value >> 16));  // 字节2
+    UART_TransmitByte((uint8_t)(value >> 8));   // 字节1
+    UART_TransmitByte((uint8_t)(value & 0xFF)); // 字节0
+}
+
+// 发送浮点数（IEEE 754单精度，4字节）
+void UART_SendFloat(float value)
+{
+    union {
+        float f;
+        uint8_t b[4];
+    } float_union;
+    
+    float_union.f = value;
+    
+    // 发送4个字节（大端序）
+    UART_TransmitByte(float_union.b[3]);
+    UART_TransmitByte(float_union.b[2]);
+    UART_TransmitByte(float_union.b[1]);
+    UART_TransmitByte(float_union.b[0]);
+}
+
+// 计算校验和（字节累加和取低8位）
+uint8_t CalculateChecksum(uint8_t *data, uint8_t length)
+{
+    uint16_t sum = 0;
+    uint8_t i;
+    
+    for (i = 0; i < length; i++) {
+        sum += data[i];
+    }
+    
+    return (uint8_t)(sum & 0xFF);
+}
+
+// 发送数据帧
+void UART_SendFrame(uint32_t frequency, float temperature, uint16_t light_voltage)
+{
+    uint8_t checksum = 0;
+	
+     // 计算并发送校验和（帧头开始到光强电压结束的所有字节）
+    checksum = FRAME_HEADER_1 + FRAME_HEADER_2 + DEVICE_ID;
+    checksum += (uint8_t)(frequency >> 24) + (uint8_t)(frequency >> 16);
+    checksum += (uint8_t)(frequency >> 8) + (uint8_t)(frequency & 0xFF);
+    
+    // 浮点数参与校验（取整数的简化处理）
+    checksum += (uint8_t)((int32_t)temperature);
+    checksum += (uint8_t)(temperature * 10) % 10;
+	
+    checksum += (uint8_t)(light_voltage >> 8) + (uint8_t)(light_voltage & 0xFF);
+	
+	
+    // 帧头
+    UART_TransmitByte(FRAME_HEADER_1);
+    UART_TransmitByte(FRAME_HEADER_2);
+    
+    // 设备ID
+    UART_TransmitByte(DEVICE_ID);
+    
+    // 频率值（4字节）
+    UART_SendUint32(frequency);
+    
+    // 温度值（4字节浮点数）
+    UART_SendFloat(temperature);
+    
+    // 光强电压（2字节）
+    UART_SendUint16(light_voltage);
+    //校验和
+    UART_TransmitByte(checksum);
+    
+}
+
+// ASCII格式发送数据帧（便于调试和观察）
+void UART_SendFrameASCII(uint32_t frequency, float temperature, uint16_t light_voltage)
+{
+    char buffer[64];
+    
+    // 格式：帧头,设备ID,频率,温度,光强电压,校验和
+    // 示例：AA55,01,1000,25.5,1234,XX
+    
+    // 构建字符串
+    sprintf(buffer, "AA55,%02X,%lu,%.1f,%u",
+            DEVICE_ID, frequency, temperature, light_voltage);
+    
+    // 计算并添加校验和
+    uint8_t checksum = 0;
+    char *p = buffer;
+    while (*p) {
+        checksum += *p++;
+    }
+    
+    char checksum_str[4];
+    sprintf(checksum_str, ",%02X\r\n", checksum);
+    strcat(buffer, checksum_str);
+    
+    // 发送
+    UART_TransmitString(buffer);
+}
+
+// UART处理函数（定时调用）
+void UART_Process(void)
+{
+    static uint16_t uart_counter = 0;
+    
+    // 每500ms发送一次数据帧
+    if (uart_counter++ >= 500) {
+        uart_counter = 0;
+        
+        // 这里需要从其他模块获取实际数据
+        // 示例数据：
+        uint32_t frequency = 1234;      // 从频率测量模块获取
+        float temperature = 25.5f;      // 从温度测量模块获取
+        uint16_t light_voltage = 1.5;  // 从光强测量模块获取
+        
+        // 发送二进制格式数据帧
+        UART_SendFrame(frequency, temperature, light_voltage);
+        
+        // 也可以发送ASCII格式便于调试
+        // UART_SendFrameASCII(frequency, temperature, light_voltage);
+    }
+}

@@ -1,0 +1,61 @@
+#include "PWM.h"
+
+// 假设主频为4MHz
+#define F_CPU 4000000UL
+
+void PWM_Init(void) {
+    // 设置PD7(OC2)为输出 - 定时器2的PWM输出引脚
+    DDRD |= (1 << DDD7);
+    PORTD &= ~(1 << PORTD7);
+
+    // 初始化定时器2，快速PWM模式，预分频8
+    // WGM21:WGM20 = 11 (快速PWM模式)
+    // COM21:COM20 = 10 (非反向PWM输出)
+    // CS22:CS21:CS20 = 010 (预分频8)
+    TCCR2 = (1 << COM21) | (1 << WGM21) | (1 << WGM20) | (1 << CS21);
+
+    // 默认设置：频率约1kHz，占空比50%
+    PWM_SetFrequency(1000);
+    PWM_SetDutyCycle(50);
+}
+
+void PWM_SetFrequency(uint16_t frequency) {
+    // 定时器2是8位定时器，使用快速PWM模式
+    // 频率计算公式: f_PWM = f_CPU / (N * (1 + OCR2))
+    // 其中 N 是预分频系数
+    
+    uint32_t ocr_value;
+    
+    // 根据频率计算OCR2的值
+    // 使用预分频8，所以 N=8
+    ocr_value = (F_CPU / (8UL * frequency)) - 1;
+    
+    // 确保OCR2的值在8位范围内 (0-255)
+    if (ocr_value > 255) {
+        ocr_value = 255;
+    } else if (ocr_value < 1) {
+        ocr_value = 1;  // 最小值为1，避免除零
+    }
+    
+    OCR2 = (uint8_t)ocr_value;
+}
+
+void PWM_SetDutyCycle(uint8_t duty_cycle) {
+    uint16_t ocr_value;
+    
+    // 确保占空比在0-100范围内
+    if (duty_cycle > 100) {
+        duty_cycle = 100;
+    }
+    
+    // 计算OCR2的值: OCR2 = (duty_cycle * (OCR2_max + 1)) / 100
+    // 注意：在快速PWM模式下，占空比 = (OCR2 + 1) / (OCR2_max + 1)
+    ocr_value = ((uint16_t)(OCR2 + 1) * duty_cycle) / 100;
+    
+    // 确保计算值有效
+    if (ocr_value > 0) {
+        ocr_value--;  // 调整值，因为PWM从0开始计数
+    }
+    
+    OCR2 = (uint8_t)ocr_value;
+}

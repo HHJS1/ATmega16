@@ -1,0 +1,69 @@
+#include <iom16v.h>
+#include"main.h"
+#include "PWM.h"
+#include "key.h"
+//#include"main.h"
+#include"adc.h"
+#include"shurubuhuo.h"
+#include"seg_74hc595.h"
+
+uint32_t fre = 1000;
+uint8_t duty = 20;
+
+	
+
+
+void LED_change(void){
+	 if(KEY_IsPressed())
+	{
+	 	duty = 33*get_LED_strength(); 
+     	PWM_SetDutyCycle(duty);
+	}
+}
+
+void Display_Frequency(void) {
+    if(InputCapture_IsNewDataAvailable()) {
+		uint32_t measured_freq = 0;								  
+        measured_freq = InputCapture_GetFrequency();
+		//LCD_Display(1,measured_freq); 
+		DigitalTube_DisplayNumber(measured_freq);
+    }
+	
+}
+
+int main(void) {
+
+	ADC_Dual_Init();
+    KEY_Init();
+    PWM_Init();
+	InputCapture_Init();
+	DigitalTube_Init();
+	
+	//PWM_SetFrequency(fre);  
+    PWM_SetDutyCycle(duty);
+	
+	
+	LcdInit();	//设置液晶显示器
+    WriteChar(1,0,13,adc_0);//显示
+    WriteChar(2,0,14,adc_1);//显示
+	
+	ADC_StartDualConversion();//ADC开启双路转换
+	 
+	 
+    while(1) {
+	    LED_change();//改变LED强度
+		
+		DigitalTube_Update();//频率更新
+		Display_Frequency();//显示频率
+		//ADC_Dual_Display();//显示两路ADC
+	
+	//Display();
+	
+	delay_cycles(10);
+		
+		
+    }
+
+    return 0;
+}
+

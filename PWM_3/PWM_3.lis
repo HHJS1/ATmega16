@@ -1,0 +1,68 @@
+                        .module PWM_3.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile PWM_3.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile PWM_3.c
+ 0000           _fre::
+ 0000                   .blkb 4
+                        .area idata
+ 0000 D0070000          .word 2000,0
+                        .area data(ram, con, rel)
+ 0004                   .dbfile PWM_3.c
+ 0004                   .dbfile F:\daima\AVR\ATmega16\PWM_3\PWM_3.c
+ 0004                   .dbsym e fre _fre l
+ 0004           _duty::
+ 0004                   .blkb 1
+                        .area idata
+ 0004 14                .byte 20
+                        .area data(ram, con, rel)
+ 0005                   .dbfile F:\daima\AVR\ATmega16\PWM_3\PWM_3.c
+ 0005                   .dbsym e duty _duty c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\PWM_3\PWM_3.c
+ 0000                   .dbfunc e main _main fI
+                        .even
+ 0000           _main::
+ 0000                   .dbline -1
+ 0000                   .dbline 7
+ 0000           ; #include <iom16v.h>
+ 0000           ; #include "PWM.h"
+ 0000           ; 
+ 0000           ; uint32_t fre = 2000;
+ 0000           ; uint8_t duty = 20;
+ 0000           ; 
+ 0000           ; int main(void) {
+ 0000                   .dbline 9
+ 0000           ;     // 初始化PWM
+ 0000           ;     PWM_Init();
+ 0000 0E940000          xcall _PWM_Init
+ 0004                   .dbline 12
+ 0004           ; 
+ 0004           ;     // 可以改变频率和占空比
+ 0004           ;      PWM_SetFrequency(fre);  // 2kHz
+ 0004 00910000          lds R16,_fre
+ 0008 10910100          lds R17,_fre+1
+ 000C 0E940000          xcall _PWM_SetFrequency
+ 0010                   .dbline 13
+ 0010           ;      PWM_SetDutyCycle(duty);    // 25%占空比
+ 0010 00910400          lds R16,_duty
+ 0014 0E940000          xcall _PWM_SetDutyCycle
+ 0018           L2:
+ 0018                   .dbline 15
+ 0018           ; 
+ 0018           ;     while(1) {
+ 0018                   .dbline 17
+ 0018           ;         // 主循环
+ 0018           ;     }
+ 0018           L3:
+ 0018                   .dbline 15
+ 0018 FFCF              xjmp L2
+ 001A           X0:
+ 001A                   .dbline -2
+ 001A           L1:
+ 001A                   .dbline 0 ; func end
+ 001A 0895              ret
+ 001C                   .dbend
+ 001C           ; 
+ 001C           ;     return 0;
+ 001C           ; }

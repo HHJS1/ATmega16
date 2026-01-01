@@ -1,0 +1,90 @@
+XL
+H 1 areas 7 global symbols
+M PWM.c
+S div32u Ref0000
+S push_xgsetF00C Ref0000
+S empy32u Ref0000
+S pop_xgsetF00C Ref0000
+A text size 104 flags 0
+dbfile PWM.c
+dbfile F:\daima\AVR\ATmega16\Final\PWM.c
+dbfunc e PWM_Init 0 fV
+dbline FFFFFFFF 0
+dbline 6 0
+dbline 8 0
+dbline 9 2
+dbline C 4
+dbline D 8
+dbline 10 C
+dbline 11 12
+dbline FFFFFFFE 14
+dbline 0 14
+dbfunc e PWM_SetFrequency 16 fV
+dbsym l icr_value 0 l
+dbsym r frequency A s
+dbline FFFFFFFF 1E
+dbline 14 1E
+dbline 16 1E
+dbline 19 58
+dbline 19 72
+dbline 1A 72
+dbline 1B 7E
+dbline 1D 7E
+dbline FFFFFFFE 86
+dbline 0 86
+dbfunc e PWM_SetDutyCycle 8C fV
+dbsym l ocr_value 0 l
+dbsym r duty_cycle A c
+dbline FFFFFFFF 94
+dbline 20 94
+dbline 22 94
+dbline 25 CC
+dbline 25 E6
+dbline 26 E6
+dbline 27 F6
+dbline 29 F6
+dbline FFFFFFFE FE
+dbline 0 FE
+S _PWM_Init Def0000
+S _PWM_SetDutyCycle Def008C
+S _PWM_SetFrequency Def0016
+T 00 00 8D 9A 95 98 82 E8 8F BD 89 E1 8E BD 08 EE
+R 00 00 00 00
+T 0E 00 13 E0 02 D0 02 E3 3B C0
+R 00 00 00 00
+T 16 00 0E 94 00 00 58 01 24 97 15 01 44 24 55 24
+R 00 00 00 00 12 04 01 00
+T 24 00 40 E0 59 E0 6D E3 70 E0 5A 92 4A 92 3A 92
+R 00 00 00 00
+T 32 00 2A 92 8A 01 9B 01 0E 94 00 00 41 E0 50 E0
+R 00 00 00 00 12 0A 00 00
+T 40 00 60 E0 70 E0 18 01 29 01 24 1A 35 0A 46 0A
+R 00 00 00 00
+T 4E 00 57 0A 28 82 39 82 4A 82 5B 82 4F EF 5F EF
+R 00 00 00 00
+T 5C 00 60 E0 70 E0 28 80 39 80 4A 80 5B 80 42 15
+R 00 00 00 00
+T 6A 00 53 05 64 05 75 05 30 F4 8F EF 88 83 89 83
+R 00 00 00 00
+T 78 00 80 E0 8A 83 8B 83 28 80 39 80 37 BC 26 BC
+R 00 00 00 00
+T 86 00 24 96 0C 94 00 00
+R 00 00 00 00 12 06 03 00
+T 8C 00 0E 94 00 00 A0 2E 24 97 2A 2C 33 24 44 24
+R 00 00 00 00 12 04 01 00
+T 9A 00 55 24 06 B5 17 B5 22 27 33 27 5A 92 4A 92
+R 00 00 00 00
+T A8 00 3A 92 2A 92 0E 94 00 00 44 E6 50 E0 60 E0
+R 00 00 00 00 12 08 02 00
+T B6 00 70 E0 7A 93 6A 93 5A 93 4A 93 0E 94 00 00
+R 00 00 00 00 12 0E 00 00
+T C4 00 08 83 19 83 2A 83 3B 83 26 B4 37 B4 44 24
+R 00 00 00 00
+T D2 00 55 24 68 80 79 80 8A 80 9B 80 26 14 37 04
+R 00 00 00 00
+T E0 00 48 04 59 04 40 F4 26 B4 37 B4 44 24 55 24
+R 00 00 00 00
+T EE 00 28 82 39 82 4A 82 5B 82 28 80 39 80 3B BC
+R 00 00 00 00
+T FC 00 2A BC 24 96 0C 94 00 00
+R 00 00 00 00 12 08 03 00

@@ -1,0 +1,216 @@
+                        .module key.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile key.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile key.c
+ 0000           _key_pressed::
+ 0000                   .blkb 1
+                        .area idata
+ 0000 00                .byte 0
+                        .area data(ram, con, rel)
+ 0001                   .dbfile key.c
+ 0001                   .dbfile F:\daima\AVR\ATmega16\Final\key.c
+ 0001                   .dbsym e key_pressed _key_pressed c
+ 0001           _LED_strength::
+ 0001                   .blkb 1
+                        .area idata
+ 0001 00                .byte 0
+                        .area data(ram, con, rel)
+ 0002                   .dbfile F:\daima\AVR\ATmega16\Final\key.c
+ 0002                   .dbsym e LED_strength _LED_strength c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\key.c
+ 0000                   .dbfunc e KEY_Init _KEY_Init fV
+                        .even
+ 0000           _KEY_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 9
+ 0000           ; #include "key.h"
+ 0000           ; #include "AVRdef.h" 
+ 0000           ; 
+ 0000           ; 
+ 0000           ; // 全局变量 - 按键按下标志
+ 0000           ; uint8_t key_pressed = 0;
+ 0000           ; uint8_t LED_strength = 0;
+ 0000           ; // 按键初始化
+ 0000           ; void KEY_Init(void) {
+ 0000                   .dbline 11
+ 0000           ; 
+ 0000           ;       CLI();     //关闭所有中断
+ 0000 F894              cli
+ 0002                   .dbline 13
+ 0002           ;     // 设置按键引脚为输入，启用内部上拉电阻
+ 0002           ;     KEY_DDR &= ~(1 << KEY_BIT);
+ 0002 8A98              cbi 0x11,2
+ 0004                   .dbline 14
+ 0004           ;     KEY_PORT |= (1 << KEY_BIT);
+ 0004 929A              sbi 0x12,2
+ 0006                   .dbline 17
+ 0006           ;     
+ 0006           ;     // 配置外部中断0为下降沿触发（按键按下）
+ 0006           ;     MCUCR |= (1 << ISC01);
+ 0006 85B7              in R24,0x35
+ 0008 8260              ori R24,2
+ 000A 85BF              out 0x35,R24
+ 000C                   .dbline 18
+ 000C           ;     MCUCR &= ~(1 << ISC00);
+ 000C 85B7              in R24,0x35
+ 000E 8E7F              andi R24,254
+ 0010 85BF              out 0x35,R24
+ 0012                   .dbline 21
+ 0012           ;     
+ 0012           ;     // 使能外部中断0
+ 0012           ;     GICR |= (1 << INT0);
+ 0012 8BB7              in R24,0x3b
+ 0014 8064              ori R24,64
+ 0016 8BBF              out 0x3b,R24
+ 0018                   .dbline 22
+ 0018           ;     SEI();   //打开全局中断
+ 0018 7894              sei
+ 001A                   .dbline 24
+ 001A           ;     // 初始化状态
+ 001A           ;     key_pressed = 0;
+ 001A 2224              clr R2
+ 001C 20920000          sts _key_pressed,R2
+ 0020                   .dbline -2
+ 0020           L1:
+ 0020                   .dbline 0 ; func end
+ 0020 0895              ret
+ 0022                   .dbend
+                        .area vector(rom, abs)
+                        .org 4
+ 0004 0C941100          jmp _int0_isr
+                        .area text(rom, con, rel)
+ 0022                   .dbfile F:\daima\AVR\ATmega16\Final\key.c
+ 0022                   .dbfunc e int0_isr _int0_isr fV
+                        .even
+ 0022           _int0_isr::
+ 0022 8A93              st -y,R24
+ 0024 8FB7              IN R24,63
+ 0026 8A93              st -y,R24
+ 0028                   .dbline -1
+ 0028                   .dbline 36
+ 0028           ; }
+ 0028           ; 
+ 0028           ; // 外部中断0服务程序 - 按键按下时触发
+ 0028           ; /*#pragma vector=INT0_vect
+ 0028           ; __interrupt void INT0_ISR(void) {
+ 0028           ;     // 设置按键按下标志
+ 0028           ;     key_pressed = 1;
+ 0028           ; }
+ 0028           ; */
+ 0028           ; 
+ 0028           ; #pragma interrupt_handler int0_isr: 2
+ 0028           ; void int0_isr(void) {
+ 0028                   .dbline 38
+ 0028           ;     // 设置按键按下标志
+ 0028           ;     key_pressed = 1;
+ 0028 81E0              ldi R24,1
+ 002A 80930000          sts _key_pressed,R24
+ 002E                   .dbline -2
+ 002E           L2:
+ 002E                   .dbline 0 ; func end
+ 002E 8991              ld R24,y+
+ 0030 8FBF              OUT 63,R24
+ 0032 8991              ld R24,y+
+ 0034 1895              reti
+ 0036                   .dbend
+ 0036                   .dbfunc e KEY_IsPressed _KEY_IsPressed fc
+                        .even
+ 0036           _KEY_IsPressed::
+ 0036                   .dbline -1
+ 0036                   .dbline 42
+ 0036           ; }
+ 0036           ; 
+ 0036           ; // 检查按键是否按下（非阻塞）
+ 0036           ; uint8_t KEY_IsPressed(void) {
+ 0036                   .dbline 43
+ 0036           ;     if (key_pressed) {
+ 0036 20900000          lds R2,_key_pressed
+ 003A 2220              tst R2
+ 003C 71F0              breq L4
+ 003E           X0:
+ 003E                   .dbline 43
+ 003E                   .dbline 44
+ 003E           ;         key_pressed = 0;  // 清除标志
+ 003E 2224              clr R2
+ 0040 20920000          sts _key_pressed,R2
+ 0044                   .dbline 45
+ 0044           ;               LED_strength++;
+ 0044 80910100          lds R24,_LED_strength
+ 0048 8F5F              subi R24,255    ; addi 1
+ 004A 80930100          sts _LED_strength,R24
+ 004E                   .dbline 46
+ 004E           ;               if(LED_strength==4)
+ 004E 8430              cpi R24,4
+ 0050 11F4              brne L6
+ 0052           X1:
+ 0052                   .dbline 47
+ 0052           ;               {
+ 0052                   .dbline 48
+ 0052           ;                       LED_strength=0;         
+ 0052 20920100          sts _LED_strength,R2
+ 0056                   .dbline 49
+ 0056           ;               }
+ 0056           L6:
+ 0056                   .dbline 50
+ 0056           ;         return 1;
+ 0056 01E0              ldi R16,1
+ 0058 01C0              xjmp L3
+ 005A           L4:
+ 005A                   .dbline 52
+ 005A           ;     }
+ 005A           ;     return 0;
+ 005A 0027              clr R16
+ 005C                   .dbline -2
+ 005C           L3:
+ 005C                   .dbline 0 ; func end
+ 005C 0895              ret
+ 005E                   .dbend
+ 005E                   .dbfunc e get_LED_strength _get_LED_strength fc
+                        .even
+ 005E           _get_LED_strength::
+ 005E                   .dbline -1
+ 005E                   .dbline 55
+ 005E           ; }
+ 005E           ; uint8_t get_LED_strength(void)
+ 005E           ; {
+ 005E                   .dbline 56
+ 005E           ;       return  LED_strength;
+ 005E 00910100          lds R16,_LED_strength
+ 0062                   .dbline -2
+ 0062           L8:
+ 0062                   .dbline 0 ; func end
+ 0062 0895              ret
+ 0064                   .dbend
+ 0064                   .dbfunc e KEY_WaitForPress _KEY_WaitForPress fV
+                        .even
+ 0064           _KEY_WaitForPress::
+ 0064                   .dbline -1
+ 0064                   .dbline 59
+ 0064           ; }
+ 0064           ; // 等待按键按下（阻塞）
+ 0064           ; void KEY_WaitForPress(void) {
+ 0064           L10:
+ 0064                   .dbline 61
+ 0064           ;     // 等待按键按下标志
+ 0064           ;     while (!key_pressed) {
+ 0064                   .dbline 63
+ 0064           ;         // 空循环等待
+ 0064           ;     }
+ 0064           L11:
+ 0064                   .dbline 61
+ 0064 20900000          lds R2,_key_pressed
+ 0068 2220              tst R2
+ 006A E1F3              breq L10
+ 006C           X2:
+ 006C                   .dbline 64
+ 006C           ;     key_pressed = 0;  // 清除标志
+ 006C 2224              clr R2
+ 006E 20920000          sts _key_pressed,R2
+ 0072                   .dbline -2
+ 0072           L9:
+ 0072                   .dbline 0 ; func end
+ 0072 0895              ret
+ 0074                   .dbend
+ 0074           ; }

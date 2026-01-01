@@ -1,0 +1,132 @@
+                        .module main.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile soures\main.c
+ 0000                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\main.c
+ 0000                   .dbfunc e Display_Frequency _Display_Frequency fV
+ 0000           ;  measured_freq -> y+2
+                        .even
+ 0000           _Display_Frequency::
+ 0000 2697              sbiw R28,6
+ 0002                   .dbline -1
+ 0002                   .dbline 6
+ 0002           ; #include <iom16v.h>
+ 0002           ; #include"main.h"
+ 0002           ; #include "shurubuhuo.h"
+ 0002           ; #include "seg_74hc595.h"
+ 0002           ; 
+ 0002           ; void Display_Frequency(void) {
+ 0002                   .dbline 7
+ 0002           ;     if(InputCapture_IsNewDataAvailable()) {
+ 0002 0E940000          xcall _InputCapture_IsNewDataAvailable
+ 0006 0023              tst R16
+ 0008 39F1              breq L2
+ 000A           X0:
+ 000A                   .dbline 7
+ 000A                   .dbline 8
+ 000A           ;               uint32_t measured_freq = 0;                                                               
+ 000A 80E0              ldi R24,0
+ 000C 8A83              std y+2+0,R24
+ 000E 8B83              std y+2+1,R24
+ 0010 8C83              std y+2+2,R24
+ 0012 8D83              std y+2+3,R24
+ 0014                   .dbline 9
+ 0014           ;         measured_freq = InputCapture_GetFrequency()*10;
+ 0014 0E940000          xcall _InputCapture_GetFrequency
+ 0018 8AE0              ldi R24,10
+ 001A 90E0              ldi R25,0
+ 001C A0E0              ldi R26,0
+ 001E B0E0              ldi R27,0
+ 0020 3A93              st -y,R19
+ 0022 2A93              st -y,R18
+ 0024 1A93              st -y,R17
+ 0026 0A93              st -y,R16
+ 0028 8C01              movw R16,R24
+ 002A 9D01              movw R18,R26
+ 002C 0E940000          xcall empy32u
+ 0030 0A83              std y+2,R16
+ 0032 1B83              std y+3,R17
+ 0034 2C83              std y+4,R18
+ 0036 3D83              std y+5,R19
+ 0038                   .dbline 10
+ 0038           ;               LCD_Display(1,measured_freq); 
+ 0038 2A80              ldd R2,y+2
+ 003A 3B80              ldd R3,y+3
+ 003C 4C80              ldd R4,y+4
+ 003E 5D80              ldd R5,y+5
+ 0040 4882              std y+0,R4
+ 0042 5982              std y+1,R5
+ 0044 9101              movw R18,R2
+ 0046 01E0              ldi R16,1
+ 0048 0E940000          xcall _LCD_Display
+ 004C                   .dbline 11
+ 004C           ;               DigitalTube_DisplayNumber(measured_freq);
+ 004C 0A81              ldd R16,y+2
+ 004E 1B81              ldd R17,y+3
+ 0050 2C81              ldd R18,y+4
+ 0052 3D81              ldd R19,y+5
+ 0054 0E940000          xcall _DigitalTube_DisplayNumber
+ 0058                   .dbline 12
+ 0058           ;     }
+ 0058           L2:
+ 0058                   .dbline -2
+ 0058           L1:
+ 0058                   .dbline 0 ; func end
+ 0058 2696              adiw R28,6
+ 005A 0895              ret
+ 005C                   .dbsym l measured_freq 2 l
+ 005C                   .dbend
+ 005C                   .dbfunc e main _main fI
+                        .even
+ 005C           _main::
+ 005C                   .dbline -1
+ 005C                   .dbline 18
+ 005C           ;       
+ 005C           ; }
+ 005C           ; 
+ 005C           ; 
+ 005C           ; 
+ 005C           ; int main(void) {
+ 005C                   .dbline 20
+ 005C           ;       
+ 005C           ;       InputCapture_Init();
+ 005C 0E940000          xcall _InputCapture_Init
+ 0060                   .dbline 21
+ 0060           ;       DigitalTube_Init();
+ 0060 0E940000          xcall _DigitalTube_Init
+ 0064 09C0              xjmp L6
+ 0066           L5:
+ 0066                   .dbline 23
+ 0066           ;       
+ 0066           ;     while(1) {
+ 0066                   .dbline 25
+ 0066           ;       
+ 0066           ;       Display_Frequency();
+ 0066 CCDF              xcall _Display_Frequency
+ 0068                   .dbline 28
+ 0068           ;       
+ 0068           ;       //Display();
+ 0068           ;       DigitalTube_Update();
+ 0068 0E940000          xcall _DigitalTube_Update
+ 006C                   .dbline 29
+ 006C           ;       delay_cycles(100);
+ 006C 04E6              ldi R16,100
+ 006E 10E0              ldi R17,0
+ 0070 20E0              ldi R18,0
+ 0072 30E0              ldi R19,0
+ 0074 0E940000          xcall _delay_cycles
+ 0078                   .dbline 31
+ 0078           ;            
+ 0078           ;     }
+ 0078           L6:
+ 0078                   .dbline 23
+ 0078 F6CF              xjmp L5
+ 007A           X1:
+ 007A                   .dbline -2
+ 007A           L4:
+ 007A                   .dbline 0 ; func end
+ 007A 0895              ret
+ 007C                   .dbend
+ 007C           ; 
+ 007C           ;     return 0;
+ 007C           ; }
+ 007C           ; 

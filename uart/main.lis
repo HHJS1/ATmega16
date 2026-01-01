@@ -1,0 +1,280 @@
+                        .module main.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile soures\main.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile soures\main.c
+ 0000           _measured_freq::
+ 0000                   .blkb 4
+                        .area idata
+ 0000 00000000          .word 0,0
+                        .area data(ram, con, rel)
+ 0004                   .dbfile soures\main.c
+ 0004                   .dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+ 0004                   .dbsym e measured_freq _measured_freq l
+ 0004           _measured_temp::
+ 0004                   .blkb 4
+                        .area idata
+ 0004 00000000          .word 0x0,0x0
+                        .area data(ram, con, rel)
+ 0008                   .dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+ 0008                   .dbsym e measured_temp _measured_temp D
+ 0008           _light_voltage::
+ 0008                   .blkb 2
+                        .area idata
+ 0008 0000              .word 0
+                        .area data(ram, con, rel)
+ 000A                   .dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+ 000A                   .dbsym e light_voltage _light_voltage i
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\uart\soures\main.c
+ 0000                   .dbfunc e delay_ms _delay_ms fV
+ 0000           ;              i -> R20,R21
+ 0000           ;              j -> R22,R23
+ 0000           ;             ms -> R16,R17
+                        .even
+ 0000           _delay_ms::
+ 0000 0E940000          xcall push_xgsetF000
+ 0004                   .dbline -1
+ 0004                   .dbline 12
+ 0004           ; #include <iom16v.h>
+ 0004           ; #include "main.h"
+ 0004           ; #include "uart.h"
+ 0004           ; 
+ 0004           ; /* 全局变量 - 模拟测量数据 */
+ 0004           ; unsigned long measured_freq = 0;
+ 0004           ; float measured_temp = 0.0f;
+ 0004           ; unsigned int light_voltage = 0;
+ 0004           ; 
+ 0004           ; /* 延时函数（毫秒级） */
+ 0004           ; void delay_ms(unsigned int ms)
+ 0004           ; {
+ 0004                   .dbline 15
+ 0004           ;     unsigned int i, j;
+ 0004           ;     
+ 0004           ;     for (i = 0; i < ms; i++)
+ 0004 4427              clr R20
+ 0006 5527              clr R21
+ 0008 0CC0              xjmp L5
+ 000A           L2:
+ 000A                   .dbline 16
+ 000A           ;     {
+ 000A                   .dbline 17
+ 000A           ;         for (j = 0; j < 1000; j++)
+ 000A 6627              clr R22
+ 000C 7727              clr R23
+ 000E 03C0              xjmp L9
+ 0010           L6:
+ 0010                   .dbline 18
+ 0010           ;         {
+ 0010                   .dbline 19
+ 0010           ;                        asm("nop");
+ 0010 0000              nop
+ 0012                   .dbline 20
+ 0012           ;         }
+ 0012           L7:
+ 0012                   .dbline 17
+ 0012 6F5F              subi R22,255  ; offset = 1
+ 0014 7F4F              sbci R23,255
+ 0016           L9:
+ 0016                   .dbline 17
+ 0016 683E              cpi R22,232
+ 0018 E3E0              ldi R30,3
+ 001A 7E07              cpc R23,R30
+ 001C C8F3              brlo L6
+ 001E           X0:
+ 001E                   .dbline 21
+ 001E           ;     }
+ 001E           L3:
+ 001E                   .dbline 15
+ 001E 4F5F              subi R20,255  ; offset = 1
+ 0020 5F4F              sbci R21,255
+ 0022           L5:
+ 0022                   .dbline 15
+ 0022 4017              cp R20,R16
+ 0024 5107              cpc R21,R17
+ 0026 88F3              brlo L2
+ 0028           X1:
+ 0028                   .dbline -2
+ 0028           L1:
+ 0028                   .dbline 0 ; func end
+ 0028 0C940000          xjmp pop_xgsetF000
+ 002C                   .dbsym r i 20 i
+ 002C                   .dbsym r j 22 i
+ 002C                   .dbsym r ms 16 i
+ 002C                   .dbend
+ 002C                   .dbfunc e System_Init _System_Init fV
+                        .even
+ 002C           _System_Init::
+ 002C                   .dbline -1
+ 002C                   .dbline 26
+ 002C           ; }
+ 002C           ; 
+ 002C           ; /* 初始化系统（只初始化串口） */
+ 002C           ; void System_Init(void)
+ 002C           ; {
+ 002C                   .dbline 28
+ 002C           ;     /* 初始化串口，波特率9600bps */
+ 002C           ;     UART_Init(9600);
+ 002C 00E8              ldi R16,128
+ 002E 15E2              ldi R17,37
+ 0030 20E0              ldi R18,0
+ 0032 30E0              ldi R19,0
+ 0034                   .dbline -2
+ 0034           L10:
+ 0034                   .dbline 0 ; func end
+ 0034 0C940000          xjmp _UART_Init
+ 0038                   .dbend
+ 0038                   .dbfunc e main _main fI
+ 0038           ;   loop_counter -> R20,R21
+                        .even
+ 0038           _main::
+ 0038                   .dbline -1
+ 0038                   .dbline 38
+ 0038           ;     
+ 0038           ;     /* 发送启动信息 */
+ 0038           ; 
+ 0038           ;     /* 全局中断使能 */
+ 0038           ;    // __enable_interrupt();
+ 0038           ; }
+ 0038           ; 
+ 0038           ; /* 主函数 - 只包含串口相关代码 */
+ 0038           ; int main(void)
+ 0038           ; {
+ 0038                   .dbline 42
+ 0038           ;     unsigned int loop_counter;
+ 0038           ;     
+ 0038           ;     /* 系统初始化 */
+ 0038           ;     System_Init();
+ 0038 F9DF              xcall _System_Init
+ 003A                   .dbline 45
+ 003A           ;     
+ 003A           ;     /* 主循环 */
+ 003A           ;     loop_counter = 0;
+ 003A 4427              clr R20
+ 003C 5527              clr R21
+ 003E 58C0              xjmp L13
+ 0040           L12:
+ 0040                   .dbline 47
+ 0040           ;     while(1)
+ 0040           ;     {
+ 0040                   .dbline 50
+ 0040           ;         /* 模拟更新测量数据（实际应用中从其他模块获取） */
+ 0040           ;         /* 这里只是简单的示例数据 */
+ 0040           ;         measured_freq = 1000 + (loop_counter % 1000);  /* 频率在1000-1999Hz变化 */
+ 0040 28EE              ldi R18,1000
+ 0042 33E0              ldi R19,3
+ 0044 8A01              movw R16,R20
+ 0046 0E940000          xcall mod16u
+ 004A C801              movw R24,R16
+ 004C 8851              subi R24,24  ; offset = 1000
+ 004E 9C4F              sbci R25,252
+ 0050 1C01              movw R2,R24
+ 0052 4424              clr R4
+ 0054 5524              clr R5
+ 0056 30920100          sts _measured_freq+1,R3
+ 005A 20920000          sts _measured_freq,R2
+ 005E 50920300          sts _measured_freq+2+1,R5
+ 0062 40920200          sts _measured_freq+2,R4
+ 0066                   .dbline 51
+ 0066           ;         measured_temp = 25.0f + ((float)(loop_counter % 100)) / 10.0f;  /* 温度在25.0-34.9℃变化 */
+ 0066 24E6              ldi R18,100
+ 0068 30E0              ldi R19,0
+ 006A 8A01              movw R16,R20
+ 006C 0E940000          xcall mod16u
+ 0070 0E940000          xcall uint2fp
+ 0074 1801              movw R2,R16
+ 0076 2901              movw R4,R18
+ 0078 00E0              ldi R16,<L15
+ 007A 10E0              ldi R17,>L15
+ 007C 0E940000          xcall elpm32
+ 0080 3A93              st -y,R19
+ 0082 2A93              st -y,R18
+ 0084 1A93              st -y,R17
+ 0086 0A93              st -y,R16
+ 0088 8101              movw R16,R2
+ 008A 9201              movw R18,R4
+ 008C 0E940000          xcall fpdiv2
+ 0090 1801              movw R2,R16
+ 0092 2901              movw R4,R18
+ 0094 00E0              ldi R16,<L16
+ 0096 10E0              ldi R17,>L16
+ 0098 0E940000          xcall elpm32
+ 009C 3A93              st -y,R19
+ 009E 2A93              st -y,R18
+ 00A0 1A93              st -y,R17
+ 00A2 0A93              st -y,R16
+ 00A4 8101              movw R16,R2
+ 00A6 9201              movw R18,R4
+ 00A8 0E940000          xcall fpadd2
+ 00AC 10930500          sts _measured_temp+1,R17
+ 00B0 00930400          sts _measured_temp,R16
+ 00B4 30930700          sts _measured_temp+2+1,R19
+ 00B8 20930600          sts _measured_temp+2,R18
+ 00BC                   .dbline 52
+ 00BC           ;         light_voltage = 1000 + (loop_counter % 500);  /* 光强电压在1000-1499mV变化 */
+ 00BC 24EF              ldi R18,500
+ 00BE 31E0              ldi R19,1
+ 00C0 8A01              movw R16,R20
+ 00C2 0E940000          xcall mod16u
+ 00C6 C801              movw R24,R16
+ 00C8 8851              subi R24,24  ; offset = 1000
+ 00CA 9C4F              sbci R25,252
+ 00CC 90930900          sts _light_voltage+1,R25
+ 00D0 80930800          sts _light_voltage,R24
+ 00D4                   .dbline 56
+ 00D4           ;         
+ 00D4           ;         /* UART处理（每500ms发送数据帧） */
+ 00D4           ;         /* UART_Process函数内部会定时发送数据 */
+ 00D4           ;         UART_Process();
+ 00D4 0E940000          xcall _UART_Process
+ 00D8                   .dbline 60
+ 00D8           ;         
+ 00D8           ;         
+ 00D8           ;         /* 短暂延时 */
+ 00D8           ;         delay_ms(1);
+ 00D8 01E0              ldi R16,1
+ 00DA 10E0              ldi R17,0
+ 00DC 91DF              xcall _delay_ms
+ 00DE                   .dbline 63
+ 00DE           ;         
+ 00DE           ;         /* 循环计数器递增 */
+ 00DE           ;         loop_counter++;
+ 00DE 4F5F              subi R20,255  ; offset = 1
+ 00E0 5F4F              sbci R21,255
+ 00E2                   .dbline 64
+ 00E2           ;         if (loop_counter > 10000)
+ 00E2 80E1              ldi R24,10000
+ 00E4 97E2              ldi R25,39
+ 00E6 8417              cp R24,R20
+ 00E8 9507              cpc R25,R21
+ 00EA 10F4              brsh L17
+ 00EC           X2:
+ 00EC                   .dbline 65
+ 00EC           ;         {
+ 00EC                   .dbline 66
+ 00EC           ;             loop_counter = 0;
+ 00EC 4427              clr R20
+ 00EE 5527              clr R21
+ 00F0                   .dbline 67
+ 00F0           ;         }
+ 00F0           L17:
+ 00F0                   .dbline 68
+ 00F0           ;     }
+ 00F0           L13:
+ 00F0                   .dbline 46
+ 00F0 A7CF              xjmp L12
+ 00F2           X3:
+ 00F2                   .dbline -2
+ 00F2           L11:
+ 00F2                   .dbline 0 ; func end
+ 00F2 0895              ret
+ 00F4                   .dbsym r loop_counter 20 i
+ 00F4                   .dbend
+                        .area lit(rom, con, rel)
+ 0000           L16:
+ 0000 0000C841          .word 0x0,0x41c8
+ 0004           L15:
+ 0004 00002041          .word 0x0,0x4120
+ 0008           ;     
+ 0008           ;     return 0;
+ 0008           ; }

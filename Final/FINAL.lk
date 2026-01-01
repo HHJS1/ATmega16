@@ -1,0 +1,1 @@
+adc.o key.o main.o PWM.o LCD_1602.o seg_74hc595.o shurubuhuo.o uart.o timer0.o 

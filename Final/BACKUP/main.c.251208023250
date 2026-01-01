@@ -1,0 +1,84 @@
+#include <iom16v.h>
+#include"main.h"
+#include "PWM.h"
+#include "key.h"
+//#include"main.h"
+#include"adc.h"
+#include"shurubuhuo.h"
+#include"seg_74hc595.h"
+
+uint8_t duty = 20;
+
+/* 延时函数（毫秒级） */
+void delay_ms(unsigned int ms)
+{
+    unsigned int i, j;
+    
+    for (i = 0; i < ms; i++)
+    {
+        for (j = 0; j < 1000; j++)
+        {
+		 	 asm("nop");
+        }
+    }
+}
+
+
+void LED_change(void){
+	 if(KEY_IsPressed())
+	{
+	 	duty = 33*get_LED_strength(); 
+     	PWM_SetDutyCycle(duty);
+	}
+}
+
+void Display_Frequency(void) {
+    if(InputCapture_IsNewDataAvailable()) {
+		uint32_t measured_freq = 0;								  
+        measured_freq = InputCapture_GetFrequency();
+		
+		DigitalTube_DisplayNumber(measured_freq);
+    }
+	
+}
+
+
+/* 初始化系统 */
+void System_Init(void)
+{
+    /* 初始化串口，波特率9600bps */
+    UART_Init(9600);
+    ADC_Dual_Init();
+    KEY_Init();
+    PWM_Init();
+	InputCapture_Init();
+	DigitalTube_Init();
+
+}
+
+
+
+int main(void) {
+
+	
+	
+	System_Init();
+	//PWM_SetFrequency(fre);  
+    PWM_SetDutyCycle(duty);
+	
+	ADC_StartDualConversion();//ADC开启双路转换
+	 
+	   /* 主循环 */
+   
+    while(1) {
+		UART_Process();
+	    LED_change();//改变LED强度
+		Display_Frequency();//显示频率
+		ADC_Dual_Display();//显示两路ADC
+	
+	delay_ms(1);
+	/* 循环计数器递增 */
+	}
+    return 0;
+}
+

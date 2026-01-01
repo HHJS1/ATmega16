@@ -1,0 +1,32 @@
+#include <iom16v.h>
+#include "main.h"
+#include "uart.h"
+
+// 全局变量
+uint32_t measured_freq = 0;
+float measured_temp = 0.0f;
+uint16_t light_voltage = 0;
+
+
+int main(void)
+{
+    // 初始化各模块
+    UART_Init(9600);  // 初始化UART，波特率9600
+    
+    // 发送启动信息
+    UART_TransmitString("\r\n==== 多参数涡轮流量计信号检测装置 ====\r\n");
+    UART_TransmitString("设备ID: 01\r\n");
+    UART_TransmitString("串口波特率: 9600 bps\r\n");
+    UART_TransmitString("数据帧格式: 帧头+设备ID+频率+温度+光强电压+校验和\r\n");
+    UART_TransmitString("====================================\r\n\r\n");
+    
+    while(1)
+    {
+
+        UART_Process();
+        
+        __delay_cycles(1000);
+    }
+    
+    return 0;
+}

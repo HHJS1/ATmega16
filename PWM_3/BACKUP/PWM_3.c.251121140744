@@ -1,0 +1,12 @@
+#include<iom16v.h>
+#include"PWM.h"
+
+int main(void) {
+    init_ports();
+    init_PWM();
+    Set_PWM(5,10);
+    while(1) {
+        // 主循环 - 可以在这里动态改变PWM
+    }
+    return 0;
+}

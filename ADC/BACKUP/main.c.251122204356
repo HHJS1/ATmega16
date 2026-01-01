@@ -1,0 +1,17 @@
+#include<iom16v.h>
+#include"main.h"
+#include"adc.h"
+
+int main(void)
+{
+ 	ADC_Dual_Init();
+
+ 	while(1)
+	{
+	
+	
+	}
+
+
+ 	return 0;
+}

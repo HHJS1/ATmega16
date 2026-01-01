@@ -1,0 +1,5589 @@
+Interrupt Vectors
+    00000 940C 00AE JMP	__text_start|__start
+    00002 940C 04FD JMP	_int0_isr
+    0000A 940C 0840 JMP	_timer1_capt_isr
+    00010 940C 08F3 JMP	_timer1_ovf_isr
+    00012 940C 0597 JMP	_timer0_ovf_isr
+    0001C 940C 049F JMP	_adc_isr
+
+Program Code (text area)
+__text_start|__start:
+    000AE E5CF      LDI	R28,0x5F
+    000AF E0D4      LDI	R29,4
+    000B0 BFCD      OUT	0x3D,R28
+    000B1 BFDE      OUT	0x3E,R29
+    000B2 51CE      SUBI	R28,0x1E
+    000B3 40D0      SBCI	R29,0
+    000B4 EA0A      LDI	R16,0xAA
+    000B5 8308      ST	Y,R16
+    000B6 2400      CLR	R0
+    000B7 E1E3      LDI	R30,0x13
+    000B8 E0F1      LDI	R31,1
+    000B9 E011      LDI	R17,1
+    000BA 33E5      CPI	R30,0x35
+    000BB 07F1      CPC	R31,R17
+    000BC F011      BEQ	0x00BF
+    000BD 9201      ST	Z+,R0
+    000BE CFFB      RJMP	0x00BA
+    000BF 8300      ST	Z,R16
+    000C0 EAE8      LDI	R30,0xA8
+    000C1 E0F0      LDI	R31,0
+    000C2 E6A0      LDI	R26,0x60
+    000C3 E0B0      LDI	R27,0
+    000C4 E011      LDI	R17,1
+    000C5 E000      LDI	R16,0
+    000C6 BF0B      OUT	0x3B,R16
+    000C7 35EB      CPI	R30,0x5B
+    000C8 07F1      CPC	R31,R17
+    000C9 F021      BEQ	0x00CE
+    000CA 95C8      LPM
+    000CB 9631      ADIW	R30,1
+    000CC 920D      ST	X+,R0
+    000CD CFF9      RJMP	0x00C7
+    000CE 940E 056D CALL	_main
+_exit:
+    000D0 CFFF      RJMP	_exit
+_ADC_Dual_Init:
+    000D1 9724      SBIW	R28,4
+FILE: F:\daima\AVR\ATmega16\Final\soures\adc.c
+(0001) //#pragma ctask default_function_attributes = @_ff1
+(0002) 
+(0003) #include "adc.h"
+(0004) 
+(0005) #define R0 100.0f
+(0006) #define A 3.9083e-3f
+(0007) #define B (-5.775e-7f)
+(0008) #define CURRENT 0.01f  
+(0009) 
+(0010) // 全局变量定义
+(0011) uint16_t adc_buffer_4[ADC_BUFFER_SIZE] = {0};  // PA4通道数据
+(0012) uint16_t adc_buffer_5[ADC_BUFFER_SIZE] = {0};  // PA5通道数据
+(0013) uint8_t adc_buffer_index = 0;
+(0014) uint8_t adc_ready = 0;
+(0015) uint8_t current_channel = ADC_CH4;  // 从通道4开始
+(0016) 
+(0017) uint8_t adc_0[]={"ADC_0: .    V"};	
+(0018) uint8_t adc_1[]={"TEMP:    .   C"};	
+(0019) uint8_t ASCII[] ={'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','-'};	 
+(0020) uint8_t	disbuf[5]={0,0,0,0,0};	 
+(0021) 
+(0022) // ADC双通道初始化
+(0023) void ADC_Dual_Init(void)
+(0024) {
+(0025) 
+(0026)  	//DDRA = 0xff;
+(0027) 	//PORTA = 0xff;
+(0028) 	 // 设置PA0、PA1、PA2的方向为输出
+(0029)     DDRA |= (1 << PA0) | (1 << PA1) | (1 << PA2);
+    000D2 B38A      IN	R24,0x1A
+    000D3 6087      ORI	R24,7
+    000D4 BB8A      OUT	0x1A,R24
+(0030)     
+(0031)     // 设置PA0、PA1、PA2输出高电平（上拉）
+(0032)     PORTA |= (1 << PA0) | (1 << PA1) | (1 << PA2);
+    000D5 B38B      IN	R24,0x1B
+    000D6 6087      ORI	R24,7
+    000D7 BB8B      OUT	0x1B,R24
+(0033) 	
+(0034) 	DDRA &= ~((1 << PA4) | (1 << PA5));
+    000D8 B38A      IN	R24,0x1A
+    000D9 7C8F      ANDI	R24,0xCF
+    000DA BB8A      OUT	0x1A,R24
+(0035)     PORTA &= ~((1 << PA4) | (1 << PA5));
+    000DB B38B      IN	R24,0x1B
+    000DC 7C8F      ANDI	R24,0xCF
+    000DD BB8B      OUT	0x1B,R24
+(0036) 	
+(0037) 	DDRC |= 0xff;
+    000DE B384      IN	R24,0x14
+    000DF 6F8F      ORI	R24,0xFF
+    000E0 BB84      OUT	0x14,R24
+(0038) 	PORTC = 0xff;
+    000E1 EF8F      LDI	R24,0xFF
+    000E2 BB85      OUT	0x15,R24
+(0039) 	
+(0040)  	CLI();//关闭所有中断
+    000E3 94F8      BCLR	7
+(0041)     // 等待电源稳定
+(0042)     //uint32_t i;
+(0043)     //for(i = 0; i < 10000; i++);
+(0044) 	s_ms(5);
+    000E4 E005      LDI	R16,5
+    000E5 E010      LDI	R17,0
+    000E6 940E 05CA CALL	_s_ms
+(0045) 	LcdInit();	//设置液晶显示器
+    000E8 940E 061A CALL	_LcdInit
+(0046)    	WriteChar(1,0,13,adc_0);//显示
+    000EA EA83      LDI	R24,0xA3
+    000EB E090      LDI	R25,0
+    000EC 839B      STD	Y+3,R25
+    000ED 838A      STD	Y+2,R24
+    000EE E08D      LDI	R24,0xD
+    000EF E090      LDI	R25,0
+    000F0 8399      STD	Y+1,R25
+    000F1 8388      ST	Y,R24
+    000F2 2722      CLR	R18
+    000F3 E001      LDI	R16,1
+    000F4 940E 06F1 CALL	_WriteChar
+(0047)     WriteChar(2,0,15,adc_1);//显示
+    000F6 EB81      LDI	R24,0xB1
+    000F7 E090      LDI	R25,0
+    000F8 839B      STD	Y+3,R25
+    000F9 838A      STD	Y+2,R24
+    000FA E08F      LDI	R24,0xF
+    000FB E090      LDI	R25,0
+    000FC 8399      STD	Y+1,R25
+    000FD 8388      ST	Y,R24
+    000FE 2722      CLR	R18
+    000FF E002      LDI	R16,2
+    00100 940E 06F1 CALL	_WriteChar
+(0048)     // 禁用ADC
+(0049)     ADCSRA = 0;
+    00102 2422      CLR	R2
+    00103 B826      OUT	0x06,R2
+(0050)     
+(0051)     // 配置参考电压为AVCC(3.3V)，右对齐
+(0052)     // REFS1:0 = 01 (AVCC参考)
+(0053)      ADMUX = 0x00;  // 使用外部AREF作为参考电压
+    00104 B827      OUT	0x07,R2
+(0054)     
+(0055)      // 初始选择ADC4通道（PA4）
+(0056)     // MUX3:0 = 0100 (ADC4)
+(0057)     ADMUX |= (1 << MUX2);
+    00105 9A3A      SBI	0x07,2
+(0058)     
+(0059)     // 使能ADC，预分频128，使能ADC中断
+(0060)     ADCSRA = (1 << ADEN) | (1 << ADIE) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
+    00106 E88F      LDI	R24,0x8F
+    00107 B986      OUT	0x06,R24
+(0061)     
+(0062)    
+(0063)     
+(0064)    SEI();//开中断
+    00108 9478      BSET	7
+    00109 9624      ADIW	R28,4
+    0010A 9508      RET
+(0065)    
+(0066) }
+(0067) 
+(0068) // 开始双通道连续转换
+(0069) void ADC_StartDualConversion(void)
+(0070) {
+(0071)     // 重置缓冲区
+(0072)     adc_buffer_index = 0;
+_ADC_StartDualConversion:
+    0010B 2422      CLR	R2
+    0010C 9220 00A0 STS	adc_buffer_index,R2
+(0073)     adc_ready = 0;
+    0010E 9220 00A1 STS	adc_ready,R2
+(0074)     current_channel = ADC_CH4;
+    00110 9220 00A2 STS	current_channel,R2
+(0075)     
+(0076)     // 选择初始通道 (ADC4)
+(0077)     ADMUX = (ADMUX & 0xF0) | (1 << MUX2);
+    00112 B187      IN	R24,0x07
+    00113 7F80      ANDI	R24,0xF0
+    00114 6084      ORI	R24,4
+    00115 B987      OUT	0x07,R24
+(0078)     
+(0079)     // 开始第一次转换
+(0080)     ADCSRA |= (1 << ADSC);
+    00116 9A36      SBI	0x06,6
+    00117 9508      RET
+(0081) }
+(0082) 
+(0083) // 停止双通道连续转换
+(0084) void ADC_StopDualConversion(void)
+(0085) {
+(0086)     // 禁用ADC中断
+(0087)     ADCSRA &= ~(1 << ADIE);
+_ADC_StopDualConversion:
+    00118 9833      CBI	0x06,3
+    00119 9508      RET
+(0088) }
+(0089) 
+(0090) // 检查是否有新数据
+(0091) uint8_t ADC_DataReady(void)
+(0092) {
+(0093)     if (adc_ready)
+_ADC_DataReady:
+    0011A 9020 00A1 LDS	R2,adc_ready
+    0011C 2022      TST	R2
+    0011D F029      BEQ	0x0123
+(0094)     {
+(0095)         adc_ready = 0;
+    0011E 2422      CLR	R2
+    0011F 9220 00A1 STS	adc_ready,R2
+(0096)         return 1;
+    00121 E001      LDI	R16,1
+    00122 C001      RJMP	0x0124
+(0097)     }
+(0098)     return 0;
+    00123 2700      CLR	R16
+    00124 9508      RET
+_ADC_GetAverage_4:
+  sum                  --> Y,+0
+  i                    --> R20
+    00125 934A      ST	-Y,R20
+    00126 9724      SBIW	R28,4
+(0099) }
+(0100) 
+(0101) // 获取通道4的平均值（PA4）
+(0102) uint16_t ADC_GetAverage_4(void)
+(0103) {
+(0104)     uint32_t sum = 0;
+    00127 E080      LDI	R24,0
+    00128 8388      ST	Y,R24
+    00129 8389      STD	Y+1,R24
+    0012A 838A      STD	Y+2,R24
+    0012B 838B      STD	Y+3,R24
+(0105)     uint8_t i;
+(0106)     
+(0107)     for (i = 0; i < ADC_BUFFER_SIZE; i++)
+    0012C 2744      CLR	R20
+    0012D C019      RJMP	0x0147
+(0108)     {
+(0109)         sum += adc_buffer_4[i];
+    0012E E680      LDI	R24,0x60
+    0012F E090      LDI	R25,0
+    00130 2FE4      MOV	R30,R20
+    00131 27FF      CLR	R31
+    00132 0FEE      LSL	R30
+    00133 1FFF      ROL	R31
+    00134 0FE8      ADD	R30,R24
+    00135 1FF9      ADC	R31,R25
+    00136 8020      LD	R2,Z
+    00137 8031      LDD	R3,Z+1
+    00138 2444      CLR	R4
+    00139 2455      CLR	R5
+    0013A 8068      LD	R6,Y
+    0013B 8079      LDD	R7,Y+1
+    0013C 808A      LDD	R8,Y+2
+    0013D 809B      LDD	R9,Y+3
+    0013E 0C62      ADD	R6,R2
+    0013F 1C73      ADC	R7,R3
+    00140 1C84      ADC	R8,R4
+    00141 1C95      ADC	R9,R5
+    00142 8268      ST	Y,R6
+    00143 8279      STD	Y+1,R7
+    00144 828A      STD	Y+2,R8
+    00145 829B      STD	Y+3,R9
+    00146 9543      INC	R20
+    00147 3140      CPI	R20,0x10
+    00148 F328      BCS	0x012E
+(0110)     }
+(0111)     
+(0112)     return sum / ADC_BUFFER_SIZE;
+    00149 E084      LDI	R24,4
+    0014A E090      LDI	R25,0
+    0014B 8108      LD	R16,Y
+    0014C 8119      LDD	R17,Y+1
+    0014D 812A      LDD	R18,Y+2
+    0014E 813B      LDD	R19,Y+3
+    0014F 938A      ST	-Y,R24
+    00150 940E 0CAF CALL	lsr32
+    00152 9624      ADIW	R28,4
+    00153 9149      LD	R20,Y+
+    00154 9508      RET
+_ADC_GetAverage_5:
+  sum                  --> Y,+0
+  i                    --> R20
+    00155 934A      ST	-Y,R20
+    00156 9724      SBIW	R28,4
+(0113) }
+(0114) 
+(0115) // 获取通道5的平均值（PA5）
+(0116) uint16_t ADC_GetAverage_5(void)
+(0117) {
+(0118)     uint32_t sum = 0;
+    00157 E080      LDI	R24,0
+    00158 8388      ST	Y,R24
+    00159 8389      STD	Y+1,R24
+    0015A 838A      STD	Y+2,R24
+    0015B 838B      STD	Y+3,R24
+(0119)     uint8_t i;
+(0120)     
+(0121)     for (i = 0; i < ADC_BUFFER_SIZE; i++)
+    0015C 2744      CLR	R20
+    0015D C019      RJMP	0x0177
+(0122)     {
+(0123)         sum += adc_buffer_5[i];
+    0015E E880      LDI	R24,0x80
+    0015F E090      LDI	R25,0
+    00160 2FE4      MOV	R30,R20
+    00161 27FF      CLR	R31
+    00162 0FEE      LSL	R30
+    00163 1FFF      ROL	R31
+    00164 0FE8      ADD	R30,R24
+    00165 1FF9      ADC	R31,R25
+    00166 8020      LD	R2,Z
+    00167 8031      LDD	R3,Z+1
+    00168 2444      CLR	R4
+    00169 2455      CLR	R5
+    0016A 8068      LD	R6,Y
+    0016B 8079      LDD	R7,Y+1
+    0016C 808A      LDD	R8,Y+2
+    0016D 809B      LDD	R9,Y+3
+    0016E 0C62      ADD	R6,R2
+    0016F 1C73      ADC	R7,R3
+    00170 1C84      ADC	R8,R4
+    00171 1C95      ADC	R9,R5
+    00172 8268      ST	Y,R6
+    00173 8279      STD	Y+1,R7
+    00174 828A      STD	Y+2,R8
+    00175 829B      STD	Y+3,R9
+    00176 9543      INC	R20
+    00177 3140      CPI	R20,0x10
+    00178 F328      BCS	0x015E
+(0124)     }
+(0125)     
+(0126)     return sum / ADC_BUFFER_SIZE;
+    00179 E084      LDI	R24,4
+    0017A E090      LDI	R25,0
+    0017B 8108      LD	R16,Y
+    0017C 8119      LDD	R17,Y+1
+    0017D 812A      LDD	R18,Y+2
+    0017E 813B      LDD	R19,Y+3
+    0017F 938A      ST	-Y,R24
+    00180 940E 0CAF CALL	lsr32
+    00182 9624      ADIW	R28,4
+    00183 9149      LD	R20,Y+
+    00184 9508      RET
+_ADC_Voltage_mV:
+  adc_value            --> Y,+4
+    00185 940E 0B43 CALL	push_arg4
+    00187 940E 0C37 CALL	push_xgsetF000
+(0127) }
+(0128) 
+(0129) 
+(0130) // 将ADC值转换为电压（毫伏）
+(0131) uint32_t ADC_Voltage_mV(uint32_t adc_value)
+(0132) {
+(0133)     // 电压(mV) = (ADC值 × 参考电压(mV)) / 1024
+(0134)     return ((adc_value * ADC_REF_VOLTAGE) / 1024);
+    00189 802C      LDD	R2,Y+4
+    0018A 803D      LDD	R3,Y+5
+    0018B 804E      LDD	R4,Y+6
+    0018C 805F      LDD	R5,Y+7
+    0018D EB48      LDI	R20,0xB8
+    0018E E05B      LDI	R21,0xB
+    0018F E060      LDI	R22,0
+    00190 E070      LDI	R23,0
+    00191 925A      ST	-Y,R5
+    00192 924A      ST	-Y,R4
+    00193 923A      ST	-Y,R3
+    00194 922A      ST	-Y,R2
+    00195 018A      MOVW	R16,R20
+    00196 019B      MOVW	R18,R22
+    00197 940E 0BDE CALL	empy32s|empy32u
+    00199 E08A      LDI	R24,0xA
+    0019A E090      LDI	R25,0
+    0019B 938A      ST	-Y,R24
+    0019C 940E 0CAF CALL	lsr32
+    0019E 940E 0C3C CALL	pop_xgsetF000
+    001A0 9624      ADIW	R28,4
+    001A1 9508      RET
+_voltage_to_temperature:
+  c                    --> Y,+24
+  t2                   --> Y,+20
+  discriminant         --> Y,+16
+  sqrt_d               --> Y,+12
+  t1                   --> Y,+8
+  a                    --> Y,+4
+  b                    --> Y,+0
+  voltage_mV           --> Y,+28
+    001A2 940E 0B43 CALL	push_arg4
+    001A4 976C      SBIW	R28,0x1C
+(0135) 	
+(0136) }
+(0137) 
+(0138) float voltage_to_temperature(float voltage_mV)
+(0139) {
+(0140)  	 // 计算二次方程系数
+(0141)     // 方程: B*t2 + A*t + (1 - voltage_V) = 0
+(0142)     float a = B;
+    001A5 E70C      LDI	R16,0x7C
+    001A6 E010      LDI	R17,0
+    001A7 940E 0C8F CALL	lpm32
+    001A9 830C      STD	Y+4,R16
+    001AA 831D      STD	Y+5,R17
+    001AB 832E      STD	Y+6,R18
+    001AC 833F      STD	Y+7,R19
+(0143)     float b = A;
+    001AD E708      LDI	R16,0x78
+    001AE E010      LDI	R17,0
+    001AF 940E 0C8F CALL	lpm32
+    001B1 8308      ST	Y,R16
+    001B2 8319      STD	Y+1,R17
+    001B3 832A      STD	Y+2,R18
+    001B4 833B      STD	Y+3,R19
+(0144)     float c = 1.0f - voltage_mV/1000.f;
+    001B5 E704      LDI	R16,0x74
+    001B6 E010      LDI	R17,0
+    001B7 940E 0C8F CALL	lpm32
+    001B9 0118      MOVW	R2,R16
+    001BA 0129      MOVW	R4,R18
+    001BB 8C6C      LDD	R6,Y+28
+    001BC 8C7D      LDD	R7,Y+29
+    001BD 8C8E      LDD	R8,Y+30
+    001BE 8C9F      LDD	R9,Y+31
+    001BF E700      LDI	R16,0x70
+    001C0 E010      LDI	R17,0
+    001C1 940E 0C8F CALL	lpm32
+    001C3 933A      ST	-Y,R19
+    001C4 932A      ST	-Y,R18
+    001C5 931A      ST	-Y,R17
+    001C6 930A      ST	-Y,R16
+    001C7 0183      MOVW	R16,R6
+    001C8 0194      MOVW	R18,R8
+    001C9 940E 0DDF CALL	fpdiv2x
+    001CB 0181      MOVW	R16,R2
+    001CC 0192      MOVW	R18,R4
+    001CD 940E 0D5F CALL	fpsub2
+    001CF 8F08      STD	Y+24,R16
+    001D0 8F19      STD	Y+25,R17
+    001D1 8F2A      STD	Y+26,R18
+    001D2 8F3B      STD	Y+27,R19
+(0145) 	float sqrt_d;
+(0146) 	float t1;
+(0147) 	float t2;
+(0148)     
+(0149)     // 计算判别式
+(0150)     float discriminant = b * b - 4.0f * a * c;
+    001D3 8108      LD	R16,Y
+    001D4 8119      LDD	R17,Y+1
+    001D5 812A      LDD	R18,Y+2
+    001D6 813B      LDD	R19,Y+3
+    001D7 01CE      MOVW	R24,R28
+    001D8 939A      ST	-Y,R25
+    001D9 938A      ST	-Y,R24
+    001DA 940E 0F98 CALL	fpmule1
+    001DC 0118      MOVW	R2,R16
+    001DD 0129      MOVW	R4,R18
+    001DE E60C      LDI	R16,0x6C
+    001DF E010      LDI	R17,0
+    001E0 940E 0C8F CALL	lpm32
+    001E2 01CE      MOVW	R24,R28
+    001E3 9604      ADIW	R24,4
+    001E4 939A      ST	-Y,R25
+    001E5 938A      ST	-Y,R24
+    001E6 940E 0F98 CALL	fpmule1
+    001E8 01CE      MOVW	R24,R28
+    001E9 9648      ADIW	R24,0x18
+    001EA 939A      ST	-Y,R25
+    001EB 938A      ST	-Y,R24
+    001EC 940E 0FA2 CALL	fpmule1x
+    001EE 0181      MOVW	R16,R2
+    001EF 0192      MOVW	R18,R4
+    001F0 940E 0D5F CALL	fpsub2
+    001F2 8B08      STD	Y+16,R16
+    001F3 8B19      STD	Y+17,R17
+    001F4 8B2A      STD	Y+18,R18
+    001F5 8B3B      STD	Y+19,R19
+(0151)     
+(0152)     // 检查判别式是否有效
+(0153)     if (discriminant < 0) {
+    001F6 8828      LDD	R2,Y+16
+    001F7 8839      LDD	R3,Y+17
+    001F8 884A      LDD	R4,Y+18
+    001F9 885B      LDD	R5,Y+19
+    001FA E608      LDI	R16,0x68
+    001FB E010      LDI	R17,0
+    001FC 940E 0C8F CALL	lpm32
+    001FE 933A      ST	-Y,R19
+    001FF 932A      ST	-Y,R18
+    00200 931A      ST	-Y,R17
+    00201 930A      ST	-Y,R16
+    00202 0181      MOVW	R16,R2
+    00203 0192      MOVW	R18,R4
+    00204 940E 0FC7 CALL	fpcmp2
+    00206 F42C      BGE	0x020C
+(0154)         return -999.0f;  // 无效的温度值
+    00207 E604      LDI	R16,0x64
+    00208 E010      LDI	R17,0
+    00209 940E 0C8F CALL	lpm32
+    0020B C090      RJMP	0x029C
+(0155)     }
+(0156)     
+(0157)     // 计算两个可能的解
+(0158)     sqrt_d = sqrtf(discriminant);
+    0020C 8908      LDD	R16,Y+16
+    0020D 8919      LDD	R17,Y+17
+    0020E 892A      LDD	R18,Y+18
+    0020F 893B      LDD	R19,Y+19
+    00210 940E 104D CALL	_sqrtf
+    00212 870C      STD	Y+12,R16
+    00213 871D      STD	Y+13,R17
+    00214 872E      STD	Y+14,R18
+    00215 873F      STD	Y+15,R19
+(0159)     t1 = (-b + sqrt_d) / (2.0f * a);
+    00216 8108      LD	R16,Y
+    00217 8119      LDD	R17,Y+1
+    00218 812A      LDD	R18,Y+2
+    00219 813B      LDD	R19,Y+3
+    0021A 940E 0FD3 CALL	fpneg
+    0021C 01CE      MOVW	R24,R28
+    0021D 960C      ADIW	R24,0xC
+    0021E 939A      ST	-Y,R25
+    0021F 938A      ST	-Y,R24
+    00220 940E 0D25 CALL	fpadd1
+    00222 0118      MOVW	R2,R16
+    00223 0129      MOVW	R4,R18
+    00224 E600      LDI	R16,0x60
+    00225 E010      LDI	R17,0
+    00226 940E 0C8F CALL	lpm32
+    00228 01CE      MOVW	R24,R28
+    00229 9604      ADIW	R24,4
+    0022A 939A      ST	-Y,R25
+    0022B 938A      ST	-Y,R24
+    0022C 940E 0FA2 CALL	fpmule1x
+    0022E 0181      MOVW	R16,R2
+    0022F 0192      MOVW	R18,R4
+    00230 940E 0DC9 CALL	fpdiv2
+    00232 8708      STD	Y+8,R16
+    00233 8719      STD	Y+9,R17
+    00234 872A      STD	Y+10,R18
+    00235 873B      STD	Y+11,R19
+(0160)     t2 = (-b - sqrt_d) / (2.0f * a);
+    00236 8108      LD	R16,Y
+    00237 8119      LDD	R17,Y+1
+    00238 812A      LDD	R18,Y+2
+    00239 813B      LDD	R19,Y+3
+    0023A 940E 0FD3 CALL	fpneg
+    0023C 01CE      MOVW	R24,R28
+    0023D 960C      ADIW	R24,0xC
+    0023E 939A      ST	-Y,R25
+    0023F 938A      ST	-Y,R24
+    00240 940E 0D55 CALL	fpsub1
+    00242 0118      MOVW	R2,R16
+    00243 0129      MOVW	R4,R18
+    00244 E600      LDI	R16,0x60
+    00245 E010      LDI	R17,0
+    00246 940E 0C8F CALL	lpm32
+    00248 01CE      MOVW	R24,R28
+    00249 9604      ADIW	R24,4
+    0024A 939A      ST	-Y,R25
+    0024B 938A      ST	-Y,R24
+    0024C 940E 0FA2 CALL	fpmule1x
+    0024E 0181      MOVW	R16,R2
+    0024F 0192      MOVW	R18,R4
+    00250 940E 0DC9 CALL	fpdiv2
+    00252 8B0C      STD	Y+20,R16
+    00253 8B1D      STD	Y+21,R17
+    00254 8B2E      STD	Y+22,R18
+    00255 8B3F      STD	Y+23,R19
+(0161)     
+(0162)     // 选择物理上有意义的解（PT100的正常工作范围：-200°C到850°C）
+(0163)     if (t1 >= -200.0f && t1 <= 850.0f) {
+    00256 8428      LDD	R2,Y+8
+    00257 8439      LDD	R3,Y+9
+    00258 844A      LDD	R4,Y+10
+    00259 845B      LDD	R5,Y+11
+    0025A E50C      LDI	R16,0x5C
+    0025B E010      LDI	R17,0
+    0025C 940E 0C8F CALL	lpm32
+    0025E 933A      ST	-Y,R19
+    0025F 932A      ST	-Y,R18
+    00260 931A      ST	-Y,R17
+    00261 930A      ST	-Y,R16
+    00262 0181      MOVW	R16,R2
+    00263 0192      MOVW	R18,R4
+    00264 940E 0FC7 CALL	fpcmp2
+    00266 F084      BLT	0x0277
+    00267 01CE      MOVW	R24,R28
+    00268 9608      ADIW	R24,0x8
+    00269 E508      LDI	R16,0x58
+    0026A E010      LDI	R17,0
+    0026B 940E 0C8F CALL	lpm32
+    0026D 939A      ST	-Y,R25
+    0026E 938A      ST	-Y,R24
+    0026F 940E 0FBC CALL	fpcmp1
+    00271 F02C      BLT	0x0277
+(0164)         return t1;
+    00272 8508      LDD	R16,Y+8
+    00273 8519      LDD	R17,Y+9
+    00274 852A      LDD	R18,Y+10
+    00275 853B      LDD	R19,Y+11
+    00276 C025      RJMP	0x029C
+(0165)     } else if (t2 >= -200.0f && t2 <= 850.0f) {
+    00277 882C      LDD	R2,Y+20
+    00278 883D      LDD	R3,Y+21
+    00279 884E      LDD	R4,Y+22
+    0027A 885F      LDD	R5,Y+23
+    0027B E50C      LDI	R16,0x5C
+    0027C E010      LDI	R17,0
+    0027D 940E 0C8F CALL	lpm32
+    0027F 933A      ST	-Y,R19
+    00280 932A      ST	-Y,R18
+    00281 931A      ST	-Y,R17
+    00282 930A      ST	-Y,R16
+    00283 0181      MOVW	R16,R2
+    00284 0192      MOVW	R18,R4
+    00285 940E 0FC7 CALL	fpcmp2
+    00287 F084      BLT	0x0298
+    00288 01CE      MOVW	R24,R28
+    00289 9644      ADIW	R24,0x14
+    0028A E508      LDI	R16,0x58
+    0028B E010      LDI	R17,0
+    0028C 940E 0C8F CALL	lpm32
+    0028E 939A      ST	-Y,R25
+    0028F 938A      ST	-Y,R24
+    00290 940E 0FBC CALL	fpcmp1
+    00292 F02C      BLT	0x0298
+(0166)         return t2;
+    00293 890C      LDD	R16,Y+20
+    00294 891D      LDD	R17,Y+21
+    00295 892E      LDD	R18,Y+22
+    00296 893F      LDD	R19,Y+23
+    00297 C004      RJMP	0x029C
+(0167)     } else {
+(0168)         return -999.0f;  // 超出合理范围
+    00298 E604      LDI	R16,0x64
+    00299 E010      LDI	R17,0
+    0029A 940E 0C8F CALL	lpm32
+    0029C 96A0      ADIW	R28,0x20
+    0029D 9508      RET
+_ADC_Display_v:
+  i                    --> Y,+2
+  voltage_mv           --> Y,+7
+  hang                 --> R10
+    0029E 933A      ST	-Y,R19
+    0029F 932A      ST	-Y,R18
+    002A0 92AA      ST	-Y,R10
+    002A1 2EA0      MOV	R10,R16
+    002A2 9726      SBIW	R28,6
+(0169)     }
+(0170) }
+(0171) 
+(0172) 
+(0173) void ADC_Display_v(uint8_t hang,uint32_t voltage_mv)
+(0174) {
+(0175)  	 
+(0176)  	  uint32_t i = voltage_mv;			  
+    002A3 802F      LDD	R2,Y+7
+    002A4 8438      LDD	R3,Y+8
+    002A5 8449      LDD	R4,Y+9
+    002A6 845A      LDD	R5,Y+10
+    002A7 822A      STD	Y+2,R2
+    002A8 823B      STD	Y+3,R3
+    002A9 824C      STD	Y+4,R4
+    002AA 825D      STD	Y+5,R5
+(0177)  	  //disbuf[4]=i/10000;
+(0178)       //i=i%10000;
+(0179)       disbuf[3]=i/1000;
+    002AB EE88      LDI	R24,0xE8
+    002AC E093      LDI	R25,3
+    002AD E0A0      LDI	R26,0
+    002AE E0B0      LDI	R27,0
+    002AF 810A      LDD	R16,Y+2
+    002B0 811B      LDD	R17,Y+3
+    002B1 812C      LDD	R18,Y+4
+    002B2 813D      LDD	R19,Y+5
+    002B3 93BA      ST	-Y,R27
+    002B4 93AA      ST	-Y,R26
+    002B5 939A      ST	-Y,R25
+    002B6 938A      ST	-Y,R24
+    002B7 940E 0B64 CALL	div32u
+    002B9 9300 00D4 STS	disbuf+3,R16
+(0180)       i=i%1000;
+    002BB EE88      LDI	R24,0xE8
+    002BC E093      LDI	R25,3
+    002BD E0A0      LDI	R26,0
+    002BE E0B0      LDI	R27,0
+    002BF 810A      LDD	R16,Y+2
+    002C0 811B      LDD	R17,Y+3
+    002C1 812C      LDD	R18,Y+4
+    002C2 813D      LDD	R19,Y+5
+    002C3 93BA      ST	-Y,R27
+    002C4 93AA      ST	-Y,R26
+    002C5 939A      ST	-Y,R25
+    002C6 938A      ST	-Y,R24
+    002C7 940E 0B66 CALL	mod32u
+    002C9 830A      STD	Y+2,R16
+    002CA 831B      STD	Y+3,R17
+    002CB 832C      STD	Y+4,R18
+    002CC 833D      STD	Y+5,R19
+(0181)       disbuf[2]=i/100;
+    002CD E684      LDI	R24,0x64
+    002CE E090      LDI	R25,0
+    002CF E0A0      LDI	R26,0
+    002D0 E0B0      LDI	R27,0
+    002D1 810A      LDD	R16,Y+2
+    002D2 811B      LDD	R17,Y+3
+    002D3 812C      LDD	R18,Y+4
+    002D4 813D      LDD	R19,Y+5
+    002D5 93BA      ST	-Y,R27
+    002D6 93AA      ST	-Y,R26
+    002D7 939A      ST	-Y,R25
+    002D8 938A      ST	-Y,R24
+    002D9 940E 0B64 CALL	div32u
+    002DB 9300 00D3 STS	disbuf+2,R16
+(0182)       i=i%100;
+    002DD E684      LDI	R24,0x64
+    002DE E090      LDI	R25,0
+    002DF E0A0      LDI	R26,0
+    002E0 E0B0      LDI	R27,0
+    002E1 810A      LDD	R16,Y+2
+    002E2 811B      LDD	R17,Y+3
+    002E3 812C      LDD	R18,Y+4
+    002E4 813D      LDD	R19,Y+5
+    002E5 93BA      ST	-Y,R27
+    002E6 93AA      ST	-Y,R26
+    002E7 939A      ST	-Y,R25
+    002E8 938A      ST	-Y,R24
+    002E9 940E 0B66 CALL	mod32u
+    002EB 830A      STD	Y+2,R16
+    002EC 831B      STD	Y+3,R17
+    002ED 832C      STD	Y+4,R18
+    002EE 833D      STD	Y+5,R19
+(0183) 	  disbuf[1]=i/10;
+    002EF E08A      LDI	R24,0xA
+    002F0 E090      LDI	R25,0
+    002F1 E0A0      LDI	R26,0
+    002F2 E0B0      LDI	R27,0
+    002F3 810A      LDD	R16,Y+2
+    002F4 811B      LDD	R17,Y+3
+    002F5 812C      LDD	R18,Y+4
+    002F6 813D      LDD	R19,Y+5
+    002F7 93BA      ST	-Y,R27
+    002F8 93AA      ST	-Y,R26
+    002F9 939A      ST	-Y,R25
+    002FA 938A      ST	-Y,R24
+    002FB 940E 0B64 CALL	div32u
+    002FD 9300 00D2 STS	disbuf+1,R16
+(0184) 	  i=i%10;
+    002FF E08A      LDI	R24,0xA
+    00300 E090      LDI	R25,0
+    00301 E0A0      LDI	R26,0
+    00302 E0B0      LDI	R27,0
+    00303 810A      LDD	R16,Y+2
+    00304 811B      LDD	R17,Y+3
+    00305 812C      LDD	R18,Y+4
+    00306 813D      LDD	R19,Y+5
+    00307 93BA      ST	-Y,R27
+    00308 93AA      ST	-Y,R26
+    00309 939A      ST	-Y,R25
+    0030A 938A      ST	-Y,R24
+    0030B 940E 0B66 CALL	mod32u
+    0030D 830A      STD	Y+2,R16
+    0030E 831B      STD	Y+3,R17
+    0030F 832C      STD	Y+4,R18
+    00310 833D      STD	Y+5,R19
+(0185) 	  disbuf[0]=i;
+    00311 802A      LDD	R2,Y+2
+    00312 803B      LDD	R3,Y+3
+    00313 804C      LDD	R4,Y+4
+    00314 805D      LDD	R5,Y+5
+    00315 9220 00D1 STS	disbuf,R2
+(0186) 	  
+(0187) 	  WriteNum(hang,6,ASCII[disbuf[3]]);
+    00317 EC80      LDI	R24,0xC0
+    00318 E090      LDI	R25,0
+    00319 91E0 00D4 LDS	R30,disbuf+3
+    0031B 27FF      CLR	R31
+    0031C 0FE8      ADD	R30,R24
+    0031D 1FF9      ADC	R31,R25
+    0031E 8020      LD	R2,Z
+    0031F 2433      CLR	R3
+    00320 8239      STD	Y+1,R3
+    00321 8228      ST	Y,R2
+    00322 E026      LDI	R18,6
+    00323 E030      LDI	R19,0
+    00324 2D0A      MOV	R16,R10
+    00325 2711      CLR	R17
+    00326 940E 06DA CALL	_WriteNum
+(0188) 	  WriteNum(hang,8,ASCII[disbuf[2]]);
+    00328 EC80      LDI	R24,0xC0
+    00329 E090      LDI	R25,0
+    0032A 91E0 00D3 LDS	R30,disbuf+2
+    0032C 27FF      CLR	R31
+    0032D 0FE8      ADD	R30,R24
+    0032E 1FF9      ADC	R31,R25
+    0032F 8020      LD	R2,Z
+    00330 2433      CLR	R3
+    00331 8239      STD	Y+1,R3
+    00332 8228      ST	Y,R2
+    00333 E028      LDI	R18,0x8
+    00334 E030      LDI	R19,0
+    00335 2D0A      MOV	R16,R10
+    00336 2711      CLR	R17
+    00337 940E 06DA CALL	_WriteNum
+(0189) 	  WriteNum(hang,9,ASCII[disbuf[1]]);
+    00339 EC80      LDI	R24,0xC0
+    0033A E090      LDI	R25,0
+    0033B 91E0 00D2 LDS	R30,disbuf+1
+    0033D 27FF      CLR	R31
+    0033E 0FE8      ADD	R30,R24
+    0033F 1FF9      ADC	R31,R25
+    00340 8020      LD	R2,Z
+    00341 2433      CLR	R3
+    00342 8239      STD	Y+1,R3
+    00343 8228      ST	Y,R2
+    00344 E029      LDI	R18,0x9
+    00345 E030      LDI	R19,0
+    00346 2D0A      MOV	R16,R10
+    00347 2711      CLR	R17
+    00348 940E 06DA CALL	_WriteNum
+(0190) 	  WriteNum(hang,10,ASCII[disbuf[0]]);
+    0034A EC80      LDI	R24,0xC0
+    0034B E090      LDI	R25,0
+    0034C 91E0 00D1 LDS	R30,disbuf
+    0034E 27FF      CLR	R31
+    0034F 0FE8      ADD	R30,R24
+    00350 1FF9      ADC	R31,R25
+    00351 8020      LD	R2,Z
+    00352 2433      CLR	R3
+    00353 8239      STD	Y+1,R3
+    00354 8228      ST	Y,R2
+    00355 E02A      LDI	R18,0xA
+    00356 E030      LDI	R19,0
+    00357 2D0A      MOV	R16,R10
+    00358 2711      CLR	R17
+    00359 940E 06DA CALL	_WriteNum
+    0035B 9626      ADIW	R28,6
+    0035C 90A9      LD	R10,Y+
+    0035D 9622      ADIW	R28,2
+    0035E 9508      RET
+_ADC_Display_t:
+  i                    --> Y,+2
+  voltage_mv           --> Y,+7
+  hang                 --> R10
+    0035F 933A      ST	-Y,R19
+    00360 932A      ST	-Y,R18
+    00361 92AA      ST	-Y,R10
+    00362 2EA0      MOV	R10,R16
+    00363 9726      SBIW	R28,6
+(0191) 	  //WriteNum(1,11,ASCII[disbuf[0]]);
+(0192) 
+(0193) }
+(0194) 
+(0195) void ADC_Display_t(uint8_t hang,float voltage_mv)
+(0196) {
+(0197)  	 int32_t i = voltage_mv*10;
+    00364 E504      LDI	R16,0x54
+    00365 E010      LDI	R17,0
+    00366 940E 0C8F CALL	lpm32
+    00368 01CE      MOVW	R24,R28
+    00369 9607      ADIW	R24,7
+    0036A 939A      ST	-Y,R25
+    0036B 938A      ST	-Y,R24
+    0036C 940E 0F98 CALL	fpmule1
+    0036E 940E 0D6A CALL	fpint
+    00370 830A      STD	Y+2,R16
+    00371 831B      STD	Y+3,R17
+    00372 832C      STD	Y+4,R18
+    00373 833D      STD	Y+5,R19
+(0198) 	 if(i<0){
+    00374 E080      LDI	R24,0
+    00375 E090      LDI	R25,0
+    00376 E0A0      LDI	R26,0
+    00377 E0B0      LDI	R27,0
+    00378 802A      LDD	R2,Y+2
+    00379 803B      LDD	R3,Y+3
+    0037A 804C      LDD	R4,Y+4
+    0037B 805D      LDD	R5,Y+5
+    0037C 1628      CP	R2,R24
+    0037D 0639      CPC	R3,R25
+    0037E 064A      CPC	R4,R26
+    0037F 065B      CPC	R5,R27
+    00380 F49C      BGE	0x0394
+(0199) 		i=-i;
+    00381 0181      MOVW	R16,R2
+    00382 0192      MOVW	R18,R4
+    00383 940E 0C61 CALL	neg32
+    00385 830A      STD	Y+2,R16
+    00386 831B      STD	Y+3,R17
+    00387 832C      STD	Y+4,R18
+    00388 833D      STD	Y+5,R19
+(0200) 		 WriteNum(hang,5,ASCII[16]);
+    00389 9020 00D0 LDS	R2,ASCII+16
+    0038B 2433      CLR	R3
+    0038C 8239      STD	Y+1,R3
+    0038D 8228      ST	Y,R2
+    0038E E025      LDI	R18,5
+    0038F E030      LDI	R19,0
+    00390 2D0A      MOV	R16,R10
+    00391 2711      CLR	R17
+    00392 940E 06DA CALL	_WriteNum
+(0201) 	}	  
+(0202) 	
+(0203)  	  if(i>1000000){
+    00394 E480      LDI	R24,0x40
+    00395 E492      LDI	R25,0x42
+    00396 E0AF      LDI	R26,0xF
+    00397 E0B0      LDI	R27,0
+    00398 802A      LDD	R2,Y+2
+    00399 803B      LDD	R3,Y+3
+    0039A 804C      LDD	R4,Y+4
+    0039B 805D      LDD	R5,Y+5
+    0039C 1582      CP	R24,R2
+    0039D 0593      CPC	R25,R3
+    0039E 05A4      CPC	R26,R4
+    0039F 05B5      CPC	R27,R5
+    003A0 F424      BGE	0x03A5
+(0204) 	  	disbuf[3]=0;
+    003A1 2422      CLR	R2
+    003A2 9220 00D4 STS	disbuf+3,R2
+(0205) 	  }
+    003A4 C010      RJMP	0x03B5
+(0206) 	  else{
+(0207)       disbuf[3]=i/1000;
+    003A5 EE88      LDI	R24,0xE8
+    003A6 E093      LDI	R25,3
+    003A7 E0A0      LDI	R26,0
+    003A8 E0B0      LDI	R27,0
+    003A9 810A      LDD	R16,Y+2
+    003AA 811B      LDD	R17,Y+3
+    003AB 812C      LDD	R18,Y+4
+    003AC 813D      LDD	R19,Y+5
+    003AD 93BA      ST	-Y,R27
+    003AE 93AA      ST	-Y,R26
+    003AF 939A      ST	-Y,R25
+    003B0 938A      ST	-Y,R24
+    003B1 940E 0B6A CALL	div32s
+    003B3 9300 00D4 STS	disbuf+3,R16
+(0208) 	  }
+(0209)       i=i%1000;
+    003B5 EE88      LDI	R24,0xE8
+    003B6 E093      LDI	R25,3
+    003B7 E0A0      LDI	R26,0
+    003B8 E0B0      LDI	R27,0
+    003B9 810A      LDD	R16,Y+2
+    003BA 811B      LDD	R17,Y+3
+    003BB 812C      LDD	R18,Y+4
+    003BC 813D      LDD	R19,Y+5
+    003BD 93BA      ST	-Y,R27
+    003BE 93AA      ST	-Y,R26
+    003BF 939A      ST	-Y,R25
+    003C0 938A      ST	-Y,R24
+    003C1 940E 0B6C CALL	mod32s
+    003C3 830A      STD	Y+2,R16
+    003C4 831B      STD	Y+3,R17
+    003C5 832C      STD	Y+4,R18
+    003C6 833D      STD	Y+5,R19
+(0210)       disbuf[2]=i/100;
+    003C7 E684      LDI	R24,0x64
+    003C8 E090      LDI	R25,0
+    003C9 E0A0      LDI	R26,0
+    003CA E0B0      LDI	R27,0
+    003CB 810A      LDD	R16,Y+2
+    003CC 811B      LDD	R17,Y+3
+    003CD 812C      LDD	R18,Y+4
+    003CE 813D      LDD	R19,Y+5
+    003CF 93BA      ST	-Y,R27
+    003D0 93AA      ST	-Y,R26
+    003D1 939A      ST	-Y,R25
+    003D2 938A      ST	-Y,R24
+    003D3 940E 0B6A CALL	div32s
+    003D5 9300 00D3 STS	disbuf+2,R16
+(0211)       i=i%100;
+    003D7 E684      LDI	R24,0x64
+    003D8 E090      LDI	R25,0
+    003D9 E0A0      LDI	R26,0
+    003DA E0B0      LDI	R27,0
+    003DB 810A      LDD	R16,Y+2
+    003DC 811B      LDD	R17,Y+3
+    003DD 812C      LDD	R18,Y+4
+    003DE 813D      LDD	R19,Y+5
+    003DF 93BA      ST	-Y,R27
+    003E0 93AA      ST	-Y,R26
+    003E1 939A      ST	-Y,R25
+    003E2 938A      ST	-Y,R24
+    003E3 940E 0B6C CALL	mod32s
+    003E5 830A      STD	Y+2,R16
+    003E6 831B      STD	Y+3,R17
+    003E7 832C      STD	Y+4,R18
+    003E8 833D      STD	Y+5,R19
+(0212) 	  disbuf[1]=i/10;
+    003E9 E08A      LDI	R24,0xA
+    003EA E090      LDI	R25,0
+    003EB E0A0      LDI	R26,0
+    003EC E0B0      LDI	R27,0
+    003ED 810A      LDD	R16,Y+2
+    003EE 811B      LDD	R17,Y+3
+    003EF 812C      LDD	R18,Y+4
+    003F0 813D      LDD	R19,Y+5
+    003F1 93BA      ST	-Y,R27
+    003F2 93AA      ST	-Y,R26
+    003F3 939A      ST	-Y,R25
+    003F4 938A      ST	-Y,R24
+    003F5 940E 0B6A CALL	div32s
+    003F7 9300 00D2 STS	disbuf+1,R16
+(0213) 	  i=i%10;
+    003F9 E08A      LDI	R24,0xA
+    003FA E090      LDI	R25,0
+    003FB E0A0      LDI	R26,0
+    003FC E0B0      LDI	R27,0
+    003FD 810A      LDD	R16,Y+2
+    003FE 811B      LDD	R17,Y+3
+    003FF 812C      LDD	R18,Y+4
+    00400 813D      LDD	R19,Y+5
+    00401 93BA      ST	-Y,R27
+    00402 93AA      ST	-Y,R26
+    00403 939A      ST	-Y,R25
+    00404 938A      ST	-Y,R24
+    00405 940E 0B6C CALL	mod32s
+    00407 830A      STD	Y+2,R16
+    00408 831B      STD	Y+3,R17
+    00409 832C      STD	Y+4,R18
+    0040A 833D      STD	Y+5,R19
+(0214) 	  disbuf[0]=i;
+    0040B 802A      LDD	R2,Y+2
+    0040C 803B      LDD	R3,Y+3
+    0040D 9220 00D1 STS	disbuf,R2
+(0215) 	  
+(0216) 	  WriteNum(hang,6,ASCII[disbuf[3]]);
+    0040F EC80      LDI	R24,0xC0
+    00410 E090      LDI	R25,0
+    00411 91E0 00D4 LDS	R30,disbuf+3
+    00413 27FF      CLR	R31
+    00414 0FE8      ADD	R30,R24
+    00415 1FF9      ADC	R31,R25
+    00416 8020      LD	R2,Z
+    00417 2433      CLR	R3
+    00418 8239      STD	Y+1,R3
+    00419 8228      ST	Y,R2
+    0041A E026      LDI	R18,6
+    0041B E030      LDI	R19,0
+    0041C 2D0A      MOV	R16,R10
+    0041D 2711      CLR	R17
+    0041E 940E 06DA CALL	_WriteNum
+(0217) 	  WriteNum(hang,7,ASCII[disbuf[2]]);
+    00420 EC80      LDI	R24,0xC0
+    00421 E090      LDI	R25,0
+    00422 91E0 00D3 LDS	R30,disbuf+2
+    00424 27FF      CLR	R31
+    00425 0FE8      ADD	R30,R24
+    00426 1FF9      ADC	R31,R25
+    00427 8020      LD	R2,Z
+    00428 2433      CLR	R3
+    00429 8239      STD	Y+1,R3
+    0042A 8228      ST	Y,R2
+    0042B E027      LDI	R18,7
+    0042C E030      LDI	R19,0
+    0042D 2D0A      MOV	R16,R10
+    0042E 2711      CLR	R17
+    0042F 940E 06DA CALL	_WriteNum
+(0218) 	  WriteNum(hang,8,ASCII[disbuf[1]]);
+    00431 EC80      LDI	R24,0xC0
+    00432 E090      LDI	R25,0
+    00433 91E0 00D2 LDS	R30,disbuf+1
+    00435 27FF      CLR	R31
+    00436 0FE8      ADD	R30,R24
+    00437 1FF9      ADC	R31,R25
+    00438 8020      LD	R2,Z
+    00439 2433      CLR	R3
+    0043A 8239      STD	Y+1,R3
+    0043B 8228      ST	Y,R2
+    0043C E028      LDI	R18,0x8
+    0043D E030      LDI	R19,0
+    0043E 2D0A      MOV	R16,R10
+    0043F 2711      CLR	R17
+    00440 940E 06DA CALL	_WriteNum
+(0219) 	  WriteNum(hang,10,ASCII[disbuf[0]]);
+    00442 EC80      LDI	R24,0xC0
+    00443 E090      LDI	R25,0
+    00444 91E0 00D1 LDS	R30,disbuf
+    00446 27FF      CLR	R31
+    00447 0FE8      ADD	R30,R24
+    00448 1FF9      ADC	R31,R25
+    00449 8020      LD	R2,Z
+    0044A 2433      CLR	R3
+    0044B 8239      STD	Y+1,R3
+    0044C 8228      ST	Y,R2
+    0044D E02A      LDI	R18,0xA
+    0044E E030      LDI	R19,0
+    0044F 2D0A      MOV	R16,R10
+    00450 2711      CLR	R17
+    00451 940E 06DA CALL	_WriteNum
+    00453 9626      ADIW	R28,6
+    00454 90A9      LD	R10,Y+
+    00455 9622      ADIW	R28,2
+    00456 9508      RET
+_ADC_Dual_Display:
+  voltage_5            --> R10
+  adc_value_5          --> R10
+  voltage_4            --> R10
+  adc_value_4          --> R10
+    00457 940E 0C28 CALL	push_xgset003C
+    00459 9722      SBIW	R28,2
+(0220) 	 
+(0221) 
+(0222) }
+(0223) 
+(0224) 
+(0225) void ADC_Dual_Display(void)
+(0226) {
+(0227)  	 uint16_t adc_value_4, voltage_4;
+(0228) 	 uint16_t adc_value_5, voltage_5;
+(0229)  	 if (ADC_DataReady())
+    0045A DCBF      RCALL	_ADC_DataReady
+    0045B 2300      TST	R16
+    0045C F081      BEQ	0x046D
+(0230)         {
+(0231)             // 获取通道6的平均值
+(0232)             adc_value_4 = ADC_GetAverage_4();
+    0045D DCC7      RCALL	_ADC_GetAverage_4
+    0045E 0158      MOVW	R10,R16
+(0233)             
+(0234)             // 转换为电压值
+(0235)             voltage_4 = ADC_Voltage_mV(adc_value_4);
+    0045F 0185      MOVW	R16,R10
+    00460 0196      MOVW	R18,R12
+    00461 2722      CLR	R18
+    00462 2733      CLR	R19
+    00463 DD21      RCALL	_ADC_Voltage_mV
+    00464 0158      MOVW	R10,R16
+(0236)             
+(0237)             // 显示电压值
+(0238)             ADC_Display_v(1,voltage_4);
+    00465 0115      MOVW	R2,R10
+    00466 2444      CLR	R4
+    00467 2455      CLR	R5
+    00468 8248      ST	Y,R4
+    00469 8259      STD	Y+1,R5
+    0046A 0191      MOVW	R18,R2
+    0046B E001      LDI	R16,1
+    0046C DE31      RCALL	_ADC_Display_v
+(0239)         }
+(0240) 		if (ADC_DataReady())
+    0046D DCAC      RCALL	_ADC_DataReady
+    0046E 2EA0      MOV	R10,R16
+    0046F 2300      TST	R16
+    00470 F081      BEQ	0x0481
+(0241)         {
+(0242)             // 获取通道7的平均值
+(0243)             adc_value_5 = ADC_GetAverage_5();
+    00471 DCE3      RCALL	_ADC_GetAverage_5
+    00472 0158      MOVW	R10,R16
+(0244)             
+(0245)             // 转换为电压值
+(0246)             voltage_5 = ADC_Voltage_mV(adc_value_5);
+    00473 0185      MOVW	R16,R10
+    00474 0196      MOVW	R18,R12
+    00475 2722      CLR	R18
+    00476 2733      CLR	R19
+    00477 DD0D      RCALL	_ADC_Voltage_mV
+    00478 0158      MOVW	R10,R16
+(0247)             
+(0248)             // 显示电压值
+(0249)             ADC_Display_t(2,voltage_to_temperature(voltage_5));
+    00479 940E 0D9C CALL	uint2fp
+    0047B DD26      RCALL	_voltage_to_temperature
+    0047C 8328      ST	Y,R18
+    0047D 8339      STD	Y+1,R19
+    0047E 0198      MOVW	R18,R16
+    0047F E002      LDI	R16,2
+    00480 DEDE      RCALL	_ADC_Display_t
+(0250)         }
+    00481 9622      ADIW	R28,2
+    00482 940C 0C12 JMP	pop_xgset003C
+_get_temp:
+  voltage_5            --> R10
+  adc_value_5          --> R10
+    00484 940E 0C28 CALL	push_xgset003C
+(0251)         
+(0252)         //delay_ms(100);  // 主循环延时
+(0253) }
+(0254) 
+(0255) float get_temp(void){
+(0256) 	uint16_t adc_value_5, voltage_5;
+(0257) 	
+(0258) 	adc_value_5 = ADC_GetAverage_5();
+    00486 DCCE      RCALL	_ADC_GetAverage_5
+    00487 0158      MOVW	R10,R16
+(0259)     voltage_5 = ADC_Voltage_mV(adc_value_5);
+    00488 0185      MOVW	R16,R10
+    00489 0196      MOVW	R18,R12
+    0048A 2722      CLR	R18
+    0048B 2733      CLR	R19
+    0048C DCF8      RCALL	_ADC_Voltage_mV
+    0048D 0158      MOVW	R10,R16
+(0260) 	
+(0261) 	return voltage_to_temperature(voltage_5);
+    0048E 940E 0D9C CALL	uint2fp
+    00490 DD11      RCALL	_voltage_to_temperature
+    00491 940C 0C12 JMP	pop_xgset003C
+_get_light:
+  voltage_4            --> R10
+  adc_value_4          --> R10
+    00493 940E 0C28 CALL	push_xgset003C
+(0262) }
+(0263) 
+(0264) uint16_t get_light(void){
+(0265) 	uint16_t adc_value_4, voltage_4;
+(0266)       adc_value_4 = ADC_GetAverage_4();
+    00495 DC8F      RCALL	_ADC_GetAverage_4
+    00496 0158      MOVW	R10,R16
+(0267)             
+(0268)       // 转换为电压值
+(0269)       voltage_4 = ADC_Voltage_mV(adc_value_4);
+    00497 0185      MOVW	R16,R10
+    00498 0196      MOVW	R18,R12
+    00499 2722      CLR	R18
+    0049A 2733      CLR	R19
+    0049B DCE9      RCALL	_ADC_Voltage_mV
+    0049C 0158      MOVW	R10,R16
+(0270) 	
+(0271) 	return voltage_4;
+    0049D 940C 0C12 JMP	pop_xgset003C
+_adc_isr:
+  adc_value            --> R16
+    0049F 921A      ST	-Y,R1
+    004A0 922A      ST	-Y,R2
+    004A1 930A      ST	-Y,R16
+    004A2 931A      ST	-Y,R17
+    004A3 938A      ST	-Y,R24
+    004A4 939A      ST	-Y,R25
+    004A5 93EA      ST	-Y,R30
+    004A6 93FA      ST	-Y,R31
+    004A7 B61F      IN	R1,0x3F
+    004A8 921A      ST	-Y,R1
+(0272) }
+(0273) 
+(0274) 
+(0275) 
+(0276) // ADC中断服务程序 - 双通道轮流采样
+(0277) #pragma interrupt_handler adc_isr:iv_ADC 
+(0278) void adc_isr(void)
+(0279) {
+(0280)     uint16_t adc_value = ADC;
+    004A9 B104      IN	R16,0x04
+    004AA B115      IN	R17,0x05
+(0281)     
+(0282)     // 根据当前通道存储数据
+(0283)     if (current_channel == ADC_CH4)
+    004AB 9020 00A2 LDS	R2,current_channel
+    004AD 2022      TST	R2
+    004AE F499      BNE	0x04C2
+(0284)     {
+(0285)         adc_buffer_4[adc_buffer_index] = adc_value;
+    004AF E680      LDI	R24,0x60
+    004B0 E090      LDI	R25,0
+    004B1 91E0 00A0 LDS	R30,adc_buffer_index
+    004B3 27FF      CLR	R31
+    004B4 0FEE      LSL	R30
+    004B5 1FFF      ROL	R31
+    004B6 0FE8      ADD	R30,R24
+    004B7 1FF9      ADC	R31,R25
+    004B8 8311      STD	Z+1,R17
+    004B9 8300      ST	Z,R16
+(0286)         
+(0287)          // 切换到通道5（PA5）
+(0288)         current_channel = ADC_CH5;
+    004BA E081      LDI	R24,1
+    004BB 9380 00A2 STS	current_channel,R24
+(0289)         // MUX3:0 = 0101 (ADC5)
+(0290)         ADMUX = (ADMUX & 0xF0) | (1 << MUX2) | (1 << MUX0);
+    004BD B187      IN	R24,0x07
+    004BE 7F80      ANDI	R24,0xF0
+    004BF 6085      ORI	R24,5
+    004C0 B987      OUT	0x07,R24
+(0291)     }
+    004C1 C01E      RJMP	0x04E0
+(0292)     else
+(0293)     {
+(0294)         adc_buffer_5[adc_buffer_index] = adc_value;
+    004C2 E880      LDI	R24,0x80
+    004C3 E090      LDI	R25,0
+    004C4 91E0 00A0 LDS	R30,adc_buffer_index
+    004C6 27FF      CLR	R31
+    004C7 0FEE      LSL	R30
+    004C8 1FFF      ROL	R31
+    004C9 0FE8      ADD	R30,R24
+    004CA 1FF9      ADC	R31,R25
+    004CB 8311      STD	Z+1,R17
+    004CC 8300      ST	Z,R16
+(0295)         
+(0296)         // 切换到通道4（PA4）
+(0297)         current_channel = ADC_CH4;
+    004CD 2422      CLR	R2
+    004CE 9220 00A2 STS	current_channel,R2
+(0298)         // MUX3:0 = 0100 (ADC4)
+(0299)         ADMUX = (ADMUX & 0xF0) | (1 << MUX2);
+    004D0 B187      IN	R24,0x07
+    004D1 7F80      ANDI	R24,0xF0
+    004D2 6084      ORI	R24,4
+    004D3 B987      OUT	0x07,R24
+(0300)         
+(0301)         // 增加缓冲区索引（每完成一对采样增加一次）
+(0302)         adc_buffer_index++;
+    004D4 9180 00A0 LDS	R24,adc_buffer_index
+    004D6 5F8F      SUBI	R24,0xFF
+    004D7 9380 00A0 STS	adc_buffer_index,R24
+(0303)         
+(0304)         // 如果缓冲区已满，重置索引并设置数据就绪标志
+(0305)         if (adc_buffer_index >= ADC_BUFFER_SIZE)
+    004D9 3180      CPI	R24,0x10
+    004DA F028      BCS	0x04E0
+(0306)         {
+(0307)             adc_buffer_index = 0;
+    004DB 9220 00A0 STS	adc_buffer_index,R2
+(0308)             adc_ready = 1;
+    004DD E081      LDI	R24,1
+    004DE 9380 00A1 STS	adc_ready,R24
+(0309)         }
+(0310)     }
+(0311) 	
+(0312)     // 启动下一次转换
+(0313)     ADCSRA |= (1 << ADSC);
+    004E0 9A36      SBI	0x06,6
+    004E1 9019      LD	R1,Y+
+    004E2 BE1F      OUT	0x3F,R1
+    004E3 91F9      LD	R31,Y+
+    004E4 91E9      LD	R30,Y+
+    004E5 9199      LD	R25,Y+
+    004E6 9189      LD	R24,Y+
+    004E7 9119      LD	R17,Y+
+    004E8 9109      LD	R16,Y+
+    004E9 9029      LD	R2,Y+
+    004EA 9019      LD	R1,Y+
+    004EB 9518      RETI
+FILE: F:\daima\AVR\ATmega16\Final\soures\key.c
+(0001) #include "key.h"
+(0002) #include "AVRdef.h" 
+(0003) 
+(0004) 
+(0005) // 全局变量 - 按键按下标志
+(0006) uint8_t key_pressed = 0;
+(0007) uint8_t LED_strength = 1;
+(0008) // 按键初始化
+(0009) void KEY_Init(void) {
+(0010) 
+(0011) 	CLI();     //关闭所有中断
+_KEY_Init:
+    004EC 94F8      BCLR	7
+(0012)     // 设置按键引脚为输入，启用内部上拉电阻
+(0013)     KEY_DDR &= ~(1 << KEY_BIT);
+    004ED 988A      CBI	0x11,2
+(0014)     KEY_PORT |= (1 << KEY_BIT);
+    004EE 9A92      SBI	0x12,2
+(0015)     
+(0016)     // 配置外部中断0为下降沿触发（按键按下）
+(0017)     MCUCR |= (1 << ISC01);
+    004EF B785      IN	R24,0x35
+    004F0 6082      ORI	R24,2
+    004F1 BF85      OUT	0x35,R24
+(0018)     MCUCR &= ~(1 << ISC00);
+    004F2 B785      IN	R24,0x35
+    004F3 7F8E      ANDI	R24,0xFE
+    004F4 BF85      OUT	0x35,R24
+(0019)     
+(0020)     // 使能外部中断0
+(0021)     GICR |= (1 << INT0);
+    004F5 B78B      IN	R24,0x3B
+    004F6 6480      ORI	R24,0x40
+    004F7 BF8B      OUT	0x3B,R24
+(0022)     SEI();   //打开全局中断
+    004F8 9478      BSET	7
+(0023)     // 初始化状态
+(0024)     key_pressed = 0;
+    004F9 2422      CLR	R2
+    004FA 9220 00D6 STS	key_pressed,R2
+    004FC 9508      RET
+_int0_isr:
+    004FD 938A      ST	-Y,R24
+    004FE B78F      IN	R24,0x3F
+    004FF 938A      ST	-Y,R24
+(0025) }
+(0026) 
+(0027) // 外部中断0服务程序 - 按键按下时触发
+(0028) /*#pragma vector=INT0_vect
+(0029) __interrupt void INT0_ISR(void) {
+(0030)     // 设置按键按下标志
+(0031)     key_pressed = 1;
+(0032) }
+(0033) */
+(0034) 
+(0035) #pragma interrupt_handler int0_isr: 2
+(0036) void int0_isr(void) {
+(0037)     // 设置按键按下标志
+(0038)     key_pressed = 1;
+    00500 E081      LDI	R24,1
+    00501 9380 00D6 STS	key_pressed,R24
+    00503 9189      LD	R24,Y+
+    00504 BF8F      OUT	0x3F,R24
+    00505 9189      LD	R24,Y+
+    00506 9518      RETI
+(0039) }
+(0040) 
+(0041) // 检查按键是否按下（非阻塞）
+(0042) uint8_t KEY_IsPressed(void) {
+(0043)     if (key_pressed) {
+_KEY_IsPressed:
+    00507 9020 00D6 LDS	R2,key_pressed
+    00509 2022      TST	R2
+    0050A F071      BEQ	0x0519
+(0044)         key_pressed = 0;  // 清除标志
+    0050B 2422      CLR	R2
+    0050C 9220 00D6 STS	key_pressed,R2
+(0045) 		LED_strength++;
+    0050E 9180 00D7 LDS	R24,LED_strength
+    00510 5F8F      SUBI	R24,0xFF
+    00511 9380 00D7 STS	LED_strength,R24
+(0046) 		if(LED_strength==4)
+    00513 3084      CPI	R24,4
+    00514 F411      BNE	0x0517
+(0047) 		{
+(0048) 			LED_strength=0;		
+    00515 9220 00D7 STS	LED_strength,R2
+(0049) 		}
+(0050)         return 1;
+    00517 E001      LDI	R16,1
+    00518 C001      RJMP	0x051A
+(0051)     }
+(0052)     return 0;
+    00519 2700      CLR	R16
+    0051A 9508      RET
+(0053) }
+(0054) uint8_t get_LED_strength(void)
+(0055) {
+(0056)  	return 	LED_strength;
+_get_LED_strength:
+    0051B 9100 00D7 LDS	R16,LED_strength
+    0051D 9508      RET
+(0057) }
+(0058) // 等待按键按下（阻塞）
+(0059) void KEY_WaitForPress(void) {
+(0060)     // 等待按键按下标志
+(0061)     while (!key_pressed) {
+_KEY_WaitForPress:
+    0051E 9020 00D6 LDS	R2,key_pressed
+    00520 2022      TST	R2
+    00521 F3E1      BEQ	0x051E
+(0062)         // 空循环等待
+(0063)     }
+(0064)     key_pressed = 0;  // 清除标志
+    00522 2422      CLR	R2
+    00523 9220 00D6 STS	key_pressed,R2
+    00525 9508      RET
+_delay_ms:
+  i                    --> R20
+  j                    --> R22
+  ms                   --> R16
+    00526 940E 0C37 CALL	push_xgsetF000
+FILE: F:\daima\AVR\ATmega16\Final\soures\main.c
+(0001) #include <iom16v.h>
+(0002) #include"main.h"
+(0003) #include "PWM.h"
+(0004) #include "key.h"
+(0005) //#include"main.h"
+(0006) #include"adc.h"
+(0007) #include"shurubuhuo.h"
+(0008) #include"seg_74hc595.h"
+(0009) #include "uart.h"
+(0010) #include "timer0.h"
+(0011) 
+(0012) 
+(0013) uint8_t duty = 20;
+(0014) uint16_t measured_freq = 0;
+(0015) /* 延时函数（毫秒级） */
+(0016) void delay_ms(unsigned int ms)
+(0017) {
+(0018)     unsigned int i, j;
+(0019)     
+(0020)     for (i = 0; i < ms; i++)
+    00528 2744      CLR	R20
+    00529 2755      CLR	R21
+    0052A C00C      RJMP	0x0537
+(0021)     {
+(0022)         for (j = 0; j < 1000; j++)
+    0052B 2766      CLR	R22
+    0052C 2777      CLR	R23
+    0052D C003      RJMP	0x0531
+(0023)         {
+(0024) 		 	 asm("nop");
+    0052E 0000      NOP
+    0052F 5F6F      SUBI	R22,0xFF
+    00530 4F7F      SBCI	R23,0xFF
+    00531 3E68      CPI	R22,0xE8
+    00532 E0E3      LDI	R30,3
+    00533 077E      CPC	R23,R30
+    00534 F3C8      BCS	0x052E
+    00535 5F4F      SUBI	R20,0xFF
+    00536 4F5F      SBCI	R21,0xFF
+    00537 1740      CP	R20,R16
+    00538 0751      CPC	R21,R17
+    00539 F388      BCS	0x052B
+    0053A 940C 0C3C JMP	pop_xgsetF000
+(0025)         }
+(0026)     }
+(0027) }
+(0028) 
+(0029) 
+(0030) void LED_change(void){
+(0031) 	 if(KEY_IsPressed())
+_LED_change:
+    0053C 940E 0507 CALL	_KEY_IsPressed
+    0053E 2300      TST	R16
+    0053F F059      BEQ	0x054B
+(0032) 	{
+(0033) 	 	duty = 33*get_LED_strength(); 
+    00540 940E 051B CALL	_get_LED_strength
+    00542 2E20      MOV	R2,R16
+    00543 E201      LDI	R16,0x21
+    00544 2D12      MOV	R17,R2
+    00545 0301      MULSU	R16,R17
+    00546 9200 00D8 STS	duty,R0
+(0034)      	PWM_SetDutyCycle(duty);
+    00548 2D00      MOV	R16,R0
+    00549 940E 05A8 CALL	_PWM_SetDutyCycle
+(0035) 	}
+    0054B 9508      RET
+(0036) }
+(0037) 
+(0038) void Display_Frequency(void) {
+(0039)     if(InputCapture_IsNewDataAvailable()) {
+_Display_Frequency:
+    0054C 940E 0939 CALL	_InputCapture_IsNewDataAvailable
+    0054E 2300      TST	R16
+    0054F F051      BEQ	0x055A
+(0040) 										  
+(0041)         measured_freq = InputCapture_GetFrequency();
+    00550 940E 0901 CALL	_InputCapture_GetFrequency
+    00552 9310 00DA STS	measured_freq+1,R17
+    00554 9300 00D9 STS	measured_freq,R16
+(0042) 		
+(0043) 		DigitalTube_DisplayNumber(measured_freq);
+    00556 2722      CLR	R18
+    00557 2733      CLR	R19
+    00558 940E 0798 CALL	_DigitalTube_DisplayNumber
+(0044)     }
+    0055A 9508      RET
+(0045) 	
+(0046) }
+(0047) 
+(0048) 
+(0049) /* 初始化系统 */
+(0050) void System_Init(void)
+(0051) {
+(0052)     /* 初始化串口，波特率9600bps */
+(0053)     UART_Init(9600);
+_System_Init:
+    0055B E800      LDI	R16,0x80
+    0055C E215      LDI	R17,0x25
+    0055D E020      LDI	R18,0
+    0055E E030      LDI	R19,0
+    0055F 940E 093C CALL	_UART_Init
+(0054)     ADC_Dual_Init();
+    00561 940E 00D1 CALL	_ADC_Dual_Init
+(0055)     KEY_Init();
+    00563 940E 04EC CALL	_KEY_Init
+(0056)     PWM_Init();
+    00565 940E 05A0 CALL	_PWM_Init
+(0057) 	InputCapture_Init();
+    00567 940E 081A CALL	_InputCapture_Init
+(0058) 	DigitalTube_Init();
+    00569 940E 0752 CALL	_DigitalTube_Init
+(0059) 	Timer0_Init();
+    0056B 940C 0AF9 JMP	_Timer0_Init
+_main:
+    0056D 9724      SBIW	R28,4
+(0060) 
+(0061) }
+(0062) 
+(0063) 
+(0064) 
+(0065) int main(void) {
+(0066) 
+(0067) 	
+(0068) 	
+(0069) 	System_Init();
+    0056E DFEC      RCALL	_System_Init
+(0070) 	//PWM_SetFrequency(fre);  
+(0071)     PWM_SetDutyCycle(duty);
+    0056F 9100 00D8 LDS	R16,duty
+    00571 940E 05A8 CALL	_PWM_SetDutyCycle
+(0072) 	
+(0073) 	ADC_StartDualConversion();//ADC开启双路转换
+    00573 940E 010B CALL	_ADC_StartDualConversion
+    00575 C01E      RJMP	0x0594
+(0074) 	 
+(0075) 	   /* 主循环 */
+(0076)    
+(0077)     while(1) {
+(0078) 	
+(0079) 		ADC_Dual_Display();//显示两路ADC
+    00576 940E 0457 CALL	_ADC_Dual_Display
+(0080) 		Display_Frequency();//显示频率
+    00578 DFD3      RCALL	_Display_Frequency
+(0081) 		LED_change();//改变LED强度
+    00579 DFC2      RCALL	_LED_change
+(0082) 		UART_Process(measured_freq,get_temp(),get_light());
+    0057A 940E 0484 CALL	_get_temp
+    0057C 930F      PUSH	R16
+    0057D 931F      PUSH	R17
+    0057E 932F      PUSH	R18
+    0057F 933F      PUSH	R19
+    00580 940E 0493 CALL	_get_light
+    00582 905F      POP	R5
+    00583 904F      POP	R4
+    00584 903F      POP	R3
+    00585 902F      POP	R2
+    00586 831B      STD	Y+3,R17
+    00587 830A      STD	Y+2,R16
+    00588 8248      ST	Y,R4
+    00589 8259      STD	Y+1,R5
+    0058A 0191      MOVW	R18,R2
+    0058B 9100 00D9 LDS	R16,measured_freq
+    0058D 9110 00DA LDS	R17,measured_freq+1
+    0058F 940E 0ACB CALL	_UART_Process
+(0083) 	delay_ms(1);
+    00591 E001      LDI	R16,1
+    00592 E010      LDI	R17,0
+    00593 DF92      RCALL	_delay_ms
+    00594 CFE1      RJMP	0x0576
+    00595 9624      ADIW	R28,4
+    00596 9508      RET
+_timer0_ovf_isr:
+    00597 938A      ST	-Y,R24
+    00598 B78F      IN	R24,0x3F
+    00599 938A      ST	-Y,R24
+(0084) 	/* 循环计数器递增 */
+(0085) 	}
+(0086)     return 0;
+(0087) }
+(0088) 
+(0089) /* 定时器0溢出中断服务程序 */
+(0090) #pragma interrupt_handler timer0_ovf_isr:10
+(0091) void timer0_ovf_isr(void)
+(0092) {
+(0093)     /* 重新加载TCNT0初值（6） */
+(0094)     TCNT0 = 6;
+    0059A E086      LDI	R24,6
+    0059B BF82      OUT	0x32,R24
+    0059C 9189      LD	R24,Y+
+    0059D BF8F      OUT	0x3F,R24
+    0059E 9189      LD	R24,Y+
+    0059F 9518      RETI
+FILE: F:\daima\AVR\ATmega16\Final\soures\PWM.c
+(0001) #include "PWM.h"
+(0002) 
+(0003) // 假设主频为16MHz
+(0004) #define F_CPU 16000000UL
+(0005) 
+(0006) // 固定10kHz频率配置
+(0007) // 对于4MHz主频，使用预分频1，OCR2 = 39
+(0008) // 频率 = F_CPU / (预分频 * (OCR2 + 1)) = 4000000 / (1 * (39 + 1)) = 100000Hz = 100kHz
+(0009) // 但实际需要10kHz，所以使用预分频10，但定时器2没有预分频10，我们使用预分频8
+(0010) // 频率 = 4000000 / (8 * (49 + 1)) = 4000000 / 400 = 10000Hz = 10kHz
+(0011) #define PWM_TOP_VALUE 249  // 固定值，确保1kHz频率
+(0012) 
+(0013) void PWM_Init(void) {
+(0014)     // 设置PD7(OC2)为输出
+(0015)     DDRD |= (1 << DDD7);
+_PWM_Init:
+    005A0 9A8F      SBI	0x11,7
+(0016)     PORTD &= ~(1 << PORTD7);
+    005A1 9897      CBI	0x12,7
+(0017) 
+(0018)     // 初始化定时器2
+(0019)     // 快速PWM模式，TOP=OCR2，预分频8
+(0020)     // WGM21:WGM20 = 11 (快速PWM模式)
+(0021)     // COM21:COM20 = 10 (非反向PWM输出)
+(0022)     // CS22:CS21:CS20 = 100 (预分频64)
+(0023)     TCCR2 = (1 << COM21) | (1 << WGM21) | (1 << WGM20) | (1 << CS22);
+    005A2 E68C      LDI	R24,0x6C
+    005A3 BD85      OUT	0x25,R24
+(0024) 
+(0025)     // 设置固定频率10kHz
+(0026)     OCR2 = PWM_TOP_VALUE;
+    005A4 EF89      LDI	R24,0xF9
+    005A5 BD83      OUT	0x23,R24
+(0027)     
+(0028)     // 初始占空比50%
+(0029)     PWM_SetDutyCycle(50);
+    005A6 E302      LDI	R16,0x32
+    005A7 C000      RJMP	_PWM_SetDutyCycle
+_PWM_SetDutyCycle:
+  ocr_value            --> R20
+  duty_cycle           --> R20
+    005A8 934A      ST	-Y,R20
+    005A9 935A      ST	-Y,R21
+    005AA 2F40      MOV	R20,R16
+(0030) }
+(0031) 
+(0032) void PWM_SetDutyCycle(uint8_t duty_cycle) {
+(0033)     uint16_t ocr_value;
+(0034)     
+(0035)     // 确保占空比在0-100范围内
+(0036)     if (duty_cycle > 100) {
+    005AB E684      LDI	R24,0x64
+    005AC 1784      CP	R24,R20
+    005AD F408      BCC	0x05AF
+(0037)         duty_cycle = 100;
+    005AE E644      LDI	R20,0x64
+(0038)     }
+(0039)     
+(0040)     // 计算OCR2的值
+(0041)     // 在快速PWM模式下，占空比 = (OCR2 + 1) / (PWM_TOP_VALUE + 1)
+(0042)     // 所以：OCR2 = (duty_cycle * (PWM_TOP_VALUE + 1)) / 100 - 1
+(0043)     ocr_value = ((uint16_t)(PWM_TOP_VALUE + 1) * duty_cycle) / 100;
+    005AF 2F24      MOV	R18,R20
+    005B0 2733      CLR	R19
+    005B1 EF0A      LDI	R16,0xFA
+    005B2 E010      LDI	R17,0
+    005B3 940E 0BCE CALL	empy16s
+    005B5 E624      LDI	R18,0x64
+    005B6 E030      LDI	R19,0
+    005B7 940E 0B4A CALL	div16u
+    005B9 01A8      MOVW	R20,R16
+(0044)     
+(0045)     // 确保计算值有效
+(0046)     if (ocr_value > 0) {
+    005BA 3000      CPI	R16,0
+    005BB 0701      CPC	R16,R17
+    005BC F011      BEQ	0x05BF
+(0047)         ocr_value--;  // 调整值，因为PWM从0开始计数
+    005BD 5041      SUBI	R20,1
+    005BE 4050      SBCI	R21,0
+(0048)     }
+(0049)     
+(0050)     // 限制OCR2不超过PWM_TOP_VALUE
+(0051)     if (ocr_value > PWM_TOP_VALUE) {
+    005BF EF89      LDI	R24,0xF9
+    005C0 E090      LDI	R25,0
+    005C1 1784      CP	R24,R20
+    005C2 0795      CPC	R25,R21
+    005C3 F410      BCC	0x05C6
+(0052)         ocr_value = PWM_TOP_VALUE;
+    005C4 EF49      LDI	R20,0xF9
+    005C5 E050      LDI	R21,0
+(0053)     }
+(0054)     
+(0055)     OCR2 = (uint8_t)ocr_value;
+    005C6 BD43      OUT	0x23,R20
+    005C7 9159      LD	R21,Y+
+    005C8 9149      LD	R20,Y+
+    005C9 9508      RET
+FILE: F:\daima\AVR\ATmega16\Final\soures\LCD_1602.c
+(0001) #include"LCD_1602.h"
+(0002) 
+(0003) void s_ms(uint ms)
+(0004) {
+(0005) 	for(;ms>1;ms--);
+_s_ms:
+  ms                   --> R16
+    005CA C002      RJMP	0x05CD
+    005CB 5001      SUBI	R16,1
+    005CC 4010      SBCI	R17,0
+    005CD E081      LDI	R24,1
+    005CE E090      LDI	R25,0
+    005CF 1780      CP	R24,R16
+    005D0 0791      CPC	R25,R17
+    005D1 F3C8      BCS	0x05CB
+    005D2 9508      RET
+_busy:
+  temp                 --> R20
+    005D3 934A      ST	-Y,R20
+(0006) }	
+(0007) 
+(0008) //查忙
+(0009) void busy(void)
+(0010) {
+(0011)     uchar temp;
+(0012) 	s_ms(500);
+    005D4 EF04      LDI	R16,0xF4
+    005D5 E011      LDI	R17,1
+    005D6 DFF3      RCALL	_s_ms
+(0013) 	PORTA&=~(1<<RS);    //RS=0
+    005D7 98D8      CBI	0x1B,0
+(0014) 	s_ms(500);
+    005D8 EF04      LDI	R16,0xF4
+    005D9 E011      LDI	R17,1
+    005DA DFEF      RCALL	_s_ms
+(0015) 	PORTA|=(1<<RW);     //RW=1
+    005DB 9AD9      SBI	0x1B,1
+(0016) 	s_ms(500);
+    005DC EF04      LDI	R16,0xF4
+    005DD E011      LDI	R17,1
+    005DE DFEB      RCALL	_s_ms
+    005DF C01A      RJMP	0x05FA
+(0017) 	while(temp)
+(0018) 	{
+(0019) 		PORTA|=(1<<EN); //EN=1
+    005E0 9ADA      SBI	0x1B,2
+(0020) 		s_ms(500);
+    005E1 EF04      LDI	R16,0xF4
+    005E2 E011      LDI	R17,1
+    005E3 DFE6      RCALL	_s_ms
+(0021) 		DDRC=0x00;      //A口变输入
+    005E4 2422      CLR	R2
+    005E5 BA24      OUT	0x14,R2
+(0022) 		PORTC=0xff;     //上拉使能
+    005E6 EF8F      LDI	R24,0xFF
+    005E7 BB85      OUT	0x15,R24
+(0023) 		s_ms(500);
+    005E8 EF04      LDI	R16,0xF4
+    005E9 E011      LDI	R17,1
+    005EA DFDF      RCALL	_s_ms
+(0024) 		temp = PINC&0x80;    //读取A口
+    005EB B343      IN	R20,0x13
+    005EC 7840      ANDI	R20,0x80
+(0025) 		s_ms(500);      
+    005ED EF04      LDI	R16,0xF4
+    005EE E011      LDI	R17,1
+    005EF DFDA      RCALL	_s_ms
+(0026) 		DDRC=0xff;      
+    005F0 EF8F      LDI	R24,0xFF
+    005F1 BB84      OUT	0x14,R24
+(0027) 		PORTC=0xff;        //A口变输出
+    005F2 BB85      OUT	0x15,R24
+(0028) 		s_ms(500);
+    005F3 EF04      LDI	R16,0xF4
+    005F4 E011      LDI	R17,1
+    005F5 DFD4      RCALL	_s_ms
+(0029) 		PORTA&=~(1<<EN);   //EN=0
+    005F6 98DA      CBI	0x1B,2
+(0030) 		s_ms(500);
+    005F7 EF04      LDI	R16,0xF4
+    005F8 E011      LDI	R17,1
+    005F9 DFD0      RCALL	_s_ms
+    005FA 2344      TST	R20
+    005FB F721      BNE	0x05E0
+    005FC 9149      LD	R20,Y+
+    005FD 9508      RET
+_writecom:
+  com                  --> R10
+    005FE 92AA      ST	-Y,R10
+    005FF 2EA0      MOV	R10,R16
+(0031) 	}
+(0032) }
+(0033) 
+(0034) //写指令
+(0035) void writecom(uchar	com)
+(0036) {
+(0037) 	busy();
+    00600 DFD2      RCALL	_busy
+(0038) 	s_ms(50);
+    00601 E302      LDI	R16,0x32
+    00602 E010      LDI	R17,0
+    00603 DFC6      RCALL	_s_ms
+(0039) 	PORTA&=~(1<<RS);   //RS=0
+    00604 98D8      CBI	0x1B,0
+(0040) 	s_ms(50);
+    00605 E302      LDI	R16,0x32
+    00606 E010      LDI	R17,0
+    00607 DFC2      RCALL	_s_ms
+(0041) 	PORTA&=~(1<<RW);   //RW=0
+    00608 98D9      CBI	0x1B,1
+(0042) 	s_ms(50);
+    00609 E302      LDI	R16,0x32
+    0060A E010      LDI	R17,0
+    0060B DFBE      RCALL	_s_ms
+(0043) 	PORTA|=(1<<EN);    //EN=1
+    0060C 9ADA      SBI	0x1B,2
+(0044) 	s_ms(50);
+    0060D E302      LDI	R16,0x32
+    0060E E010      LDI	R17,0
+    0060F DFBA      RCALL	_s_ms
+(0045) 	PORTC = com;       //输出指令
+    00610 BAA5      OUT	0x15,R10
+(0046) 	s_ms(50);
+    00611 E302      LDI	R16,0x32
+    00612 E010      LDI	R17,0
+    00613 DFB6      RCALL	_s_ms
+(0047) 	PORTA&=~(1<<EN);   //EN=0
+    00614 98DA      CBI	0x1B,2
+(0048) 	s_ms(50);
+    00615 E302      LDI	R16,0x32
+    00616 E010      LDI	R17,0
+    00617 DFB2      RCALL	_s_ms
+    00618 90A9      LD	R10,Y+
+    00619 9508      RET
+(0049) }
+(0050) 
+(0051) //1602初始化
+(0052) void	LcdInit(void)
+(0053) {
+(0054)     DDRC = 0xff; 
+_LcdInit:
+    0061A EF8F      LDI	R24,0xFF
+    0061B BB84      OUT	0x14,R24
+(0055)     PORTC = 0x00; 
+    0061C 2422      CLR	R2
+    0061D BA25      OUT	0x15,R2
+(0056) 	writecom(0x38);
+    0061E E308      LDI	R16,0x38
+    0061F DFDE      RCALL	_writecom
+(0057) 	s_ms(50);
+    00620 E302      LDI	R16,0x32
+    00621 E010      LDI	R17,0
+    00622 DFA7      RCALL	_s_ms
+(0058) 	writecom(0x01);
+    00623 E001      LDI	R16,1
+    00624 DFD9      RCALL	_writecom
+(0059) 	s_ms(50);
+    00625 E302      LDI	R16,0x32
+    00626 E010      LDI	R17,0
+    00627 DFA2      RCALL	_s_ms
+(0060) 	s_ms(50);
+    00628 E302      LDI	R16,0x32
+    00629 E010      LDI	R17,0
+    0062A DF9F      RCALL	_s_ms
+(0061) 	s_ms(50);
+    0062B E302      LDI	R16,0x32
+    0062C E010      LDI	R17,0
+    0062D DF9C      RCALL	_s_ms
+(0062) 	s_ms(50);
+    0062E E302      LDI	R16,0x32
+    0062F E010      LDI	R17,0
+    00630 DF99      RCALL	_s_ms
+(0063) 	s_ms(50);
+    00631 E302      LDI	R16,0x32
+    00632 E010      LDI	R17,0
+    00633 DF96      RCALL	_s_ms
+(0064) 	s_ms(50);
+    00634 E302      LDI	R16,0x32
+    00635 E010      LDI	R17,0
+    00636 DF93      RCALL	_s_ms
+(0065) 	s_ms(50);
+    00637 E302      LDI	R16,0x32
+    00638 E010      LDI	R17,0
+    00639 DF90      RCALL	_s_ms
+(0066) 	writecom(0x02);
+    0063A E002      LDI	R16,2
+    0063B DFC2      RCALL	_writecom
+(0067) 	s_ms(50);
+    0063C E302      LDI	R16,0x32
+    0063D E010      LDI	R17,0
+    0063E DF8B      RCALL	_s_ms
+(0068) 	writecom(0x06);
+    0063F E006      LDI	R16,6
+    00640 DFBD      RCALL	_writecom
+(0069) 	s_ms(50);
+    00641 E302      LDI	R16,0x32
+    00642 E010      LDI	R17,0
+    00643 DF86      RCALL	_s_ms
+(0070) 	writecom(0x0c);
+    00644 E00C      LDI	R16,0xC
+    00645 DFB8      RCALL	_writecom
+(0071) 	s_ms(50);
+    00646 E302      LDI	R16,0x32
+    00647 E010      LDI	R17,0
+    00648 DF81      RCALL	_s_ms
+(0072) 	writecom(0x38);	
+    00649 E308      LDI	R16,0x38
+    0064A DFB3      RCALL	_writecom
+(0073) 	s_ms(50);
+    0064B E302      LDI	R16,0x32
+    0064C E010      LDI	R17,0
+    0064D CF7C      RJMP	_s_ms
+_writedata:
+  data                 --> R10
+    0064E 92AA      ST	-Y,R10
+    0064F 2EA0      MOV	R10,R16
+(0074) }	
+(0075) 
+(0076) //写数据
+(0077) void	writedata(uchar data)
+(0078) {
+(0079) 	busy();
+    00650 DF82      RCALL	_busy
+(0080) 	s_ms(50);
+    00651 E302      LDI	R16,0x32
+    00652 E010      LDI	R17,0
+    00653 DF76      RCALL	_s_ms
+(0081) 	PORTA|=(1<<RS);   //RS=1
+    00654 9AD8      SBI	0x1B,0
+(0082) 	s_ms(50);
+    00655 E302      LDI	R16,0x32
+    00656 E010      LDI	R17,0
+    00657 DF72      RCALL	_s_ms
+(0083) 	PORTA&=~(1<<RW);   //RW=0
+    00658 98D9      CBI	0x1B,1
+(0084) 	s_ms(50);
+    00659 E302      LDI	R16,0x32
+    0065A E010      LDI	R17,0
+    0065B DF6E      RCALL	_s_ms
+(0085) 	PORTA|=(1<<EN);    //EN=1
+    0065C 9ADA      SBI	0x1B,2
+(0086) 	s_ms(50);
+    0065D E302      LDI	R16,0x32
+    0065E E010      LDI	R17,0
+    0065F DF6A      RCALL	_s_ms
+(0087) 	PORTC = data;      //输出数据
+    00660 BAA5      OUT	0x15,R10
+(0088) 	s_ms(50);
+    00661 E302      LDI	R16,0x32
+    00662 E010      LDI	R17,0
+    00663 DF66      RCALL	_s_ms
+(0089) 	PORTA&=~(1<<EN);   //EN=0
+    00664 98DA      CBI	0x1B,2
+(0090) 	s_ms(50);
+    00665 E302      LDI	R16,0x32
+    00666 E010      LDI	R17,0
+    00667 DF62      RCALL	_s_ms
+    00668 90A9      LD	R10,Y+
+    00669 9508      RET
+_readdata:
+  temp                 --> R10
+    0066A 92AA      ST	-Y,R10
+(0091) }
+(0092) 
+(0093) 
+(0094) //读数据
+(0095) uchar	readdata(void)
+(0096) {
+(0097) 	uchar temp;
+(0098) 	busy();
+    0066B DF67      RCALL	_busy
+(0099) 	s_ms(50);
+    0066C E302      LDI	R16,0x32
+    0066D E010      LDI	R17,0
+    0066E DF5B      RCALL	_s_ms
+(0100) 	PORTA|=(1<<RS);  //RS=1
+    0066F 9AD8      SBI	0x1B,0
+(0101) 	s_ms(50);
+    00670 E302      LDI	R16,0x32
+    00671 E010      LDI	R17,0
+    00672 DF57      RCALL	_s_ms
+(0102) 	PORTA|=(1<<RW);  //RW=1
+    00673 9AD9      SBI	0x1B,1
+(0103) 	s_ms(50);
+    00674 E302      LDI	R16,0x32
+    00675 E010      LDI	R17,0
+    00676 DF53      RCALL	_s_ms
+(0104) 	PORTA|=(1<<EN);  //EN=1
+    00677 9ADA      SBI	0x1B,2
+(0105) 	s_ms(50);
+    00678 E302      LDI	R16,0x32
+    00679 E010      LDI	R17,0
+    0067A DF4F      RCALL	_s_ms
+(0106) 	DDRC=0x00;       //A端口变输入
+    0067B 2422      CLR	R2
+    0067C BA24      OUT	0x14,R2
+(0107) 	s_ms(50);
+    0067D E302      LDI	R16,0x32
+    0067E E010      LDI	R17,0
+    0067F DF4A      RCALL	_s_ms
+(0108) 	temp = PINC;     //读A端口
+    00680 B2A3      IN	R10,0x13
+(0109) 	s_ms(50);
+    00681 E302      LDI	R16,0x32
+    00682 E010      LDI	R17,0
+    00683 DF46      RCALL	_s_ms
+(0110) 	DDRC=0xff;       //A端口变输出
+    00684 EF8F      LDI	R24,0xFF
+    00685 BB84      OUT	0x14,R24
+(0111) 	s_ms(50);
+    00686 E302      LDI	R16,0x32
+    00687 E010      LDI	R17,0
+    00688 DF41      RCALL	_s_ms
+(0112) 	PORTA&=~(1<<EN); //EN=0
+    00689 98DA      CBI	0x1B,2
+(0113) 	s_ms(50);
+    0068A E302      LDI	R16,0x32
+    0068B E010      LDI	R17,0
+    0068C DF3D      RCALL	_s_ms
+(0114) 	return temp;	
+    0068D 2D0A      MOV	R16,R10
+    0068E 90A9      LD	R10,Y+
+    0068F 9508      RET
+_WriteCGRAM:
+  t                    --> R10
+  i                    --> R20
+  pBuffer              --> R22
+  num                  --> R10
+    00690 940E 0C41 CALL	push_xgsetF00C
+    00692 01B9      MOVW	R22,R18
+    00693 0158      MOVW	R10,R16
+(0115) }
+(0116) 
+(0117) //=================================================
+(0118) // 描述： 写LCD内部CGRAM函数
+(0119) // 入口： ‘num’要写的数据个数
+(0120) //        ‘pbuffer’要写的数据的首地址
+(0121) // 出口： 无
+(0122) //================================================
+(0123) void	WriteCGRAM(uint	num, const uint	*pBuffer)
+(0124) {
+(0125) 	uint	i,t;
+(0126) 	writecom(0x40);
+    00694 E400      LDI	R16,0x40
+    00695 DF68      RCALL	_writecom
+(0127) 	PORTA|=(1<<RS);
+    00696 9AD8      SBI	0x1B,0
+(0128) 	PORTA&=~(1<<RW);
+    00697 98D9      CBI	0x1B,1
+(0129) 	for(i=num;i!=0;i--)
+    00698 01A5      MOVW	R20,R10
+    00699 C00A      RJMP	0x06A4
+(0130) 	{
+(0131) 		t = *pBuffer;
+    0069A 01FB      MOVW	R30,R22
+    0069B 80A0      LD	R10,Z
+    0069C 80B1      LDD	R11,Z+1
+(0132) 		PORTA|=(1<<EN);
+    0069D 9ADA      SBI	0x1B,2
+(0133) 		PORTC = t;
+    0069E BAA5      OUT	0x15,R10
+(0134) 		PORTA&=~(1<<EN);				
+    0069F 98DA      CBI	0x1B,2
+(0135) 		pBuffer++;
+    006A0 5F6E      SUBI	R22,0xFE
+    006A1 4F7F      SBCI	R23,0xFF
+    006A2 5041      SUBI	R20,1
+    006A3 4050      SBCI	R21,0
+    006A4 3040      CPI	R20,0
+    006A5 0745      CPC	R20,R21
+    006A6 F799      BNE	0x069A
+    006A7 940C 0C48 JMP	pop_xgsetF00C
+_WriteMenu:
+  t                    --> R10
+  i                    --> R22
+  pBuffer              --> R20
+    006A9 940E 0C41 CALL	push_xgsetF00C
+    006AB 01A8      MOVW	R20,R16
+(0136) 	}
+(0137) 	
+(0138) }
+(0139) 
+(0140) //=================================================
+(0141) //描述：写菜单函数，本程序使用的LCD规格为 16 * 2
+(0142) //入口：菜单数组首地址
+(0143) //出口：无
+(0144) //=================================================
+(0145) void	WriteMenu(const uchar *pBuffer)
+(0146) {
+(0147) 	uchar	i,t;
+(0148) 	writecom(0x80);   //数据地址
+    006AC E800      LDI	R16,0x80
+    006AD DF50      RCALL	_writecom
+(0149) 	
+(0150) 	PORTA|=(1<<RS);
+    006AE 9AD8      SBI	0x1B,0
+(0151) 	PORTA&=~(1<<RW);
+    006AF 98D9      CBI	0x1B,1
+(0152) 	s_ms(50);
+    006B0 E302      LDI	R16,0x32
+    006B1 E010      LDI	R17,0
+    006B2 DF17      RCALL	_s_ms
+(0153) 	for(i=0;i<16;i++)
+    006B3 2766      CLR	R22
+    006B4 C00B      RJMP	0x06C0
+(0154) 	{
+(0155) 		t = *pBuffer;
+    006B5 01FA      MOVW	R30,R20
+    006B6 80A0      LD	R10,Z
+(0156) 		PORTC = t;
+    006B7 BAA5      OUT	0x15,R10
+(0157) 		PORTA|=(1<<EN);
+    006B8 9ADA      SBI	0x1B,2
+(0158) 		s_ms(50);
+    006B9 E302      LDI	R16,0x32
+    006BA E010      LDI	R17,0
+    006BB DF0E      RCALL	_s_ms
+(0159) 		PORTA&=~(1<<EN);				
+    006BC 98DA      CBI	0x1B,2
+(0160) 		pBuffer++;
+    006BD 5F4F      SUBI	R20,0xFF
+    006BE 4F5F      SBCI	R21,0xFF
+    006BF 9563      INC	R22
+    006C0 3160      CPI	R22,0x10
+    006C1 F398      BCS	0x06B5
+(0161) 	}
+(0162) 	writecom(0xC0);
+    006C2 EC00      LDI	R16,0xC0
+    006C3 DF3A      RCALL	_writecom
+(0163) 
+(0164) 	PORTA|=(1<<RS);
+    006C4 9AD8      SBI	0x1B,0
+(0165) 	PORTA&=~(1<<RW);
+    006C5 98D9      CBI	0x1B,1
+(0166) 	s_ms(50);	
+    006C6 E302      LDI	R16,0x32
+    006C7 E010      LDI	R17,0
+    006C8 DF01      RCALL	_s_ms
+(0167) 	for(i=0;i<16;i++)
+    006C9 2766      CLR	R22
+    006CA C00B      RJMP	0x06D6
+(0168) 	{
+(0169) 		t = *pBuffer;
+    006CB 01FA      MOVW	R30,R20
+    006CC 80A0      LD	R10,Z
+(0170) 		PORTC = t;
+    006CD BAA5      OUT	0x15,R10
+(0171) 		PORTA|=(1<<EN);
+    006CE 9ADA      SBI	0x1B,2
+(0172) 		s_ms(50);
+    006CF E302      LDI	R16,0x32
+    006D0 E010      LDI	R17,0
+    006D1 DEF8      RCALL	_s_ms
+(0173) 		PORTA&=~(1<<EN);				
+    006D2 98DA      CBI	0x1B,2
+(0174) 		pBuffer++;
+    006D3 5F4F      SUBI	R20,0xFF
+    006D4 4F5F      SBCI	R21,0xFF
+    006D5 9563      INC	R22
+    006D6 3160      CPI	R22,0x10
+    006D7 F398      BCS	0x06CB
+    006D8 940C 0C48 JMP	pop_xgsetF00C
+_WriteNum:
+  num                  --> R10
+  col                  --> R22
+  row                  --> R20
+    006DA 940E 0C41 CALL	push_xgsetF00C
+    006DC 01B9      MOVW	R22,R18
+    006DD 01A8      MOVW	R20,R16
+    006DE 80AE      LDD	R10,Y+6
+    006DF 80BF      LDD	R11,Y+7
+(0175) 	}
+(0176) }
+(0177) //====================================================
+(0178) // 描述：在任意位置写数字函数
+(0179) // 入口：’row‘表示要写数字所在的行地址，只能为1或2
+(0180) //       ’col‘表示要写数字所在的列地址，只能为0--15
+(0181) //		 ‘num’表示要写的数字，只能为0--9
+(0182) // 出口：无
+(0183) //===================================================
+(0184) void	WriteNum(uint	row,uint	col,uint	 num)
+(0185) {
+(0186) 	if (row == 1)	row = 0x80 + col;
+    006E0 3041      CPI	R20,1
+    006E1 E0E0      LDI	R30,0
+    006E2 075E      CPC	R21,R30
+    006E3 F421      BNE	0x06E8
+    006E4 01AB      MOVW	R20,R22
+    006E5 5840      SUBI	R20,0x80
+    006E6 4F5F      SBCI	R21,0xFF
+    006E7 C003      RJMP	0x06EB
+(0187) 	else	row = 0xC0 + col;
+    006E8 01AB      MOVW	R20,R22
+    006E9 5440      SUBI	R20,0x40
+    006EA 4F5F      SBCI	R21,0xFF
+(0188) 	writecom(row);
+    006EB 2F04      MOV	R16,R20
+    006EC DF11      RCALL	_writecom
+(0189) 	writedata(num);
+    006ED 2D0A      MOV	R16,R10
+    006EE DF5F      RCALL	_writedata
+    006EF 940C 0C48 JMP	pop_xgsetF00C
+_WriteChar:
+  t                    --> R12
+  i                    --> R10
+  pBuffer              --> R20
+  num                  --> R10
+  col                  --> R12
+  row                  --> R22
+    006F1 940E 0C4F CALL	push_xgsetF03C
+    006F3 2EC2      MOV	R12,R18
+    006F4 2F60      MOV	R22,R16
+    006F5 84A8      LDD	R10,Y+8
+    006F6 84B9      LDD	R11,Y+9
+    006F7 854A      LDD	R20,Y+10
+    006F8 855B      LDD	R21,Y+11
+(0190) 
+(0191) 	
+(0192) }
+(0193) //================================================================
+(0194) // 描述：在任意位置写任意多个字符
+(0195) // 入口：’row‘要写的字符所在的行，只能为1或2；
+(0196) //       ‘col’要写的字符所在的列，只能为0---15
+(0197) //       ‘num’要写字符的个数
+(0198) //       ‘pbuffer’要写字符的首地址
+(0199) //================================================================== 
+(0200) void	WriteChar(uchar row,uchar col,uint num,uchar *pBuffer)
+(0201) {
+(0202) 	uchar i,t;
+(0203) 	if (row == 1)	row = 0x80 + col;
+    006F9 3061      CPI	R22,1
+    006FA F419      BNE	0x06FE
+    006FB 2D6C      MOV	R22,R12
+    006FC 5860      SUBI	R22,0x80
+    006FD C002      RJMP	0x0700
+(0204) 	else	row = 0xC0 + col;
+    006FE 2D6C      MOV	R22,R12
+    006FF 5460      SUBI	R22,0x40
+(0205) 	writecom(row);
+    00700 2F06      MOV	R16,R22
+    00701 DEFC      RCALL	_writecom
+(0206) 	//if (num<=0 | num>9)	num =0x30;
+(0207) 	//else	num = 0x30 + num;
+(0208) 
+(0209) 	PORTA|=(1<<RS);
+    00702 9AD8      SBI	0x1B,0
+(0210) 	s_ms(50);
+    00703 E302      LDI	R16,0x32
+    00704 E010      LDI	R17,0
+    00705 DEC4      RCALL	_s_ms
+(0211) 	PORTA&=~(1<<RW);
+    00706 98D9      CBI	0x1B,1
+(0212) 	s_ms(50);
+    00707 E302      LDI	R16,0x32
+    00708 E010      LDI	R17,0
+    00709 DEC0      RCALL	_s_ms
+(0213) 	for(i=num;i!=0;i--)
+    0070A C014      RJMP	0x071F
+(0214) 	{
+(0215) 		t = *pBuffer;
+    0070B 01FA      MOVW	R30,R20
+    0070C 80C0      LD	R12,Z
+(0216) 		s_ms(50);
+    0070D E302      LDI	R16,0x32
+    0070E E010      LDI	R17,0
+    0070F DEBA      RCALL	_s_ms
+(0217) 		PORTC = t;
+    00710 BAC5      OUT	0x15,R12
+(0218) 		s_ms(50);
+    00711 E302      LDI	R16,0x32
+    00712 E010      LDI	R17,0
+    00713 DEB6      RCALL	_s_ms
+(0219) 		PORTA|=(1<<EN);
+    00714 9ADA      SBI	0x1B,2
+(0220) 		s_ms(50);
+    00715 E302      LDI	R16,0x32
+    00716 E010      LDI	R17,0
+    00717 DEB2      RCALL	_s_ms
+(0221) 		PORTA&=~(1<<EN);		
+    00718 98DA      CBI	0x1B,2
+(0222) 		s_ms(50);		
+    00719 E302      LDI	R16,0x32
+    0071A E010      LDI	R17,0
+    0071B DEAE      RCALL	_s_ms
+(0223) 		pBuffer++;
+    0071C 5F4F      SUBI	R20,0xFF
+    0071D 4F5F      SBCI	R21,0xFF
+    0071E 94AA      DEC	R10
+    0071F 20AA      TST	R10
+    00720 F751      BNE	0x070B
+    00721 940C 0C58 JMP	pop_xgsetF03C
+_delay_cycles:
+  t                    --> Y,+0
+  us                   --> Y,+8
+    00723 940E 0B43 CALL	push_arg4
+    00725 9728      SBIW	R28,0x8
+FILE: F:\daima\AVR\ATmega16\shurubuhuo\soures\seg_74hc595.c
+(0001) #include "seg_74hc595.h"
+(0002) 
+(0003) // 74HC595 引脚定义
+(0004) #define sclk PB1
+(0005) #define ds PB2
+(0006) #define ST_CP PB3
+(0007) 
+(0008) // 共阳极数码管段码表 (0-9, A-F, 小数点, 灭)
+(0009) // 段码顺序: DP G F E D C B A (共阳极，1点亮)
+(0010) const uint8_t segment_codes[] = {
+(0011)     0xC0, // 0 - 11000000
+(0012)     0xF9, // 1 - 11111001
+(0013)     0xA4, // 2 - 10100100
+(0014)     0xB0, // 3 - 10110000
+(0015)     0x99, // 4 - 10011001
+(0016)     0x92, // 5 - 10010010
+(0017)     0x82, // 6 - 10000010
+(0018)     0xF8, // 7 - 11111000
+(0019)     0x80, // 8 - 10000000
+(0020)     0x90, // 9 - 10010000
+(0021)     0x88, // A - 10001000
+(0022)     0x83, // b - 10000011
+(0023)     0xC6, // C - 11000110
+(0024)     0xA1, // d - 10100001
+(0025)     0x86, // E - 10000110
+(0026)     0x8E, // F - 10001110
+(0027)     0xFF  // 灭 - 11111111
+(0028) };
+(0029) 
+(0030) // 四位共阳数码管位选码 (共阳极，高电平选中)
+(0031) const uint8_t digit_select[] = {
+(0032)     0x01, // 第1位 - 00001000
+(0033)     0x02, // 第2位 - 00000100
+(0034)     0x04, // 第3位 - 00000010
+(0035)     0x08  // 第4位 - 00000001
+(0036) };
+(0037) 
+(0038) 
+(0039) void delay_cycles(uint32_t us)
+(0040) {
+(0041)  	 uint32_t t=us;
+    00726 8428      LDD	R2,Y+8
+    00727 8439      LDD	R3,Y+9
+    00728 844A      LDD	R4,Y+10
+    00729 845B      LDD	R5,Y+11
+    0072A 8228      ST	Y,R2
+    0072B 8239      STD	Y+1,R3
+    0072C 824A      STD	Y+2,R4
+    0072D 825B      STD	Y+3,R5
+(0042)  	 while(t--){
+    0072E 8028      LD	R2,Y
+    0072F 8039      LDD	R3,Y+1
+    00730 804A      LDD	R4,Y+2
+    00731 805B      LDD	R5,Y+3
+    00732 822C      STD	Y+4,R2
+    00733 823D      STD	Y+5,R3
+    00734 824E      STD	Y+6,R4
+    00735 825F      STD	Y+7,R5
+    00736 E081      LDI	R24,1
+    00737 E090      LDI	R25,0
+    00738 E0A0      LDI	R26,0
+    00739 E0B0      LDI	R27,0
+    0073A 802C      LDD	R2,Y+4
+    0073B 803D      LDD	R3,Y+5
+    0073C 804E      LDD	R4,Y+6
+    0073D 805F      LDD	R5,Y+7
+    0073E 1A28      SUB	R2,R24
+    0073F 0A39      SBC	R3,R25
+    00740 0A4A      SBC	R4,R26
+    00741 0A5B      SBC	R5,R27
+    00742 8228      ST	Y,R2
+    00743 8239      STD	Y+1,R3
+    00744 824A      STD	Y+2,R4
+    00745 825B      STD	Y+3,R5
+    00746 802C      LDD	R2,Y+4
+    00747 803D      LDD	R3,Y+5
+    00748 804E      LDD	R4,Y+6
+    00749 805F      LDD	R5,Y+7
+    0074A 9488      BCLR	0
+    0074B 2022      TST	R2
+    0074C 0432      CPC	R3,R2
+    0074D 0442      CPC	R4,R2
+    0074E 0452      CPC	R5,R2
+    0074F F6F1      BNE	0x072E
+    00750 962C      ADIW	R28,0xC
+    00751 9508      RET
+(0043) 	 	//t--;
+(0044) 	 }
+(0045) }
+(0046) 
+(0047) // 显示缓冲区
+(0048) uint8_t display_buffer[4] = {0};
+(0049) 
+(0050) void DigitalTube_Init(void) {
+(0051)     // 设置74HC595控制引脚为输出
+(0052)    	DDRB = 0xff;
+_DigitalTube_Init:
+    00752 EF8F      LDI	R24,0xFF
+    00753 BB87      OUT	0x17,R24
+(0053)     
+(0054)     // 初始状态：所有引脚置低
+(0055)     PORTB = 0x00;
+    00754 2422      CLR	R2
+    00755 BA28      OUT	0x18,R2
+(0056)     
+(0057)     // 清空显示缓冲区
+(0058)     DigitalTube_Clear();
+    00756 C0B4      RJMP	_DigitalTube_Clear
+_HC595_SendByte:
+  i                    --> R20
+  data                 --> R10
+    00757 92AA      ST	-Y,R10
+    00758 934A      ST	-Y,R20
+    00759 2EA0      MOV	R10,R16
+(0059) }
+(0060) 
+(0061) // 向74HC595发送一个字节
+(0062) void HC595_SendByte(uint8_t data) {
+(0063)     int8_t i;
+(0064)     
+(0065)     for (i = 0; i < 8; i++) {
+    0075A 2744      CLR	R20
+    0075B C013      RJMP	0x076F
+(0066)         // 设置数据位
+(0067)         if (data & 0x80) {
+    0075C FEA7      SBRS	R10,7
+    0075D C002      RJMP	0x0760
+(0068)             PORTB |= (1 << ds);
+    0075E 9AC2      SBI	0x18,2
+(0069)         } else {
+    0075F C001      RJMP	0x0761
+(0070)             PORTB &= ~(1 << ds);
+    00760 98C2      CBI	0x18,2
+(0071)         }
+(0072)         
+(0073)         // 时钟上升沿
+(0074)         PORTB |= (1 << sclk);
+    00761 9AC1      SBI	0x18,1
+(0075)         delay_cycles(1);  // 短暂延时
+    00762 E001      LDI	R16,1
+    00763 E010      LDI	R17,0
+    00764 E020      LDI	R18,0
+    00765 E030      LDI	R19,0
+    00766 DFBC      RCALL	_delay_cycles
+(0076)         PORTB &= ~(1 << sclk);
+    00767 98C1      CBI	0x18,1
+(0077)         delay_cycles(1);
+    00768 E001      LDI	R16,1
+    00769 E010      LDI	R17,0
+    0076A E020      LDI	R18,0
+    0076B E030      LDI	R19,0
+    0076C DFB6      RCALL	_delay_cycles
+(0078)  
+(0079)         data <<= 1;  // 左移一位
+    0076D 0CAA      LSL	R10
+    0076E 9543      INC	R20
+    0076F 3048      CPI	R20,0x8
+    00770 F35C      BLT	0x075C
+    00771 9149      LD	R20,Y+
+    00772 90A9      LD	R10,Y+
+    00773 9508      RET
+(0080)     }
+(0081) }
+(0082) 
+(0083) // 更新数码管显示（需要定时调用）
+(0084) void DigitalTube_Update(void) {
+(0085)     static uint8_t current_digit = 0;
+(0086)     
+(0087)     // 发送段码（先发送段码，控制显示什么数字）
+(0088)     HC595_SendByte(display_buffer[current_digit]);
+_DigitalTube_Update:
+    00774 EF80      LDI	R24,0xF0
+    00775 E090      LDI	R25,0
+    00776 91E0 00F4 LDS	R30,seg_74hc595.c:current_digit
+    00778 27FF      CLR	R31
+    00779 0FE8      ADD	R30,R24
+    0077A 1FF9      ADC	R31,R25
+    0077B 8100      LD	R16,Z
+    0077C DFDA      RCALL	_HC595_SendByte
+(0089)     
+(0090)     // 发送位选码（后发送位选，控制哪个数码管亮）
+(0091)     HC595_SendByte(digit_select[current_digit]);
+    0077D EE8C      LDI	R24,0xEC
+    0077E E090      LDI	R25,0
+    0077F 91E0 00F4 LDS	R30,seg_74hc595.c:current_digit
+    00781 27FF      CLR	R31
+    00782 0FE8      ADD	R30,R24
+    00783 1FF9      ADC	R31,R25
+    00784 8100      LD	R16,Z
+    00785 DFD1      RCALL	_HC595_SendByte
+(0092)     
+(0093)     // 锁存输出
+(0094)     PORTB |= (1 << ST_CP);
+    00786 9AC3      SBI	0x18,3
+(0095)     delay_cycles(1);
+    00787 E001      LDI	R16,1
+    00788 E010      LDI	R17,0
+    00789 E020      LDI	R18,0
+    0078A E030      LDI	R19,0
+    0078B DF97      RCALL	_delay_cycles
+(0096)     PORTB &= ~(1 << ST_CP);
+    0078C 98C3      CBI	0x18,3
+(0097)     
+(0098)     // 移动到下一位
+(0099)     current_digit++;
+    0078D 9180 00F4 LDS	R24,seg_74hc595.c:current_digit
+    0078F 5F8F      SUBI	R24,0xFF
+    00790 9380 00F4 STS	seg_74hc595.c:current_digit,R24
+(0100)     if (current_digit >= 4) {
+    00792 3084      CPI	R24,4
+    00793 F018      BCS	0x0797
+(0101)         current_digit = 0;
+    00794 2422      CLR	R2
+    00795 9220 00F4 STS	seg_74hc595.c:current_digit,R2
+(0102)     }
+    00797 9508      RET
+_DigitalTube_DisplayNumber:
+  leading_zero         --> R20
+  i                    --> R22
+  digit                --> R10
+  number               --> Y,+10
+    00798 940E 0B43 CALL	push_arg4
+    0079A 940E 0C22 CALL	push_xgsetF0FC
+(0103) }
+(0104) 
+(0105) // 显示整数（0-9999）
+(0106) void DigitalTube_DisplayNumber(uint32_t number) {
+(0107)     int8_t i;
+(0108)     uint8_t digit;
+(0109)     uint8_t leading_zero = 1;  // 前导零标志
+    0079C E041      LDI	R20,1
+(0110)     
+(0111)     // 限制数字范围
+(0112)     if (number > 9999) {
+    0079D E08F      LDI	R24,0xF
+    0079E E297      LDI	R25,0x27
+    0079F E0A0      LDI	R26,0
+    007A0 E0B0      LDI	R27,0
+    007A1 842A      LDD	R2,Y+10
+    007A2 843B      LDD	R3,Y+11
+    007A3 844C      LDD	R4,Y+12
+    007A4 845D      LDD	R5,Y+13
+    007A5 1582      CP	R24,R2
+    007A6 0593      CPC	R25,R3
+    007A7 05A4      CPC	R26,R4
+    007A8 05B5      CPC	R27,R5
+    007A9 F438      BCC	0x07B1
+(0113)         number = 9999;
+    007AA E08F      LDI	R24,0xF
+    007AB 878A      STD	Y+10,R24
+    007AC E287      LDI	R24,0x27
+    007AD 878B      STD	Y+11,R24
+    007AE E080      LDI	R24,0
+    007AF 878C      STD	Y+12,R24
+    007B0 878D      STD	Y+13,R24
+(0114)     }
+(0115)     
+(0116)     // 清空显示缓冲区
+(0117) 	/*
+(0118)     for (i = 0; i < 4; i++) {
+(0119)         display_buffer[i] = segment_codes[16];  // 显示空
+(0120)     }
+(0121)     
+(0122)     // 处理0特殊情况
+(0123)     if (number == 0) {
+(0124)         display_buffer[3] = segment_codes[0];
+(0125)         return;
+(0126)     }
+(0127)     */
+(0128)     // 从最低位开始填充
+(0129)     for (i = 3; i >= 0; i--) {
+    007B1 E063      LDI	R22,3
+    007B2 C051      RJMP	0x0804
+(0130)         digit = number % 10;
+    007B3 E08A      LDI	R24,0xA
+    007B4 E090      LDI	R25,0
+    007B5 E0A0      LDI	R26,0
+    007B6 E0B0      LDI	R27,0
+    007B7 850A      LDD	R16,Y+10
+    007B8 851B      LDD	R17,Y+11
+    007B9 852C      LDD	R18,Y+12
+    007BA 853D      LDD	R19,Y+13
+    007BB 93BA      ST	-Y,R27
+    007BC 93AA      ST	-Y,R26
+    007BD 939A      ST	-Y,R25
+    007BE 938A      ST	-Y,R24
+    007BF 940E 0B66 CALL	mod32u
+    007C1 2EA0      MOV	R10,R16
+(0131)         number /= 10;
+    007C2 E08A      LDI	R24,0xA
+    007C3 E090      LDI	R25,0
+    007C4 E0A0      LDI	R26,0
+    007C5 E0B0      LDI	R27,0
+    007C6 850A      LDD	R16,Y+10
+    007C7 851B      LDD	R17,Y+11
+    007C8 852C      LDD	R18,Y+12
+    007C9 853D      LDD	R19,Y+13
+    007CA 93BA      ST	-Y,R27
+    007CB 93AA      ST	-Y,R26
+    007CC 939A      ST	-Y,R25
+    007CD 938A      ST	-Y,R24
+    007CE 940E 0B64 CALL	div32u
+    007D0 870A      STD	Y+10,R16
+    007D1 871B      STD	Y+11,R17
+    007D2 872C      STD	Y+12,R18
+    007D3 873D      STD	Y+13,R19
+(0132)         
+(0133)         // 如果还有数字或者遇到非零数字，则显示
+(0134)         if (number > 0 || digit > 0 || !leading_zero) {
+    007D4 842A      LDD	R2,Y+10
+    007D5 843B      LDD	R3,Y+11
+    007D6 844C      LDD	R4,Y+12
+    007D7 845D      LDD	R5,Y+13
+    007D8 9488      BCLR	0
+    007D9 2022      TST	R2
+    007DA 0432      CPC	R3,R2
+    007DB 0442      CPC	R4,R2
+    007DC 0452      CPC	R5,R2
+    007DD F429      BNE	0x07E3
+    007DE E080      LDI	R24,0
+    007DF 158A      CP	R24,R10
+    007E0 F010      BCS	0x07E3
+    007E1 2344      TST	R20
+    007E2 F489      BNE	0x07F4
+(0135)             display_buffer[i] = segment_codes[digit];
+    007E3 ED8B      LDI	R24,0xDB
+    007E4 E090      LDI	R25,0
+    007E5 2DEA      MOV	R30,R10
+    007E6 27FF      CLR	R31
+    007E7 0FE8      ADD	R30,R24
+    007E8 1FF9      ADC	R31,R25
+    007E9 8020      LD	R2,Z
+    007EA EF80      LDI	R24,0xF0
+    007EB E090      LDI	R25,0
+    007EC 2FE6      MOV	R30,R22
+    007ED 27FF      CLR	R31
+    007EE FDE7      SBRC	R30,7
+    007EF 95F0      COM	R31
+    007F0 0FE8      ADD	R30,R24
+    007F1 1FF9      ADC	R31,R25
+    007F2 8220      ST	Z,R2
+(0136)             leading_zero = 0;  // 遇到非零数字后，后续的0都要显示
+    007F3 2744      CLR	R20
+(0137)         }
+(0138)         
+(0139)         if (number == 0 && digit == 0 && leading_zero) {
+    007F4 842A      LDD	R2,Y+10
+    007F5 843B      LDD	R3,Y+11
+    007F6 844C      LDD	R4,Y+12
+    007F7 845D      LDD	R5,Y+13
+    007F8 9488      BCLR	0
+    007F9 2022      TST	R2
+    007FA 0432      CPC	R3,R2
+    007FB 0442      CPC	R4,R2
+    007FC 0452      CPC	R5,R2
+    007FD F429      BNE	0x0803
+    007FE 20AA      TST	R10
+    007FF F419      BNE	0x0803
+    00800 2344      TST	R20
+    00801 F009      BEQ	0x0803
+(0140)             break;  // 前导零，不显示
+    00802 C004      RJMP	0x0807
+    00803 956A      DEC	R22
+    00804 3060      CPI	R22,0
+    00805 F00C      BLT	0x0807
+    00806 CFAC      RJMP	0x07B3
+    00807 940E 0C17 CALL	pop_xgsetF0FC
+    00809 9624      ADIW	R28,4
+    0080A 9508      RET
+(0141)         }
+(0142)     }
+(0143) }
+(0144) 
+(0145) // 显示浮点数
+(0146) 
+(0147) 
+(0148) // 显示带符号整数
+(0149) 
+(0150) 
+(0151) // 清空显示
+(0152) void DigitalTube_Clear(void) {
+(0153)     uint8_t i;
+(0154)     for (i = 0; i < 4; i++) {
+_DigitalTube_Clear:
+  i                    --> R16
+    0080B 2700      CLR	R16
+    0080C C00A      RJMP	0x0817
+(0155)         display_buffer[i] = segment_codes[16];  // 全部显示空
+    0080D EF80      LDI	R24,0xF0
+    0080E E090      LDI	R25,0
+    0080F 2FE0      MOV	R30,R16
+    00810 27FF      CLR	R31
+    00811 0FE8      ADD	R30,R24
+    00812 1FF9      ADC	R31,R25
+    00813 9020 00EB LDS	R2,segment_codes+16
+    00815 8220      ST	Z,R2
+    00816 9503      INC	R16
+    00817 3004      CPI	R16,4
+    00818 F3A0      BCS	0x080D
+    00819 9508      RET
+FILE: F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+(0001) #include "shurubuhuo.h"
+(0002) 
+(0003) // 输入捕获相关变量
+(0004) uint16_t capture_start = 0; //起始时间
+(0005) uint16_t capture_end = 0;   //第二次捕获时间
+(0006) uint32_t signal_period = 0;
+(0007) uint8_t new_data_available = 0;  //标志位
+(0008) uint8_t overflow_count = 0;
+(0009) 
+(0010) 
+(0011) uint8_t fre_1[]={"fre:     Hz"};	
+(0012) //uint8_t ASCII[] =    {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'};	
+(0013) 
+(0014) // 使用16MHz主频，预分频64
+(0015) // 定时器频率 = 16MHz / 64 = 250kHz
+(0016) #define TIMER_PRESCALER 64
+(0017) #define TIMER_FREQ (16000000UL / TIMER_PRESCALER)
+(0018) 
+(0019) void InputCapture_Init(void) {
+(0020)     // 设置PD6(ICP1)为输入
+(0021)     DDRD &= ~(1 << DDD6);
+_InputCapture_Init:
+    0081A 988E      CBI	0x11,6
+(0022)     //DDRA = 0xff;
+(0023) 	//PORTA = 0xff;
+(0024) 	
+(0025) 	DDRB |= 0xff;
+    0081B B387      IN	R24,0x17
+    0081C 6F8F      ORI	R24,0xFF
+    0081D BB87      OUT	0x17,R24
+(0026) 	PORTB = 0xff;
+    0081E EF8F      LDI	R24,0xFF
+    0081F BB88      OUT	0x18,R24
+(0027) 	
+(0028) 	CLI();//关闭所有中断
+    00820 94F8      BCLR	7
+(0029) 	
+(0030) 	
+(0031) 	//LcdInit();	//设置液晶显示器
+(0032)     //WriteChar(1,0,11,fre_1);//显示
+(0033)     //WriteChar(2,0,13,adc_1);//显示
+(0034) 	
+(0035) 	
+(0036) 	
+(0037)     // 初始化定时器1
+(0038)     // 正常模式，预分频64，上升沿触发
+(0039)     TCCR1A = 0x00;  // 普通端口操作，正常模式
+    00821 2422      CLR	R2
+    00822 BC2F      OUT	0x2F,R2
+(0040)     TCCR1B = (1 << ICES1) | (1 << CS11) | (1 << CS10);  // 上升沿触发，预分频64
+    00823 E483      LDI	R24,0x43
+    00824 BD8E      OUT	0x2E,R24
+(0041)     
+(0042)     // 使能输入捕获中断和溢出中断
+(0043)     TIMSK |= (1 << TICIE1) | (1 << TOIE1);
+    00825 B789      IN	R24,0x39
+    00826 6284      ORI	R24,0x24
+    00827 BF89      OUT	0x39,R24
+(0044)     
+(0045)     // 初始化变量
+(0046)     capture_start = 0;
+    00828 2433      CLR	R3
+    00829 9230 00F6 STS	capture_start+1,R3
+    0082B 9220 00F5 STS	capture_start,R2
+(0047)     capture_end = 0;
+    0082D 9230 00F8 STS	capture_end+1,R3
+    0082F 9220 00F7 STS	capture_end,R2
+(0048)     signal_period = 0;
+    00831 E080      LDI	R24,0
+    00832 9380 00F9 STS	signal_period,R24
+    00834 9380 00FA STS	signal_period+1,R24
+    00836 9380 00FB STS	signal_period+2,R24
+    00838 9380 00FC STS	signal_period+3,R24
+(0049)     new_data_available = 0;
+    0083A 9220 00FD STS	new_data_available,R2
+(0050)     overflow_count = 0;
+    0083C 9220 00FE STS	overflow_count,R2
+(0051) 	
+(0052) 	SEI();//开中断
+    0083E 9478      BSET	7
+    0083F 9508      RET
+_timer1_capt_isr:
+  current_capture      --> R10
+    00840 920A      ST	-Y,R0
+    00841 921A      ST	-Y,R1
+    00842 922A      ST	-Y,R2
+    00843 923A      ST	-Y,R3
+    00844 924A      ST	-Y,R4
+    00845 925A      ST	-Y,R5
+    00846 926A      ST	-Y,R6
+    00847 927A      ST	-Y,R7
+    00848 928A      ST	-Y,R8
+    00849 929A      ST	-Y,R9
+    0084A 930A      ST	-Y,R16
+    0084B 931A      ST	-Y,R17
+    0084C 932A      ST	-Y,R18
+    0084D 933A      ST	-Y,R19
+    0084E 938A      ST	-Y,R24
+    0084F 939A      ST	-Y,R25
+    00850 93AA      ST	-Y,R26
+    00851 93BA      ST	-Y,R27
+    00852 93EA      ST	-Y,R30
+    00853 93FA      ST	-Y,R31
+    00854 B60F      IN	R0,0x3F
+    00855 920A      ST	-Y,R0
+    00856 940E 0C41 CALL	push_xgsetF00C
+(0053) 	
+(0054) }
+(0055) /*
+(0056) void LCD_Display(uint8_t hang,uint32_t value)
+(0057) {
+(0058)  	  uint8_t  disbuf[4]={0,0,0,0};
+(0059)  	  uint32_t i = value;			  
+(0060)  	  //disbuf[4]=i/10000;
+(0061)       //i=i%10000;
+(0062)       disbuf[3]=i/1000;
+(0063)       i=i%1000;
+(0064)       disbuf[2]=i/100;
+(0065)       i=i%100;
+(0066) 	  disbuf[1]=i/10;
+(0067) 	  i=i%10;
+(0068) 	  disbuf[0]=i;
+(0069) 	  
+(0070) 	  WriteNum(hang,5,ASCII[disbuf[3]]);
+(0071) 	  WriteNum(hang,6,ASCII[disbuf[2]]);
+(0072) 	  WriteNum(hang,7,ASCII[disbuf[1]]);
+(0073) 	  WriteNum(hang,8,ASCII[disbuf[0]]);
+(0074) 	  //WriteNum(1,11,ASCII[disbuf[0]]);
+(0075) 
+(0076) }
+(0077) */
+(0078) 
+(0079) /*
+(0080) void Display_Frequency(void) {
+(0081)     if(InputCapture_IsNewDataAvailable()) {
+(0082)         measured_freq = InputCapture_GetFrequency();
+(0083)         LCD_Display(1,measured_freq);  
+(0084)     }
+(0085) }
+(0086) */
+(0087) 
+(0088) 
+(0089) 
+(0090) 
+(0091) 
+(0092) // 输入捕获中断服务程序
+(0093) #pragma interrupt_handler timer1_capt_isr:iv_TIM1_CAPT
+(0094) void timer1_capt_isr(void) {
+(0095)     uint16_t current_capture = ICR1;
+    00858 B4A6      IN	R10,0x26
+    00859 B4B7      IN	R11,0x27
+(0096)     
+(0097)     if (capture_start == 0) {
+    0085A 9020 00F5 LDS	R2,capture_start
+    0085C 9030 00F6 LDS	R3,capture_start+1
+    0085E 2022      TST	R2
+    0085F F451      BNE	0x086A
+    00860 2033      TST	R3
+    00861 F441      BNE	0x086A
+(0098)         // 第一次捕获，记录起始时间
+(0099)         capture_start = current_capture;
+    00862 92B0 00F6 STS	capture_start+1,R11
+    00864 92A0 00F5 STS	capture_start,R10
+(0100)         overflow_count = 0;
+    00866 2422      CLR	R2
+    00867 9220 00FE STS	overflow_count,R2
+(0101)     } else {
+    00869 C070      RJMP	0x08DA
+(0102)         // 第二次捕获，计算周期
+(0103)         capture_end = current_capture;
+    0086A 92B0 00F8 STS	capture_end+1,R11
+    0086C 92A0 00F7 STS	capture_end,R10
+(0104)         
+(0105)         // 计算周期（考虑溢出）
+(0106)         if (capture_end >= capture_start) {
+    0086E 9020 00F5 LDS	R2,capture_start
+    00870 9030 00F6 LDS	R3,capture_start+1
+    00872 14A2      CP	R10,R2
+    00873 04B3      CPC	R11,R3
+    00874 F090      BCS	0x0887
+(0107)             signal_period = (uint32_t)capture_end - capture_start;
+    00875 2444      CLR	R4
+    00876 2455      CLR	R5
+    00877 0135      MOVW	R6,R10
+    00878 2488      CLR	R8
+    00879 2499      CLR	R9
+    0087A 1862      SUB	R6,R2
+    0087B 0873      SBC	R7,R3
+    0087C 0884      SBC	R8,R4
+    0087D 0895      SBC	R9,R5
+    0087E 9270 00FA STS	signal_period+1,R7
+    00880 9260 00F9 STS	signal_period,R6
+    00882 9290 00FC STS	signal_period+3,R9
+    00884 9280 00FB STS	signal_period+2,R8
+(0108)         } else {
+    00886 C01E      RJMP	0x08A5
+(0109)             signal_period = (uint32_t)(0xFFFF - capture_start) + capture_end;
+    00887 9020 00F5 LDS	R2,capture_start
+    00889 9030 00F6 LDS	R3,capture_start+1
+    0088B EF8F      LDI	R24,0xFF
+    0088C EF9F      LDI	R25,0xFF
+    0088D 012C      MOVW	R4,R24
+    0088E 1842      SUB	R4,R2
+    0088F 0853      SBC	R5,R3
+    00890 0112      MOVW	R2,R4
+    00891 2444      CLR	R4
+    00892 2455      CLR	R5
+    00893 9060 00F7 LDS	R6,capture_end
+    00895 9070 00F8 LDS	R7,capture_end+1
+    00897 2488      CLR	R8
+    00898 2499      CLR	R9
+    00899 0C26      ADD	R2,R6
+    0089A 1C37      ADC	R3,R7
+    0089B 1C48      ADC	R4,R8
+    0089C 1C59      ADC	R5,R9
+    0089D 9230 00FA STS	signal_period+1,R3
+    0089F 9220 00F9 STS	signal_period,R2
+    008A1 9250 00FC STS	signal_period+3,R5
+    008A3 9240 00FB STS	signal_period+2,R4
+(0110)         }
+(0111)         
+(0112)         // 加上溢出次数
+(0113)         signal_period += (uint32_t)overflow_count * 65536UL;
+    008A5 9020 00FE LDS	R2,overflow_count
+    008A7 2433      CLR	R3
+    008A8 2444      CLR	R4
+    008A9 2455      CLR	R5
+    008AA E040      LDI	R20,0
+    008AB E050      LDI	R21,0
+    008AC E061      LDI	R22,1
+    008AD E070      LDI	R23,0
+    008AE 925A      ST	-Y,R5
+    008AF 924A      ST	-Y,R4
+    008B0 923A      ST	-Y,R3
+    008B1 922A      ST	-Y,R2
+    008B2 018A      MOVW	R16,R20
+    008B3 019B      MOVW	R18,R22
+    008B4 940E 0BDE CALL	empy32s|empy32u
+    008B6 9040 00FB LDS	R4,signal_period+2
+    008B8 9050 00FC LDS	R5,signal_period+3
+    008BA 9020 00F9 LDS	R2,signal_period
+    008BC 9030 00FA LDS	R3,signal_period+1
+    008BE 0E20      ADD	R2,R16
+    008BF 1E31      ADC	R3,R17
+    008C0 1E42      ADC	R4,R18
+    008C1 1E53      ADC	R5,R19
+    008C2 9230 00FA STS	signal_period+1,R3
+    008C4 9220 00F9 STS	signal_period,R2
+    008C6 9250 00FC STS	signal_period+3,R5
+    008C8 9240 00FB STS	signal_period+2,R4
+(0114)         
+(0115)         // 重置为下一次测量
+(0116)         capture_start = capture_end;
+    008CA 9020 00F7 LDS	R2,capture_end
+    008CC 9030 00F8 LDS	R3,capture_end+1
+    008CE 9230 00F6 STS	capture_start+1,R3
+    008D0 9220 00F5 STS	capture_start,R2
+(0117)         overflow_count = 0;
+    008D2 2422      CLR	R2
+    008D3 9220 00FE STS	overflow_count,R2
+(0118)         new_data_available = 1;
+    008D5 E081      LDI	R24,1
+    008D6 9380 00FD STS	new_data_available,R24
+(0119) 		DigitalTube_Update();//频率更新
+    008D8 940E 0774 CALL	_DigitalTube_Update
+(0120)     }
+    008DA 940E 0C48 CALL	pop_xgsetF00C
+    008DC 9009      LD	R0,Y+
+    008DD BE0F      OUT	0x3F,R0
+    008DE 91F9      LD	R31,Y+
+    008DF 91E9      LD	R30,Y+
+    008E0 91B9      LD	R27,Y+
+    008E1 91A9      LD	R26,Y+
+    008E2 9199      LD	R25,Y+
+    008E3 9189      LD	R24,Y+
+    008E4 9139      LD	R19,Y+
+    008E5 9129      LD	R18,Y+
+    008E6 9119      LD	R17,Y+
+    008E7 9109      LD	R16,Y+
+    008E8 9099      LD	R9,Y+
+    008E9 9089      LD	R8,Y+
+    008EA 9079      LD	R7,Y+
+    008EB 9069      LD	R6,Y+
+    008EC 9059      LD	R5,Y+
+    008ED 9049      LD	R4,Y+
+    008EE 9039      LD	R3,Y+
+    008EF 9029      LD	R2,Y+
+    008F0 9019      LD	R1,Y+
+    008F1 9009      LD	R0,Y+
+    008F2 9518      RETI
+_timer1_ovf_isr:
+    008F3 938A      ST	-Y,R24
+    008F4 939A      ST	-Y,R25
+    008F5 B78F      IN	R24,0x3F
+    008F6 938A      ST	-Y,R24
+(0121) }
+(0122) 
+(0123) // 定时器1溢出中断服务程序
+(0124) #pragma interrupt_handler timer1_ovf_isr:iv_TIM1_OVF
+(0125) void  timer1_ovf_isr(void) {
+(0126)     overflow_count++;
+    008F7 9180 00FE LDS	R24,overflow_count
+    008F9 5F8F      SUBI	R24,0xFF
+    008FA 9380 00FE STS	overflow_count,R24
+    008FC 9189      LD	R24,Y+
+    008FD BF8F      OUT	0x3F,R24
+    008FE 9199      LD	R25,Y+
+    008FF 9189      LD	R24,Y+
+    00900 9518      RETI
+_InputCapture_GetFrequency:
+  frequency            --> Y,+0
+    00901 940E 0C37 CALL	push_xgsetF000
+    00903 9724      SBIW	R28,4
+(0127) }
+(0128) //获取频率
+(0129) uint32_t InputCapture_GetFrequency(void) {
+(0130)     uint32_t frequency;
+(0131)     
+(0132)     if (signal_period == 0) {
+    00904 9040 00FB LDS	R4,signal_period+2
+    00906 9050 00FC LDS	R5,signal_period+3
+    00908 9020 00F9 LDS	R2,signal_period
+    0090A 9030 00FA LDS	R3,signal_period+1
+    0090C 9488      BCLR	0
+    0090D 2022      TST	R2
+    0090E 0432      CPC	R3,R2
+    0090F 0442      CPC	R4,R2
+    00910 0452      CPC	R5,R2
+    00911 F429      BNE	0x0917
+(0133)         return 0;  // 避免除零错误
+    00912 E000      LDI	R16,0
+    00913 E010      LDI	R17,0
+    00914 E020      LDI	R18,0
+    00915 E030      LDI	R19,0
+    00916 C01F      RJMP	0x0936
+(0134)     }
+(0135)     
+(0136)     // 计算频率: frequency = TIMER_FREQ / signal_period
+(0137)     frequency = TIMER_FREQ / signal_period;
+    00917 9040 00FB LDS	R4,signal_period+2
+    00919 9050 00FC LDS	R5,signal_period+3
+    0091B 9020 00F9 LDS	R2,signal_period
+    0091D 9030 00FA LDS	R3,signal_period+1
+    0091F E940      LDI	R20,0x90
+    00920 ED50      LDI	R21,0xD0
+    00921 E063      LDI	R22,3
+    00922 E070      LDI	R23,0
+    00923 925A      ST	-Y,R5
+    00924 924A      ST	-Y,R4
+    00925 923A      ST	-Y,R3
+    00926 922A      ST	-Y,R2
+    00927 018A      MOVW	R16,R20
+    00928 019B      MOVW	R18,R22
+    00929 940E 0B64 CALL	div32u
+    0092B 8308      ST	Y,R16
+    0092C 8319      STD	Y+1,R17
+    0092D 832A      STD	Y+2,R18
+    0092E 833B      STD	Y+3,R19
+(0138)     
+(0139)     new_data_available = 0;
+    0092F 2422      CLR	R2
+    00930 9220 00FD STS	new_data_available,R2
+(0140)     return frequency;
+    00932 8108      LD	R16,Y
+    00933 8119      LDD	R17,Y+1
+    00934 812A      LDD	R18,Y+2
+    00935 813B      LDD	R19,Y+3
+    00936 9624      ADIW	R28,4
+    00937 940C 0C3C JMP	pop_xgsetF000
+(0141) }
+(0142) //检测是否有数据
+(0143) uint8_t InputCapture_IsNewDataAvailable(void) {
+(0144) 	
+(0145)     return new_data_available;
+_InputCapture_IsNewDataAvailable:
+    00939 9100 00FD LDS	R16,new_data_available
+    0093B 9508      RET
+_UART_Init:
+  ubrr_value           --> R10
+  baud_rate            --> Y,+6
+    0093C 940E 0B43 CALL	push_arg4
+    0093E 940E 0C41 CALL	push_xgsetF00C
+FILE: F:\daima\AVR\ATmega16\Final\soures\uart.c
+(0001) #include "uart.h"
+(0002) 
+(0003) /* 全局变量定义 */
+(0004) unsigned char uart_tx_busy = 0;
+(0005) unsigned char uart_rx_buffer[32];
+(0006) unsigned char uart_rx_index = 0;
+(0007) 
+(0008) /* UART初始化 */
+(0009) void UART_Init(unsigned long baud_rate)
+(0010) {
+(0011)     unsigned int ubrr_value;
+(0012)     
+(0013)     /* 计算波特率设置值 */
+(0014)     ubrr_value = (unsigned long)(16000000UL / (16UL * baud_rate)) - 1;
+    00940 802E      LDD	R2,Y+6
+    00941 803F      LDD	R3,Y+7
+    00942 8448      LDD	R4,Y+8
+    00943 8459      LDD	R5,Y+9
+    00944 E140      LDI	R20,0x10
+    00945 E050      LDI	R21,0
+    00946 E060      LDI	R22,0
+    00947 E070      LDI	R23,0
+    00948 925A      ST	-Y,R5
+    00949 924A      ST	-Y,R4
+    0094A 923A      ST	-Y,R3
+    0094B 922A      ST	-Y,R2
+    0094C 018A      MOVW	R16,R20
+    0094D 019B      MOVW	R18,R22
+    0094E 940E 0BDE CALL	empy32s|empy32u
+    00950 E040      LDI	R20,0
+    00951 E254      LDI	R21,0x24
+    00952 EF64      LDI	R22,0xF4
+    00953 E070      LDI	R23,0
+    00954 933A      ST	-Y,R19
+    00955 932A      ST	-Y,R18
+    00956 931A      ST	-Y,R17
+    00957 930A      ST	-Y,R16
+    00958 018A      MOVW	R16,R20
+    00959 019B      MOVW	R18,R22
+    0095A 940E 0B64 CALL	div32u
+    0095C 0118      MOVW	R2,R16
+    0095D 0129      MOVW	R4,R18
+    0095E E041      LDI	R20,1
+    0095F E050      LDI	R21,0
+    00960 E060      LDI	R22,0
+    00961 E070      LDI	R23,0
+    00962 1A24      SUB	R2,R20
+    00963 0A35      SBC	R3,R21
+    00964 0A46      SBC	R4,R22
+    00965 0A57      SBC	R5,R23
+    00966 0151      MOVW	R10,R2
+(0015)     
+(0016)     /* 设置波特率寄存器 */
+(0017)     UBRRL = (unsigned char)ubrr_value;
+    00967 B829      OUT	0x09,R2
+(0018)     UBRRH = (unsigned char)(ubrr_value >> 8);
+    00968 2C23      MOV	R2,R3
+    00969 2433      CLR	R3
+    0096A BC20      OUT	0x20,R2
+(0019)     
+(0020)     /* 使能接收器和发送器 */
+(0021)     UCSRB = (1 << RXEN) | (1 << TXEN);
+    0096B E188      LDI	R24,0x18
+    0096C B98A      OUT	0x0A,R24
+(0022)     
+(0023)     /* 设置帧格式：8数据位，1停止位，无校验 */
+(0024)     UCSRC = (1 << URSEL) | (1 << UCSZ1) | (1 << UCSZ0);
+    0096D E886      LDI	R24,0x86
+    0096E BD80      OUT	0x20,R24
+(0025)     
+(0026)     /* 初始化接收缓冲区 */
+(0027)     uart_rx_index = 0;
+    0096F 2422      CLR	R2
+    00970 9220 010C STS	uart_rx_index,R2
+(0028)     uart_tx_busy = 0;
+    00972 9220 010B STS	uart_tx_busy,R2
+    00974 940E 0C48 CALL	pop_xgsetF00C
+    00976 9624      ADIW	R28,4
+    00977 9508      RET
+(0029) }
+(0030) 
+(0031) /* 发送一个字节 */
+(0032) void UART_TransmitByte(unsigned char data)
+(0033) {
+(0034)     /* 等待发送缓冲区为空 */
+(0035)     while (!(UCSRA & (1 << UDRE)))
+_UART_TransmitByte:
+  data                 --> R16
+    00978 9B5D      SBIS	0x0B,5
+    00979 CFFE      RJMP	_UART_TransmitByte
+(0036)     {
+(0037)         /* 空循环等待 */
+(0038)     }
+(0039)     
+(0040)     /* 放入数据，启动发送 */
+(0041)     UDR = data;
+    0097A B90C      OUT	0x0C,R16
+    0097B 9508      RET
+(0042) }
+(0043) 
+(0044) /* 接收一个字节（非阻塞） */
+(0045) unsigned char UART_ReceiveByte(void)
+(0046) {
+(0047)     /* 检查是否有数据接收完成 */
+(0048)     if (UCSRA & (1 << RXC))
+_UART_ReceiveByte:
+    0097C 9B5F      SBIS	0x0B,7
+    0097D C002      RJMP	0x0980
+(0049)     {
+(0050)         return UDR;
+    0097E B10C      IN	R16,0x0C
+    0097F C001      RJMP	0x0981
+(0051)     }
+(0052)     return 0xFF;  /* 无数据 */
+    00980 EF0F      LDI	R16,0xFF
+    00981 9508      RET
+_UART_TransmitString:
+  str                  --> R20
+    00982 934A      ST	-Y,R20
+    00983 935A      ST	-Y,R21
+    00984 01A8      MOVW	R20,R16
+(0053) }
+(0054) 
+(0055) /* 发送字符串 */
+(0056) void UART_TransmitString(const char *str)
+(0057) {
+    00985 C005      RJMP	0x098B
+(0058)     while (*str)
+(0059)     {
+(0060)         UART_TransmitByte(*str);
+    00986 01FA      MOVW	R30,R20
+    00987 8100      LD	R16,Z
+    00988 DFEF      RCALL	_UART_TransmitByte
+(0061)         str++;
+    00989 5F4F      SUBI	R20,0xFF
+    0098A 4F5F      SBCI	R21,0xFF
+    0098B 01FA      MOVW	R30,R20
+    0098C 8020      LD	R2,Z
+    0098D 2022      TST	R2
+    0098E F7B9      BNE	0x0986
+    0098F 9159      LD	R21,Y+
+    00990 9149      LD	R20,Y+
+    00991 9508      RET
+_UART_SendUint16:
+  value                --> R20
+    00992 934A      ST	-Y,R20
+    00993 935A      ST	-Y,R21
+    00994 01A8      MOVW	R20,R16
+(0062)     }
+(0063) }
+(0064) 
+(0065) /* 发送16位整数（分高低字节发送） */
+(0066) void UART_SendUint16(unsigned int value)
+(0067) {
+(0068)     UART_TransmitByte((unsigned char)(value >> 8));  /* 高字节 */
+    00995 018A      MOVW	R16,R20
+    00996 2F01      MOV	R16,R17
+    00997 2711      CLR	R17
+    00998 DFDF      RCALL	_UART_TransmitByte
+(0069)     UART_TransmitByte((unsigned char)(value & 0xFF));  /* 低字节 */
+    00999 018A      MOVW	R16,R20
+    0099A 7010      ANDI	R17,0
+    0099B DFDC      RCALL	_UART_TransmitByte
+    0099C 9159      LD	R21,Y+
+    0099D 9149      LD	R20,Y+
+    0099E 9508      RET
+_UART_SendInt16:
+  value                --> R20
+    0099F 934A      ST	-Y,R20
+    009A0 935A      ST	-Y,R21
+    009A1 01A8      MOVW	R20,R16
+(0070) }
+(0071) 
+(0072) /* 发送有符号16位整数（分高低字节发送） */
+(0073) void UART_SendInt16(int value)
+(0074) {
+(0075)     UART_TransmitByte((unsigned char)(value >> 8));  /* 高字节 */
+    009A2 018A      MOVW	R16,R20
+    009A3 2F01      MOV	R16,R17
+    009A4 2711      CLR	R17
+    009A5 FD07      SBRC	R16,7
+    009A6 9510      COM	R17
+    009A7 DFD0      RCALL	_UART_TransmitByte
+(0076)     UART_TransmitByte((unsigned char)(value & 0xFF));  /* 低字节 */
+    009A8 018A      MOVW	R16,R20
+    009A9 7010      ANDI	R17,0
+    009AA DFCD      RCALL	_UART_TransmitByte
+    009AB 9159      LD	R21,Y+
+    009AC 9149      LD	R20,Y+
+    009AD 9508      RET
+_TemperatureToInt:
+  temp_int             --> R20
+  temp_celsius         --> Y,+2
+    009AE 940E 0B43 CALL	push_arg4
+    009B0 934A      ST	-Y,R20
+    009B1 935A      ST	-Y,R21
+(0077) }
+(0078) 
+(0079) /* 将温度转换为整数（乘以10） */
+(0080) int TemperatureToInt(float temp_celsius)
+(0081) {
+(0082)     int temp_int;
+(0083)     
+(0084)     /* 温度乘以10，四舍五入 */
+(0085)     if (temp_celsius >= 0)
+    009B2 802A      LDD	R2,Y+2
+    009B3 803B      LDD	R3,Y+3
+    009B4 804C      LDD	R4,Y+4
+    009B5 805D      LDD	R5,Y+5
+    009B6 E808      LDI	R16,0x88
+    009B7 E010      LDI	R17,0
+    009B8 940E 0C8F CALL	lpm32
+    009BA 933A      ST	-Y,R19
+    009BB 932A      ST	-Y,R18
+    009BC 931A      ST	-Y,R17
+    009BD 930A      ST	-Y,R16
+    009BE 0181      MOVW	R16,R2
+    009BF 0192      MOVW	R18,R4
+    009C0 940E 0FC7 CALL	fpcmp2
+    009C2 F0E4      BLT	0x09DF
+(0086)     {
+(0087)         temp_int = (int)(temp_celsius * 10.0f + 0.5f);
+    009C3 E804      LDI	R16,0x84
+    009C4 E010      LDI	R17,0
+    009C5 940E 0C8F CALL	lpm32
+    009C7 01CE      MOVW	R24,R28
+    009C8 9602      ADIW	R24,2
+    009C9 939A      ST	-Y,R25
+    009CA 938A      ST	-Y,R24
+    009CB 940E 0F98 CALL	fpmule1
+    009CD 0118      MOVW	R2,R16
+    009CE 0129      MOVW	R4,R18
+    009CF E800      LDI	R16,0x80
+    009D0 E010      LDI	R17,0
+    009D1 940E 0C8F CALL	lpm32
+    009D3 933A      ST	-Y,R19
+    009D4 932A      ST	-Y,R18
+    009D5 931A      ST	-Y,R17
+    009D6 930A      ST	-Y,R16
+    009D7 0181      MOVW	R16,R2
+    009D8 0192      MOVW	R18,R4
+    009D9 940E 0D3C CALL	fpadd2
+    009DB 940E 0D6A CALL	fpint
+    009DD 01A8      MOVW	R20,R16
+(0088)     }
+    009DE C01B      RJMP	0x09FA
+(0089)     else
+(0090)     {
+(0091)         temp_int = (int)(temp_celsius * 10.0f - 0.5f);
+    009DF E804      LDI	R16,0x84
+    009E0 E010      LDI	R17,0
+    009E1 940E 0C8F CALL	lpm32
+    009E3 01CE      MOVW	R24,R28
+    009E4 9602      ADIW	R24,2
+    009E5 939A      ST	-Y,R25
+    009E6 938A      ST	-Y,R24
+    009E7 940E 0F98 CALL	fpmule1
+    009E9 0118      MOVW	R2,R16
+    009EA 0129      MOVW	R4,R18
+    009EB E800      LDI	R16,0x80
+    009EC E010      LDI	R17,0
+    009ED 940E 0C8F CALL	lpm32
+    009EF 933A      ST	-Y,R19
+    009F0 932A      ST	-Y,R18
+    009F1 931A      ST	-Y,R17
+    009F2 930A      ST	-Y,R16
+    009F3 0181      MOVW	R16,R2
+    009F4 0192      MOVW	R18,R4
+    009F5 940E 0D5F CALL	fpsub2
+    009F7 940E 0D6A CALL	fpint
+    009F9 01A8      MOVW	R20,R16
+(0092)     }
+(0093)     
+(0094)     /* 限制在范围内 */
+(0095)     if (temp_int < TEMP_MIN)
+    009FA 3E40      CPI	R20,0xE0
+    009FB EFEC      LDI	R30,0xFC
+    009FC 075E      CPC	R21,R30
+    009FD F41C      BGE	0x0A01
+(0096)     {
+(0097)         temp_int = TEMP_MIN;
+    009FE EE40      LDI	R20,0xE0
+    009FF EF5C      LDI	R21,0xFC
+(0098)     }
+    00A00 C007      RJMP	0x0A08
+(0099)     else if (temp_int > TEMP_MAX)
+    00A01 ED80      LDI	R24,0xD0
+    00A02 E097      LDI	R25,7
+    00A03 1784      CP	R24,R20
+    00A04 0795      CPC	R25,R21
+    00A05 F414      BGE	0x0A08
+(0100)     {
+(0101)         temp_int = TEMP_MAX;
+    00A06 ED40      LDI	R20,0xD0
+    00A07 E057      LDI	R21,7
+(0102)     }
+(0103)     
+(0104)     return temp_int;
+    00A08 018A      MOVW	R16,R20
+    00A09 9159      LD	R21,Y+
+    00A0A 9149      LD	R20,Y+
+    00A0B 9624      ADIW	R28,4
+    00A0C 9508      RET
+_IntToTemperature:
+  temp_int             --> R10
+    00A0D 92AA      ST	-Y,R10
+    00A0E 92BA      ST	-Y,R11
+    00A0F 0158      MOVW	R10,R16
+(0105) }
+(0106) 
+(0107) /* 将整数转换为温度（除以10） */
+(0108) float IntToTemperature(int temp_int)
+(0109) {
+(0110)     return (float)temp_int / 10.0f;
+    00A10 0185      MOVW	R16,R10
+    00A11 940E 0D9E CALL	int2fp
+    00A13 0118      MOVW	R2,R16
+    00A14 0129      MOVW	R4,R18
+    00A15 E804      LDI	R16,0x84
+    00A16 E010      LDI	R17,0
+    00A17 940E 0C8F CALL	lpm32
+    00A19 933A      ST	-Y,R19
+    00A1A 932A      ST	-Y,R18
+    00A1B 931A      ST	-Y,R17
+    00A1C 930A      ST	-Y,R16
+    00A1D 0181      MOVW	R16,R2
+    00A1E 0192      MOVW	R18,R4
+    00A1F 940E 0DC9 CALL	fpdiv2
+    00A21 90B9      LD	R11,Y+
+    00A22 90A9      LD	R10,Y+
+    00A23 9508      RET
+(0111) }
+(0112) 
+(0113) /* 限制频率范围 */
+(0114) unsigned int LimitFrequency(unsigned int freq)
+(0115) {
+(0116)     if (freq > FREQ_MAX)
+_LimitFrequency:
+  freq                 --> R16
+    00A24 E888      LDI	R24,0x88
+    00A25 E193      LDI	R25,0x13
+    00A26 1780      CP	R24,R16
+    00A27 0791      CPC	R25,R17
+    00A28 F410      BCC	0x0A2B
+(0117)     {
+(0118)         freq = FREQ_MAX;
+    00A29 E808      LDI	R16,0x88
+    00A2A E113      LDI	R17,0x13
+(0119)     }
+(0120)     return freq;
+    00A2B 9508      RET
+(0121) }
+(0122) 
+(0123) /* 限制温度整数范围 */
+(0124) int LimitTemperature(int temp_int)
+(0125) {
+(0126)     if (temp_int < TEMP_MIN)
+_LimitTemperature:
+  temp_int             --> R16
+    00A2C 3E00      CPI	R16,0xE0
+    00A2D EFEC      LDI	R30,0xFC
+    00A2E 071E      CPC	R17,R30
+    00A2F F41C      BGE	0x0A33
+(0127)     {
+(0128)         temp_int = TEMP_MIN;
+    00A30 EE00      LDI	R16,0xE0
+    00A31 EF1C      LDI	R17,0xFC
+(0129)     }
+    00A32 C007      RJMP	0x0A3A
+(0130)     else if (temp_int > TEMP_MAX)
+    00A33 ED80      LDI	R24,0xD0
+    00A34 E097      LDI	R25,7
+    00A35 1780      CP	R24,R16
+    00A36 0791      CPC	R25,R17
+    00A37 F414      BGE	0x0A3A
+(0131)     {
+(0132)         temp_int = TEMP_MAX;
+    00A38 ED00      LDI	R16,0xD0
+    00A39 E017      LDI	R17,7
+(0133)     }
+(0134)     return temp_int;
+    00A3A 9508      RET
+(0135) }
+(0136) 
+(0137) /* 限制光强电压范围 */
+(0138) unsigned int LimitLightVoltage(unsigned int light_mv)
+(0139) {
+(0140)     if (light_mv > LIGHT_MAX)
+_LimitLightVoltage:
+  light_mv             --> R16
+    00A3B EB88      LDI	R24,0xB8
+    00A3C E09B      LDI	R25,0xB
+    00A3D 1780      CP	R24,R16
+    00A3E 0791      CPC	R25,R17
+    00A3F F410      BCC	0x0A42
+(0141)     {
+(0142)         light_mv = LIGHT_MAX;
+    00A40 EB08      LDI	R16,0xB8
+    00A41 E01B      LDI	R17,0xB
+(0143)     }
+(0144)     return light_mv;
+    00A42 9508      RET
+_CalculateChecksum:
+  sum                  --> R20
+  i                    --> R10
+  length               --> R18
+  data                 --> R16
+    00A43 940E 0C2D CALL	push_xgset300C
+(0145) }
+(0146) 
+(0147) /* 计算校验和（字节累加和取低8位） */
+(0148) unsigned char CalculateChecksum(unsigned char *data, unsigned char length)
+(0149) {
+(0150)     unsigned int sum = 0;
+    00A45 2744      CLR	R20
+    00A46 2755      CLR	R21
+(0151)     unsigned char i;
+(0152)     
+(0153)     for (i = 0; i < length; i++)
+    00A47 24AA      CLR	R10
+    00A48 C009      RJMP	0x0A52
+(0154)     {
+(0155)         sum += data[i];
+    00A49 2DEA      MOV	R30,R10
+    00A4A 27FF      CLR	R31
+    00A4B 0FE0      ADD	R30,R16
+    00A4C 1FF1      ADC	R31,R17
+    00A4D 8020      LD	R2,Z
+    00A4E 2433      CLR	R3
+    00A4F 0D42      ADD	R20,R2
+    00A50 1D53      ADC	R21,R3
+    00A51 94A3      INC	R10
+    00A52 16A2      CP	R10,R18
+    00A53 F3A8      BCS	0x0A49
+(0156)     }
+(0157)     
+(0158)     return (unsigned char)(sum & 0xFF);
+    00A54 018A      MOVW	R16,R20
+    00A55 7010      ANDI	R17,0
+    00A56 940C 0C32 JMP	pop_xgset300C
+_UART_SendFrame:
+  checksum             --> R10
+  light_voltage        --> R20
+  temperature          --> R22
+  frequency            --> R12
+    00A58 940E 0C22 CALL	push_xgsetF0FC
+    00A5A 01B9      MOVW	R22,R18
+    00A5B 0168      MOVW	R12,R16
+    00A5C 854A      LDD	R20,Y+10
+    00A5D 855B      LDD	R21,Y+11
+(0159) }
+(0160) 
+(0161) /* 发送数据帧（新格式） */
+(0162) void UART_SendFrame(unsigned int frequency, int temperature, unsigned int light_voltage)
+(0163) {
+(0164)     unsigned char checksum = 0;
+(0165)     
+(0166)     /* 限制数值范围 */
+(0167)     frequency = LimitFrequency(frequency);
+    00A5E 0186      MOVW	R16,R12
+    00A5F DFC4      RCALL	_LimitFrequency
+    00A60 0168      MOVW	R12,R16
+(0168)     temperature = LimitTemperature(temperature);
+    00A61 018B      MOVW	R16,R22
+    00A62 DFC9      RCALL	_LimitTemperature
+    00A63 01B8      MOVW	R22,R16
+(0169)     light_voltage = LimitLightVoltage(light_voltage);
+    00A64 018A      MOVW	R16,R20
+    00A65 DFD5      RCALL	_LimitLightVoltage
+    00A66 0178      MOVW	R14,R16
+    00A67 01A7      MOVW	R20,R14
+(0170)     
+(0171)     /* 帧头 */
+(0172)     UART_TransmitByte(FRAME_HEADER_1);
+    00A68 EA0A      LDI	R16,0xAA
+    00A69 DF0E      RCALL	_UART_TransmitByte
+(0173)     UART_TransmitByte(FRAME_HEADER_2);
+    00A6A E505      LDI	R16,0x55
+    00A6B DF0C      RCALL	_UART_TransmitByte
+(0174)     
+(0175)     /* 设备ID */
+(0176)     UART_TransmitByte(DEVICE_ID);
+    00A6C E001      LDI	R16,1
+    00A6D DF0A      RCALL	_UART_TransmitByte
+(0177)     
+(0178)     /* 频率值（2字节无符号整数） */
+(0179)     UART_SendUint16(frequency);
+    00A6E 0186      MOVW	R16,R12
+    00A6F DF22      RCALL	_UART_SendUint16
+(0180)     
+(0181)     /* 温度值（2字节有符号整数，乘以10） */
+(0182)     UART_SendInt16(temperature);
+    00A70 018B      MOVW	R16,R22
+    00A71 DF2D      RCALL	_UART_SendInt16
+(0183)     
+(0184)     /* 光强电压（2字节无符号整数） */
+(0185)     UART_SendUint16(light_voltage);
+    00A72 018A      MOVW	R16,R20
+    00A73 DF1E      RCALL	_UART_SendUint16
+(0186)     
+(0187)     /* 计算校验和（帧头开始到光强电压结束的所有字节） */
+(0188)     checksum = FRAME_HEADER_1 + FRAME_HEADER_2 + DEVICE_ID;
+    00A74 24AA      CLR	R10
+(0189)     checksum += (unsigned char)(frequency >> 8);
+    00A75 0116      MOVW	R2,R12
+    00A76 2C23      MOV	R2,R3
+    00A77 2433      CLR	R3
+    00A78 0CA2      ADD	R10,R2
+(0190)     checksum += (unsigned char)(frequency & 0xFF);
+    00A79 01C6      MOVW	R24,R12
+    00A7A 7090      ANDI	R25,0
+    00A7B 0EA8      ADD	R10,R24
+(0191)     checksum += (unsigned char)(temperature >> 8);
+    00A7C 011B      MOVW	R2,R22
+    00A7D 2C23      MOV	R2,R3
+    00A7E 2433      CLR	R3
+    00A7F FC27      SBRC	R2,7
+    00A80 9430      COM	R3
+    00A81 0CA2      ADD	R10,R2
+(0192)     checksum += (unsigned char)(temperature & 0xFF);
+    00A82 01CB      MOVW	R24,R22
+    00A83 7090      ANDI	R25,0
+    00A84 0EA8      ADD	R10,R24
+(0193)     checksum += (unsigned char)(light_voltage >> 8);
+    00A85 011A      MOVW	R2,R20
+    00A86 2C23      MOV	R2,R3
+    00A87 2433      CLR	R3
+    00A88 0CA2      ADD	R10,R2
+(0194)     checksum += (unsigned char)(light_voltage & 0xFF);
+    00A89 01CA      MOVW	R24,R20
+    00A8A 7090      ANDI	R25,0
+    00A8B 0EA8      ADD	R10,R24
+(0195)     
+(0196)     /* 发送校验和 */
+(0197)     UART_TransmitByte(checksum);
+    00A8C 2D0A      MOV	R16,R10
+    00A8D DEEA      RCALL	_UART_TransmitByte
+(0198)     
+(0199)     /* 帧结束符（可选） */
+(0200)     UART_TransmitByte(FRAME_END);
+    00A8E E00D      LDI	R16,0xD
+    00A8F DEE8      RCALL	_UART_TransmitByte
+    00A90 940C 0C17 JMP	pop_xgsetF0FC
+_UART_SendUintAsString:
+  i                    --> R20
+  buffer               --> Y,+0
+  j                    --> R10
+  value                --> R10
+    00A92 940E 0C2D CALL	push_xgset300C
+    00A94 0158      MOVW	R10,R16
+    00A95 9726      SBIW	R28,6
+(0201) }
+(0202) 
+(0203) /* 发送无符号整数作为字符串 */
+(0204) void UART_SendUintAsString(unsigned int value)
+(0205) {
+(0206)     char buffer[6];
+(0207)     unsigned char i = 0;
+    00A96 2744      CLR	R20
+(0208)     unsigned char j;
+(0209)     
+(0210)     /* 处理0特殊情况 */
+(0211)     if (value == 0)
+    00A97 20AA      TST	R10
+    00A98 F4E9      BNE	0x0AB6
+    00A99 20BB      TST	R11
+    00A9A F4D9      BNE	0x0AB6
+(0212)     {
+(0213)         UART_TransmitByte('0');
+    00A9B E300      LDI	R16,0x30
+    00A9C DEDB      RCALL	_UART_TransmitByte
+(0214)         return;
+    00A9D C02A      RJMP	0x0AC8
+(0215)     }
+(0216)     
+(0217)     /* 转换数字为字符串（逆序） */
+(0218)     while (value > 0)
+(0219)     {
+(0220)         buffer[i++] = '0' + (value % 10);
+    00A9E 2E24      MOV	R2,R20
+    00A9F 2433      CLR	R3
+    00AA0 0121      MOVW	R4,R2
+    00AA1 5F4F      SUBI	R20,0xFF
+    00AA2 E02A      LDI	R18,0xA
+    00AA3 E030      LDI	R19,0
+    00AA4 0185      MOVW	R16,R10
+    00AA5 940E 0B48 CALL	mod16u
+    00AA7 01C8      MOVW	R24,R16
+    00AA8 96C0      ADIW	R24,0x30
+    00AA9 2E28      MOV	R2,R24
+    00AAA 01CE      MOVW	R24,R28
+    00AAB 2DE4      MOV	R30,R4
+    00AAC 27FF      CLR	R31
+    00AAD 0FE8      ADD	R30,R24
+    00AAE 1FF9      ADC	R31,R25
+    00AAF 8220      ST	Z,R2
+(0221)         value /= 10;
+    00AB0 E02A      LDI	R18,0xA
+    00AB1 E030      LDI	R19,0
+    00AB2 0185      MOVW	R16,R10
+    00AB3 940E 0B4A CALL	div16u
+    00AB5 0158      MOVW	R10,R16
+    00AB6 20AA      TST	R10
+    00AB7 F731      BNE	0x0A9E
+    00AB8 20BB      TST	R11
+    00AB9 F721      BNE	0x0A9E
+(0222)     }
+(0223)     
+(0224)     /* 反转字符串并发送 */
+(0225)     for (j = i; j > 0; j--)
+    00ABA 2EA4      MOV	R10,R20
+    00ABB C009      RJMP	0x0AC5
+(0226)     {
+(0227)         UART_TransmitByte(buffer[j-1]);
+    00ABC 01CE      MOVW	R24,R28
+    00ABD 9701      SBIW	R24,1
+    00ABE 2DEA      MOV	R30,R10
+    00ABF 27FF      CLR	R31
+    00AC0 0FE8      ADD	R30,R24
+    00AC1 1FF9      ADC	R31,R25
+    00AC2 8100      LD	R16,Z
+    00AC3 DEB4      RCALL	_UART_TransmitByte
+    00AC4 94AA      DEC	R10
+    00AC5 E080      LDI	R24,0
+    00AC6 158A      CP	R24,R10
+    00AC7 F3A0      BCS	0x0ABC
+    00AC8 9626      ADIW	R28,6
+    00AC9 940C 0C32 JMP	pop_xgset300C
+_UART_Process:
+  temperature          --> R10
+  light_voltage        --> Y,+10
+  temperature1         --> Y,+6
+  frequency            --> Y,+4
+    00ACB 940E 0B43 CALL	push_arg4
+    00ACD 92AA      ST	-Y,R10
+    00ACE 92BA      ST	-Y,R11
+    00ACF 9722      SBIW	R28,2
+(0228)     }
+(0229) }
+(0230) 
+(0231) /* UART处理函数（定时调用） */
+(0232) void UART_Process(uint16_t frequency,float temperature1,uint16_t light_voltage)
+(0233) {
+(0234)     static unsigned int uart_counter = 0;
+(0235)     unsigned int temperature = 0;
+    00AD0 24AA      CLR	R10
+    00AD1 24BB      CLR	R11
+(0236)     
+(0237)     /* 每500ms发送一次数据帧 */
+(0238)     uart_counter++;
+    00AD2 9180 010D LDS	R24,uart.c:uart_counter
+    00AD4 9190 010E LDS	R25,uart.c:uart_counter+1
+    00AD6 9601      ADIW	R24,1
+    00AD7 9390 010E STS	uart.c:uart_counter+1,R25
+    00AD9 9380 010D STS	uart.c:uart_counter,R24
+(0239)     if (uart_counter >= 50)
+    00ADB 3382      CPI	R24,0x32
+    00ADC E0A0      LDI	R26,0
+    00ADD 079A      CPC	R25,R26
+    00ADE F0A8      BCS	0x0AF4
+(0240)     {
+(0241)         uart_counter = 0;
+    00ADF 2422      CLR	R2
+    00AE0 2433      CLR	R3
+    00AE1 9230 010E STS	uart.c:uart_counter+1,R3
+    00AE3 9220 010D STS	uart.c:uart_counter,R2
+(0242)         
+(0243)         /* 这里需要从其他模块获取实际数据 */
+(0244)         /* 示例数据： */
+(0245)         //frequency = 1234;                     /* 从频率测量模块获取 */
+(0246)         temperature = TemperatureToInt(temperature1); /* 从温度测量模块获取并转换 */
+    00AE5 810E      LDD	R16,Y+6
+    00AE6 811F      LDD	R17,Y+7
+    00AE7 8528      LDD	R18,Y+8
+    00AE8 8539      LDD	R19,Y+9
+    00AE9 DEC4      RCALL	_TemperatureToInt
+    00AEA 0158      MOVW	R10,R16
+(0247)         //light_voltage = 1500;                 /* 从光强测量模块获取 */
+(0248)         
+(0249)         /* 发送二进制格式数据帧 */
+(0250)         UART_SendFrame(12, 12, 12);
+    00AEB E08C      LDI	R24,0xC
+    00AEC E090      LDI	R25,0
+    00AED 8399      STD	Y+1,R25
+    00AEE 8388      ST	Y,R24
+    00AEF E02C      LDI	R18,0xC
+    00AF0 E030      LDI	R19,0
+    00AF1 E00C      LDI	R16,0xC
+    00AF2 E010      LDI	R17,0
+    00AF3 DF64      RCALL	_UART_SendFrame
+(0251)     }
+    00AF4 9622      ADIW	R28,2
+    00AF5 90B9      LD	R11,Y+
+    00AF6 90A9      LD	R10,Y+
+    00AF7 9624      ADIW	R28,4
+    00AF8 9508      RET
+FILE: F:\daima\AVR\ATmega16\Final\soures\timer0.c
+(0001) #include "timer0.h"
+(0002) 
+(0003) /* 全局变量 */
+(0004) volatile unsigned long timer0_millis = 0;
+(0005) 
+(0006) /* 定时器0初始化 - 1ms定时中断 */
+(0007) void Timer0_Init(void)
+(0008) {
+(0009)     unsigned char tcnt0_value;
+(0010)     
+(0011)     /* 计算TCNT0初值 */
+(0012)     /* 时钟频率：16MHz，预分频：64 */
+(0013)     /* 定时器频率：16MHz / 64 = 250kHz */
+(0014)     /* 定时周期：1ms = 0.001s */
+(0015)     /* 计数次数：250kHz * 0.001s = 250次 */
+(0016)     /* TCNT0初值：256 - 250 = 6 */
+(0017)     tcnt0_value = 6;
+_Timer0_Init:
+  tcnt0_value          --> R16
+    00AF9 E006      LDI	R16,6
+(0018)     
+(0019)     /* 设置TCNT0初值 */
+(0020)     TCNT0 = tcnt0_value;
+    00AFA BF02      OUT	0x32,R16
+(0021)     
+(0022)     /* 配置定时器0：普通模式，预分频64 */
+(0023)     /* CS02:0 = 011 (预分频64) */
+(0024)     TCCR0 = (1 << CS01) | (1 << CS00);
+    00AFB E083      LDI	R24,3
+    00AFC BF83      OUT	0x33,R24
+(0025)     
+(0026)     /* 使能定时器0溢出中断 */
+(0027)     TIMSK |= (1 << TOIE0);
+    00AFD B789      IN	R24,0x39
+    00AFE 6081      ORI	R24,1
+    00AFF BF89      OUT	0x39,R24
+(0028)     
+(0029)     /* 初始化时间计数器 */
+(0030)     timer0_millis = 0;
+    00B00 E080      LDI	R24,0
+    00B01 9380 010F STS	timer0_millis,R24
+    00B03 9380 0110 STS	timer0_millis+1,R24
+    00B05 9380 0111 STS	timer0_millis+2,R24
+    00B07 9380 0112 STS	timer0_millis+3,R24
+    00B09 9508      RET
+_Timer0_GetMillis:
+  millis_copy          --> Y,+0
+    00B0A 92AA      ST	-Y,R10
+    00B0B 92BA      ST	-Y,R11
+    00B0C 9724      SBIW	R28,4
+(0031) }
+(0032) 
+(0033) /* 获取系统运行毫秒数 */
+(0034) unsigned long Timer0_GetMillis(void)
+(0035) {
+(0036)     unsigned long millis_copy;
+(0037)     
+(0038)     /* 为了保证原子性读取，先禁止中断 */
+(0039)     asm("cli");  /* 禁止中断 */
+    00B0D 94F8      BCLR	7
+(0040)     
+(0041)     millis_copy = timer0_millis;
+    00B0E 9040 0111 LDS	R4,timer0_millis+2
+    00B10 9050 0112 LDS	R5,timer0_millis+3
+    00B12 9020 010F LDS	R2,timer0_millis
+    00B14 9030 0110 LDS	R3,timer0_millis+1
+    00B16 8228      ST	Y,R2
+    00B17 8239      STD	Y+1,R3
+    00B18 824A      STD	Y+2,R4
+    00B19 825B      STD	Y+3,R5
+(0042)     
+(0043)     /* 恢复中断状态 */
+(0044)     asm("sei");  /* 使能中断 */
+    00B1A 9478      BSET	7
+(0045)     
+(0046)     return millis_copy;
+    00B1B 8108      LD	R16,Y
+    00B1C 8119      LDD	R17,Y+1
+    00B1D 812A      LDD	R18,Y+2
+    00B1E 813B      LDD	R19,Y+3
+    00B1F 9624      ADIW	R28,4
+    00B20 90B9      LD	R11,Y+
+    00B21 90A9      LD	R10,Y+
+    00B22 9508      RET
+_Timer0_DelayMs:
+  start_time           --> Y,+0
+  ms                   --> R10
+    00B23 92AA      ST	-Y,R10
+    00B24 92BA      ST	-Y,R11
+    00B25 0158      MOVW	R10,R16
+    00B26 9724      SBIW	R28,4
+(0047) }
+(0048) 
+(0049) /* 毫秒延时函数 */
+(0050) void Timer0_DelayMs(unsigned int ms)
+(0051) {
+(0052)     unsigned long start_time;
+(0053)     
+(0054)     start_time = Timer0_GetMillis();
+    00B27 DFE2      RCALL	_Timer0_GetMillis
+    00B28 8308      ST	Y,R16
+    00B29 8319      STD	Y+1,R17
+    00B2A 832A      STD	Y+2,R18
+    00B2B 833B      STD	Y+3,R19
+(0055)     
+(0056)     while ((Timer0_GetMillis() - start_time) < ms)
+FILE: <library>
+    00B2C DFDD      RCALL	_Timer0_GetMillis
+    00B2D 8028      LD	R2,Y
+    00B2E 8039      LDD	R3,Y+1
+    00B2F 804A      LDD	R4,Y+2
+    00B30 805B      LDD	R5,Y+3
+    00B31 0138      MOVW	R6,R16
+    00B32 0149      MOVW	R8,R18
+    00B33 1862      SUB	R6,R2
+    00B34 0873      SBC	R7,R3
+    00B35 0884      SBC	R8,R4
+    00B36 0895      SBC	R9,R5
+    00B37 0115      MOVW	R2,R10
+    00B38 2444      CLR	R4
+    00B39 2455      CLR	R5
+    00B3A 1462      CP	R6,R2
+    00B3B 0473      CPC	R7,R3
+    00B3C 0484      CPC	R8,R4
+    00B3D 0495      CPC	R9,R5
+    00B3E F368      BCS	0x0B2C
+    00B3F 9624      ADIW	R28,4
+    00B40 90B9      LD	R11,Y+
+    00B41 90A9      LD	R10,Y+
+    00B42 9508      RET
+push_arg4:
+    00B43 933A      ST	-Y,R19
+    00B44 932A      ST	-Y,R18
+push_arg2:
+    00B45 931A      ST	-Y,R17
+    00B46 930A      ST	-Y,R16
+    00B47 9508      RET
+mod16u:
+    00B48 9468      BSET	6
+    00B49 C001      RJMP	xdiv16u
+div16u:
+    00B4A 94E8      BCLR	6
+xdiv16u:
+    00B4B 92EA      ST	-Y,R14
+    00B4C 92FA      ST	-Y,R15
+    00B4D 938A      ST	-Y,R24
+    00B4E 24EE      CLR	R14
+    00B4F 24FF      CLR	R15
+    00B50 E180      LDI	R24,0x10
+    00B51 0F00      LSL	R16
+    00B52 1F11      ROL	R17
+    00B53 1CEE      ROL	R14
+    00B54 1CFF      ROL	R15
+    00B55 16E2      CP	R14,R18
+    00B56 06F3      CPC	R15,R19
+    00B57 F018      BCS	0x0B5B
+    00B58 1AE2      SUB	R14,R18
+    00B59 0AF3      SBC	R15,R19
+    00B5A 9503      INC	R16
+    00B5B 958A      DEC	R24
+    00B5C F7A1      BNE	0x0B51
+    00B5D F416      BRTC	0x0B60
+    00B5E 2D0E      MOV	R16,R14
+    00B5F 2D1F      MOV	R17,R15
+    00B60 9189      LD	R24,Y+
+    00B61 90F9      LD	R15,Y+
+    00B62 90E9      LD	R14,Y+
+    00B63 9508      RET
+div32u:
+    00B64 94E8      BCLR	6
+    00B65 C001      RJMP	0x0B67
+mod32u:
+    00B66 9468      BSET	6
+    00B67 D030      RCALL	long_div_prolog
+    00B68 24CC      CLR	R12
+    00B69 C009      RJMP	0x0B73
+div32s:
+    00B6A 94E8      BCLR	6
+    00B6B C001      RJMP	0x0B6D
+mod32s:
+    00B6C 9468      BSET	6
+    00B6D D02A      RCALL	long_div_prolog
+    00B6E FD37      SBRC	R19,7
+    00B6F 940E 0C61 CALL	neg32
+    00B71 FDB7      SBRC	R27,7
+    00B72 D052      RCALL	neg_R24_R27
+    00B73 2477      CLR	R7
+    00B74 2488      CLR	R8
+    00B75 2499      CLR	R9
+    00B76 24AA      CLR	R10
+    00B77 24BB      CLR	R11
+    00B78 D042      RCALL	tst_R16_R19
+    00B79 F0C1      BEQ	0x0B92
+    00B7A D045      RCALL	tst_R24_R27
+    00B7B F0B1      BEQ	0x0B92
+    00B7C E2E8      LDI	R30,0x28
+    00B7D 0F00      LSL	R16
+    00B7E 1F11      ROL	R17
+    00B7F 1F22      ROL	R18
+    00B80 1F33      ROL	R19
+    00B81 1C77      ROL	R7
+    00B82 1C88      ROL	R8
+    00B83 1C99      ROL	R9
+    00B84 1CAA      ROL	R10
+    00B85 1CBB      ROL	R11
+    00B86 1688      CP	R8,R24
+    00B87 0699      CPC	R9,R25
+    00B88 06AA      CPC	R10,R26
+    00B89 06BB      CPC	R11,R27
+    00B8A F028      BCS	0x0B90
+    00B8B 1A88      SUB	R8,R24
+    00B8C 0A99      SBC	R9,R25
+    00B8D 0AAA      SBC	R10,R26
+    00B8E 0ABB      SBC	R11,R27
+    00B8F 9503      INC	R16
+    00B90 95EA      DEC	R30
+    00B91 F759      BNE	0x0B7D
+    00B92 F426      BRTC	0x0B97
+    00B93 2D08      MOV	R16,R8
+    00B94 2D19      MOV	R17,R9
+    00B95 2D2A      MOV	R18,R10
+    00B96 2D3B      MOV	R19,R11
+    00B97 C013      RJMP	long_div_epilog
+long_div_prolog:
+    00B98 927A      ST	-Y,R7
+    00B99 928A      ST	-Y,R8
+    00B9A 929A      ST	-Y,R9
+    00B9B 92AA      ST	-Y,R10
+    00B9C 92BA      ST	-Y,R11
+    00B9D 92CA      ST	-Y,R12
+    00B9E 93EA      ST	-Y,R30
+    00B9F 938A      ST	-Y,R24
+    00BA0 939A      ST	-Y,R25
+    00BA1 93AA      ST	-Y,R26
+    00BA2 93BA      ST	-Y,R27
+    00BA3 858B      LDD	R24,Y+11
+    00BA4 859C      LDD	R25,Y+12
+    00BA5 85AD      LDD	R26,Y+13
+    00BA6 85BE      LDD	R27,Y+14
+    00BA7 2EC3      MOV	R12,R19
+    00BA8 F00E      BRTS	0x0BAA
+    00BA9 26CB      EOR	R12,R27
+    00BAA 9508      RET
+long_div_epilog:
+    00BAB FCC7      SBRC	R12,7
+    00BAC 940E 0C61 CALL	neg32
+    00BAE 91B9      LD	R27,Y+
+    00BAF 91A9      LD	R26,Y+
+    00BB0 9199      LD	R25,Y+
+    00BB1 9189      LD	R24,Y+
+    00BB2 91E9      LD	R30,Y+
+    00BB3 90C9      LD	R12,Y+
+    00BB4 90B9      LD	R11,Y+
+    00BB5 90A9      LD	R10,Y+
+    00BB6 9099      LD	R9,Y+
+    00BB7 9089      LD	R8,Y+
+    00BB8 9079      LD	R7,Y+
+    00BB9 9624      ADIW	R28,4
+    00BBA 9508      RET
+tst_R16_R19:
+    00BBB 2FE0      MOV	R30,R16
+    00BBC 2BE1      OR	R30,R17
+    00BBD 2BE2      OR	R30,R18
+    00BBE 2BE3      OR	R30,R19
+    00BBF 9508      RET
+tst_R24_R27:
+    00BC0 2FE8      MOV	R30,R24
+    00BC1 2BE9      OR	R30,R25
+    00BC2 2BEA      OR	R30,R26
+    00BC3 2BEB      OR	R30,R27
+    00BC4 9508      RET
+neg_R24_R27:
+    00BC5 9580      COM	R24
+    00BC6 9590      COM	R25
+    00BC7 95A0      COM	R26
+    00BC8 95B0      COM	R27
+    00BC9 5F8F      SUBI	R24,0xFF
+    00BCA 4F9F      SBCI	R25,0xFF
+    00BCB 4FAF      SBCI	R26,0xFF
+    00BCC 4FBF      SBCI	R27,0xFF
+    00BCD 9508      RET
+empy16s:
+    00BCE 920A      ST	-Y,R0
+    00BCF 921A      ST	-Y,R1
+    00BD0 938A      ST	-Y,R24
+    00BD1 939A      ST	-Y,R25
+    00BD2 9F02      MUL	R16,R18
+    00BD3 01C0      MOVW	R24,R0
+    00BD4 9F12      MUL	R17,R18
+    00BD5 0D90      ADD	R25,R0
+    00BD6 9F03      MUL	R16,R19
+    00BD7 0D90      ADD	R25,R0
+    00BD8 018C      MOVW	R16,R24
+    00BD9 9199      LD	R25,Y+
+    00BDA 9189      LD	R24,Y+
+    00BDB 9019      LD	R1,Y+
+    00BDC 9009      LD	R0,Y+
+    00BDD 9508      RET
+empy32s|empy32u:
+    00BDE 940E 0C6A CALL	long_prolog
+    00BE0 927A      ST	-Y,R7
+    00BE1 940E 0C83 CALL	tstzero1
+    00BE3 F159      BEQ	0x0C0F
+    00BE4 2477      CLR	R7
+    00BE5 940E 0C89 CALL	tstzero2
+    00BE7 F419      BNE	0x0BEB
+    00BE8 018C      MOVW	R16,R24
+    00BE9 019D      MOVW	R18,R26
+    00BEA C024      RJMP	0x0C0F
+    00BEB 920A      ST	-Y,R0
+    00BEC 921A      ST	-Y,R1
+    00BED 9F08      MUL	R16,R24
+    00BEE 2CB0      MOV	R11,R0
+    00BEF 2CA1      MOV	R10,R1
+    00BF0 9F28      MUL	R18,R24
+    00BF1 2C90      MOV	R9,R0
+    00BF2 2C81      MOV	R8,R1
+    00BF3 9F18      MUL	R17,R24
+    00BF4 0CA0      ADD	R10,R0
+    00BF5 1C91      ADC	R9,R1
+    00BF6 1C87      ADC	R8,R7
+    00BF7 9F09      MUL	R16,R25
+    00BF8 0CA0      ADD	R10,R0
+    00BF9 1C91      ADC	R9,R1
+    00BFA 1C87      ADC	R8,R7
+    00BFB 9F19      MUL	R17,R25
+    00BFC 0C90      ADD	R9,R0
+    00BFD 1C81      ADC	R8,R1
+    00BFE 9F0A      MUL	R16,R26
+    00BFF 0C90      ADD	R9,R0
+    00C00 1C81      ADC	R8,R1
+    00C01 9F38      MUL	R19,R24
+    00C02 0C80      ADD	R8,R0
+    00C03 9F29      MUL	R18,R25
+    00C04 0C80      ADD	R8,R0
+    00C05 9F1A      MUL	R17,R26
+    00C06 0C80      ADD	R8,R0
+    00C07 9F0B      MUL	R16,R27
+    00C08 0C80      ADD	R8,R0
+    00C09 9019      LD	R1,Y+
+    00C0A 9009      LD	R0,Y+
+    00C0B 2D0B      MOV	R16,R11
+    00C0C 2D1A      MOV	R17,R10
+    00C0D 2D29      MOV	R18,R9
+    00C0E 2D38      MOV	R19,R8
+    00C0F 9079      LD	R7,Y+
+    00C10 940C 0C78 JMP	long_epilog
+pop_xgset003C:
+    00C12 90A9      LD	R10,Y+
+    00C13 90B9      LD	R11,Y+
+    00C14 90C9      LD	R12,Y+
+    00C15 90D9      LD	R13,Y+
+    00C16 9508      RET
+pop_xgsetF0FC:
+    00C17 90A9      LD	R10,Y+
+    00C18 90B9      LD	R11,Y+
+    00C19 90C9      LD	R12,Y+
+    00C1A 90D9      LD	R13,Y+
+    00C1B 90E9      LD	R14,Y+
+    00C1C 90F9      LD	R15,Y+
+    00C1D 9149      LD	R20,Y+
+    00C1E 9159      LD	R21,Y+
+    00C1F 9169      LD	R22,Y+
+    00C20 9179      LD	R23,Y+
+    00C21 9508      RET
+push_xgsetF0FC:
+    00C22 937A      ST	-Y,R23
+    00C23 936A      ST	-Y,R22
+push_xgset30FC:
+    00C24 935A      ST	-Y,R21
+    00C25 934A      ST	-Y,R20
+push_xgset00FC:
+    00C26 92FA      ST	-Y,R15
+    00C27 92EA      ST	-Y,R14
+push_xgset003C:
+    00C28 92DA      ST	-Y,R13
+    00C29 92CA      ST	-Y,R12
+    00C2A 92BA      ST	-Y,R11
+    00C2B 92AA      ST	-Y,R10
+    00C2C 9508      RET
+push_xgset300C:
+    00C2D 935A      ST	-Y,R21
+    00C2E 934A      ST	-Y,R20
+    00C2F 92BA      ST	-Y,R11
+    00C30 92AA      ST	-Y,R10
+    00C31 9508      RET
+pop_xgset300C:
+    00C32 90A9      LD	R10,Y+
+    00C33 90B9      LD	R11,Y+
+    00C34 9149      LD	R20,Y+
+    00C35 9159      LD	R21,Y+
+    00C36 9508      RET
+push_xgsetF000:
+    00C37 937A      ST	-Y,R23
+    00C38 936A      ST	-Y,R22
+    00C39 935A      ST	-Y,R21
+    00C3A 934A      ST	-Y,R20
+    00C3B 9508      RET
+pop_xgsetF000:
+    00C3C 9149      LD	R20,Y+
+    00C3D 9159      LD	R21,Y+
+    00C3E 9169      LD	R22,Y+
+    00C3F 9179      LD	R23,Y+
+    00C40 9508      RET
+push_xgsetF00C:
+    00C41 937A      ST	-Y,R23
+    00C42 936A      ST	-Y,R22
+    00C43 935A      ST	-Y,R21
+    00C44 934A      ST	-Y,R20
+    00C45 92BA      ST	-Y,R11
+    00C46 92AA      ST	-Y,R10
+    00C47 9508      RET
+pop_xgsetF00C:
+    00C48 90A9      LD	R10,Y+
+    00C49 90B9      LD	R11,Y+
+    00C4A 9149      LD	R20,Y+
+    00C4B 9159      LD	R21,Y+
+    00C4C 9169      LD	R22,Y+
+    00C4D 9179      LD	R23,Y+
+    00C4E 9508      RET
+push_xgsetF03C:
+    00C4F 937A      ST	-Y,R23
+    00C50 936A      ST	-Y,R22
+    00C51 935A      ST	-Y,R21
+    00C52 934A      ST	-Y,R20
+    00C53 92DA      ST	-Y,R13
+    00C54 92CA      ST	-Y,R12
+    00C55 92BA      ST	-Y,R11
+    00C56 92AA      ST	-Y,R10
+    00C57 9508      RET
+pop_xgsetF03C:
+    00C58 90A9      LD	R10,Y+
+    00C59 90B9      LD	R11,Y+
+    00C5A 90C9      LD	R12,Y+
+    00C5B 90D9      LD	R13,Y+
+    00C5C 9149      LD	R20,Y+
+    00C5D 9159      LD	R21,Y+
+    00C5E 9169      LD	R22,Y+
+    00C5F 9179      LD	R23,Y+
+    00C60 9508      RET
+neg32:
+    00C61 9500      COM	R16
+    00C62 9510      COM	R17
+    00C63 9520      COM	R18
+    00C64 9530      COM	R19
+    00C65 5F0F      SUBI	R16,0xFF
+    00C66 4F1F      SBCI	R17,0xFF
+    00C67 4F2F      SBCI	R18,0xFF
+    00C68 4F3F      SBCI	R19,0xFF
+    00C69 9508      RET
+long_prolog:
+    00C6A 928A      ST	-Y,R8
+    00C6B 929A      ST	-Y,R9
+    00C6C 92AA      ST	-Y,R10
+    00C6D 92BA      ST	-Y,R11
+    00C6E 93EA      ST	-Y,R30
+    00C6F 938A      ST	-Y,R24
+    00C70 939A      ST	-Y,R25
+    00C71 93AA      ST	-Y,R26
+    00C72 93BA      ST	-Y,R27
+    00C73 8589      LDD	R24,Y+9
+    00C74 859A      LDD	R25,Y+10
+    00C75 85AB      LDD	R26,Y+11
+    00C76 85BC      LDD	R27,Y+12
+    00C77 9508      RET
+long_epilog:
+    00C78 91B9      LD	R27,Y+
+    00C79 91A9      LD	R26,Y+
+    00C7A 9199      LD	R25,Y+
+    00C7B 9189      LD	R24,Y+
+    00C7C 91E9      LD	R30,Y+
+    00C7D 90B9      LD	R11,Y+
+    00C7E 90A9      LD	R10,Y+
+    00C7F 9099      LD	R9,Y+
+    00C80 9089      LD	R8,Y+
+    00C81 9624      ADIW	R28,4
+    00C82 9508      RET
+tstzero1:
+    00C83 27EE      CLR	R30
+    00C84 2BE0      OR	R30,R16
+    00C85 2BE1      OR	R30,R17
+    00C86 2BE2      OR	R30,R18
+    00C87 2BE3      OR	R30,R19
+    00C88 9508      RET
+tstzero2:
+    00C89 27EE      CLR	R30
+    00C8A 2BE8      OR	R30,R24
+    00C8B 2BE9      OR	R30,R25
+    00C8C 2BEA      OR	R30,R26
+    00C8D 2BEB      OR	R30,R27
+    00C8E 9508      RET
+lpm32:
+    00C8F 93EA      ST	-Y,R30
+    00C90 93FA      ST	-Y,R31
+    00C91 920A      ST	-Y,R0
+    00C92 2FE0      MOV	R30,R16
+    00C93 2FF1      MOV	R31,R17
+    00C94 95C8      LPM
+    00C95 2D00      MOV	R16,R0
+    00C96 9631      ADIW	R30,1
+    00C97 95C8      LPM
+    00C98 2D10      MOV	R17,R0
+    00C99 9631      ADIW	R30,1
+    00C9A 95C8      LPM
+    00C9B 2D20      MOV	R18,R0
+    00C9C 9631      ADIW	R30,1
+    00C9D 95C8      LPM
+    00C9E 2D30      MOV	R19,R0
+    00C9F 9009      LD	R0,Y+
+    00CA0 91F9      LD	R31,Y+
+    00CA1 91E9      LD	R30,Y+
+    00CA2 9508      RET
+lsl32:
+    00CA3 920F      PUSH	R0
+    00CA4 9009      LD	R0,Y+
+    00CA5 2000      TST	R0
+    00CA6 F031      BEQ	0x0CAD
+    00CA7 0F00      LSL	R16
+    00CA8 1F11      ROL	R17
+    00CA9 1F22      ROL	R18
+    00CAA 1F33      ROL	R19
+    00CAB 940A      DEC	R0
+    00CAC CFF8      RJMP	0x0CA5
+    00CAD 900F      POP	R0
+    00CAE 9508      RET
+lsr32:
+    00CAF 920F      PUSH	R0
+    00CB0 9009      LD	R0,Y+
+    00CB1 2000      TST	R0
+    00CB2 F031      BEQ	0x0CB9
+    00CB3 9536      LSR	R19
+    00CB4 9527      ROR	R18
+    00CB5 9517      ROR	R17
+    00CB6 9507      ROR	R16
+    00CB7 940A      DEC	R0
+    00CB8 CFF8      RJMP	0x0CB1
+    00CB9 900F      POP	R0
+    00CBA 9508      RET
+fpsub:
+    00CBB 9468      BSET	6
+    00CBC C001      RJMP	fpadd_alt
+fpadd:
+    00CBD 94E8      BCLR	6
+fpadd_alt:
+    00CBE 940E 0F27 CALL	saveFPRegs
+    00CC0 940E 0EB9 CALL	unpacks
+    00CC2 F409      BNE	0x0CC4
+    00CC3 C048      RJMP	0x0D0C
+    00CC4 2CE6      MOV	R14,R6
+    00CC5 2CD5      MOV	R13,R5
+    00CC6 2CC4      MOV	R12,R4
+    00CC7 2EB3      MOV	R11,R19
+    00CC8 2EA2      MOV	R10,R18
+    00CC9 2E91      MOV	R9,R17
+    00CCA 2E80      MOV	R8,R16
+    00CCB 8100      LD	R16,Z
+    00CCC 8111      LDD	R17,Z+1
+    00CCD 8122      LDD	R18,Z+2
+    00CCE 8133      LDD	R19,Z+3
+    00CCF 940E 0EB9 CALL	unpacks
+    00CD1 F409      BNE	0x0CD3
+    00CD2 C044      RJMP	0x0D17
+    00CD3 2D84      MOV	R24,R4
+    00CD4 2D95      MOV	R25,R5
+    00CD5 198C      SUB	R24,R12
+    00CD6 099D      SBC	R25,R13
+    00CD7 F0B9      BEQ	0x0CEF
+    00CD8 F472      BPL	0x0CE7
+    00CD9 9590      COM	R25
+    00CDA 9580      COM	R24
+    00CDB 9601      ADIW	R24,1
+    00CDC 2C4C      MOV	R4,R12
+    00CDD 2C5D      MOV	R5,R13
+    00CDE 3188      CPI	R24,0x18
+    00CDF F5B8      BCC	0x0D17
+    00CE0 9535      ASR	R19
+    00CE1 9527      ROR	R18
+    00CE2 9517      ROR	R17
+    00CE3 9507      ROR	R16
+    00CE4 9701      SBIW	R24,1
+    00CE5 F7D1      BNE	0x0CE0
+    00CE6 C008      RJMP	0x0CEF
+    00CE7 3188      CPI	R24,0x18
+    00CE8 F518      BCC	0x0D0C
+    00CE9 94B5      ASR	R11
+    00CEA 94A7      ROR	R10
+    00CEB 9497      ROR	R9
+    00CEC 9487      ROR	R8
+    00CED 9701      SBIW	R24,1
+    00CEE F7D1      BNE	0x0CE9
+    00CEF 2466      CLR	R6
+    00CF0 F02E      BRTS	0x0CF6
+    00CF1 0D08      ADD	R16,R8
+    00CF2 1D19      ADC	R17,R9
+    00CF3 1D2A      ADC	R18,R10
+    00CF4 1D3B      ADC	R19,R11
+    00CF5 C009      RJMP	0x0CFF
+    00CF6 1A80      SUB	R8,R16
+    00CF7 0A91      SBC	R9,R17
+    00CF8 0AA2      SBC	R10,R18
+    00CF9 0AB3      SBC	R11,R19
+    00CFA 2D08      MOV	R16,R8
+    00CFB 2D19      MOV	R17,R9
+    00CFC 2D2A      MOV	R18,R10
+    00CFD 2D3B      MOV	R19,R11
+    00CFE 2333      TST	R19
+    00CFF F422      BPL	0x0D04
+    00D00 940E 0C61 CALL	neg32
+    00D02 E880      LDI	R24,0x80
+    00D03 2E68      MOV	R6,R24
+    00D04 940E 0EE2 CALL	normalize_and_pack
+    00D06 C002      RJMP	0x0D09
+    00D07 940E 0F17 CALL	pack
+    00D09 940E 0F36 CALL	restoreFPRegs
+    00D0B 9508      RET
+    00D0C 8100      LD	R16,Z
+    00D0D 8111      LDD	R17,Z+1
+    00D0E 8122      LDD	R18,Z+2
+    00D0F 8133      LDD	R19,Z+3
+    00D10 F7C6      BRTC	0x0D09
+    00D11 940E 0EC1 CALL	tstR16_R19
+    00D13 F3A9      BEQ	0x0D09
+    00D14 E880      LDI	R24,0x80
+    00D15 2738      EOR	R19,R24
+    00D16 CFF2      RJMP	0x0D09
+    00D17 2D08      MOV	R16,R8
+    00D18 2D19      MOV	R17,R9
+    00D19 2D2A      MOV	R18,R10
+    00D1A 2D3B      MOV	R19,R11
+    00D1B 2C4C      MOV	R4,R12
+    00D1C 2C5D      MOV	R5,R13
+    00D1D 2C6E      MOV	R6,R14
+    00D1E 2333      TST	R19
+    00D1F F73A      BPL	0x0D07
+    00D20 940E 0C61 CALL	neg32
+    00D22 E880      LDI	R24,0x80
+    00D23 2E68      MOV	R6,R24
+    00D24 CFE2      RJMP	0x0D07
+fpadd1:
+    00D25 93FA      ST	-Y,R31
+    00D26 93EA      ST	-Y,R30
+    00D27 81EA      LDD	R30,Y+2
+    00D28 81FB      LDD	R31,Y+3
+    00D29 940E 0CBD CALL	fpadd
+    00D2B 91E9      LD	R30,Y+
+    00D2C 91F9      LD	R31,Y+
+    00D2D 9622      ADIW	R28,2
+    00D2E 9508      RET
+fpadd1x:
+    00D2F 93FA      ST	-Y,R31
+    00D30 93EA      ST	-Y,R30
+    00D31 81EA      LDD	R30,Y+2
+    00D32 81FB      LDD	R31,Y+3
+    00D33 940E 0CBD CALL	fpadd
+    00D35 91E9      LD	R30,Y+
+    00D36 91F9      LD	R31,Y+
+    00D37 8339      STD	Y+1,R19
+    00D38 8328      ST	Y,R18
+    00D39 931A      ST	-Y,R17
+    00D3A 930A      ST	-Y,R16
+    00D3B 9508      RET
+fpadd2:
+    00D3C 93FA      ST	-Y,R31
+    00D3D 93EA      ST	-Y,R30
+    00D3E 2FEC      MOV	R30,R28
+    00D3F 2FFD      MOV	R31,R29
+    00D40 9632      ADIW	R30,2
+    00D41 940E 0CBD CALL	fpadd
+    00D43 91E9      LD	R30,Y+
+    00D44 91F9      LD	R31,Y+
+    00D45 9624      ADIW	R28,4
+    00D46 9508      RET
+fpadd2x:
+    00D47 93FA      ST	-Y,R31
+    00D48 93EA      ST	-Y,R30
+    00D49 2FEC      MOV	R30,R28
+    00D4A 2FFD      MOV	R31,R29
+    00D4B 9632      ADIW	R30,2
+    00D4C 940E 0CBD CALL	fpadd
+    00D4E 91E9      LD	R30,Y+
+    00D4F 91F9      LD	R31,Y+
+    00D50 833B      STD	Y+3,R19
+    00D51 832A      STD	Y+2,R18
+    00D52 8319      STD	Y+1,R17
+    00D53 8308      ST	Y,R16
+    00D54 9508      RET
+fpsub1:
+    00D55 93FA      ST	-Y,R31
+    00D56 93EA      ST	-Y,R30
+    00D57 81EA      LDD	R30,Y+2
+    00D58 81FB      LDD	R31,Y+3
+    00D59 940E 0CBB CALL	fpsub
+    00D5B 91E9      LD	R30,Y+
+    00D5C 91F9      LD	R31,Y+
+    00D5D 9622      ADIW	R28,2
+    00D5E 9508      RET
+fpsub2:
+    00D5F 93FA      ST	-Y,R31
+    00D60 93EA      ST	-Y,R30
+    00D61 2FEC      MOV	R30,R28
+    00D62 2FFD      MOV	R31,R29
+    00D63 9632      ADIW	R30,2
+    00D64 940E 0CBB CALL	fpsub
+    00D66 91E9      LD	R30,Y+
+    00D67 91F9      LD	R31,Y+
+    00D68 9624      ADIW	R28,4
+    00D69 9508      RET
+fpint:
+    00D6A 924A      ST	-Y,R4
+    00D6B 925A      ST	-Y,R5
+    00D6C 926A      ST	-Y,R6
+    00D6D 938A      ST	-Y,R24
+    00D6E 940E 0EC9 CALL	unpacku
+    00D70 F111      BEQ	0x0D93
+    00D71 2055      TST	R5
+    00D72 F0E2      BMI	0x0D8F
+    00D73 E18F      LDI	R24,0x1F
+    00D74 1648      CP	R4,R24
+    00D75 F4C0      BCC	0x0D8E
+    00D76 E187      LDI	R24,0x17
+    00D77 1648      CP	R4,R24
+    00D78 F0D1      BEQ	0x0D93
+    00D79 F458      BCC	0x0D85
+    00D7A 9441      NEG	R4
+    00D7B EE89      LDI	R24,0xE9
+    00D7C 1A48      SUB	R4,R24
+    00D7D C005      RJMP	0x0D83
+    00D7E 9535      ASR	R19
+    00D7F 9527      ROR	R18
+    00D80 9517      ROR	R17
+    00D81 9507      ROR	R16
+    00D82 944A      DEC	R4
+    00D83 F7D1      BNE	0x0D7E
+    00D84 C00E      RJMP	0x0D93
+    00D85 E187      LDI	R24,0x17
+    00D86 1A48      SUB	R4,R24
+    00D87 0F00      LSL	R16
+    00D88 1F11      ROL	R17
+    00D89 1F22      ROL	R18
+    00D8A 1F33      ROL	R19
+    00D8B 944A      DEC	R4
+    00D8C F7D1      BNE	0x0D87
+    00D8D C005      RJMP	0x0D93
+    00D8E E73F      LDI	R19,0x7F
+    00D8F 2F23      MOV	R18,R19
+    00D90 2F13      MOV	R17,R19
+    00D91 2F03      MOV	R16,R19
+    00D92 C004      RJMP	0x0D97
+    00D93 2066      TST	R6
+    00D94 F011      BEQ	0x0D97
+    00D95 940E 0C61 CALL	neg32
+    00D97 9189      LD	R24,Y+
+    00D98 9069      LD	R6,Y+
+    00D99 9059      LD	R5,Y+
+    00D9A 9049      LD	R4,Y+
+    00D9B 9508      RET
+uint2fp:
+    00D9C 9468      BSET	6
+    00D9D C001      RJMP	0x0D9F
+int2fp:
+    00D9E 94E8      BCLR	6
+    00D9F 2722      CLR	R18
+    00DA0 2733      CLR	R19
+    00DA1 F046      BRTS	0x0DAA
+    00DA2 FD17      SBRC	R17,7
+    00DA3 9520      COM	R18
+    00DA4 FD17      SBRC	R17,7
+    00DA5 9530      COM	R19
+    00DA6 C003      RJMP	0x0DAA
+ulong2fp:
+    00DA7 9468      BSET	6
+    00DA8 C001      RJMP	0x0DAA
+long2fp:
+    00DA9 94E8      BCLR	6
+    00DAA 924A      ST	-Y,R4
+    00DAB 925A      ST	-Y,R5
+    00DAC 926A      ST	-Y,R6
+    00DAD 938A      ST	-Y,R24
+    00DAE E187      LDI	R24,0x17
+    00DAF 2E48      MOV	R4,R24
+    00DB0 2455      CLR	R5
+    00DB1 2466      CLR	R6
+    00DB2 F036      BRTS	0x0DB9
+    00DB3 2333      TST	R19
+    00DB4 F422      BPL	0x0DB9
+    00DB5 940E 0C61 CALL	neg32
+    00DB7 E880      LDI	R24,0x80
+    00DB8 2E68      MOV	R6,R24
+    00DB9 940E 0EE2 CALL	normalize_and_pack
+    00DBB 9189      LD	R24,Y+
+    00DBC 9069      LD	R6,Y+
+    00DBD 9059      LD	R5,Y+
+    00DBE 9049      LD	R4,Y+
+    00DBF 9508      RET
+fpdiv1:
+    00DC0 93FA      ST	-Y,R31
+    00DC1 93EA      ST	-Y,R30
+    00DC2 81EA      LDD	R30,Y+2
+    00DC3 81FB      LDD	R31,Y+3
+    00DC4 D027      RCALL	0x0DEC
+    00DC5 91E9      LD	R30,Y+
+    00DC6 91F9      LD	R31,Y+
+    00DC7 9622      ADIW	R28,2
+    00DC8 9508      RET
+fpdiv2:
+    00DC9 93FA      ST	-Y,R31
+    00DCA 93EA      ST	-Y,R30
+    00DCB 2FEC      MOV	R30,R28
+    00DCC 2FFD      MOV	R31,R29
+    00DCD 9632      ADIW	R30,2
+    00DCE D01D      RCALL	0x0DEC
+    00DCF 91E9      LD	R30,Y+
+    00DD0 91F9      LD	R31,Y+
+    00DD1 9624      ADIW	R28,4
+    00DD2 9508      RET
+fpdiv1x:
+    00DD3 93FA      ST	-Y,R31
+    00DD4 93EA      ST	-Y,R30
+    00DD5 81EA      LDD	R30,Y+2
+    00DD6 81FB      LDD	R31,Y+3
+    00DD7 D014      RCALL	0x0DEC
+    00DD8 91E9      LD	R30,Y+
+    00DD9 91F9      LD	R31,Y+
+    00DDA 8339      STD	Y+1,R19
+    00DDB 8328      ST	Y,R18
+    00DDC 931A      ST	-Y,R17
+    00DDD 930A      ST	-Y,R16
+    00DDE 9508      RET
+fpdiv2x:
+    00DDF 93FA      ST	-Y,R31
+    00DE0 93EA      ST	-Y,R30
+    00DE1 2FEC      MOV	R30,R28
+    00DE2 2FFD      MOV	R31,R29
+    00DE3 9632      ADIW	R30,2
+    00DE4 D007      RCALL	0x0DEC
+    00DE5 91E9      LD	R30,Y+
+    00DE6 91F9      LD	R31,Y+
+    00DE7 833B      STD	Y+3,R19
+    00DE8 832A      STD	Y+2,R18
+    00DE9 8319      STD	Y+1,R17
+    00DEA 8308      ST	Y,R16
+    00DEB 9508      RET
+    00DEC 920A      ST	-Y,R0
+    00DED 921A      ST	-Y,R1
+    00DEE 922A      ST	-Y,R2
+    00DEF 923A      ST	-Y,R3
+    00DF0 940E 0F27 CALL	saveFPRegs
+    00DF2 933A      ST	-Y,R19
+    00DF3 932A      ST	-Y,R18
+    00DF4 931A      ST	-Y,R17
+    00DF5 930A      ST	-Y,R16
+    00DF6 8100      LD	R16,Z
+    00DF7 8111      LDD	R17,Z+1
+    00DF8 8122      LDD	R18,Z+2
+    00DF9 8133      LDD	R19,Z+3
+    00DFA 940E 0EC9 CALL	unpacku
+    00DFC F409      BNE	0x0DFE
+    00DFD C057      RJMP	0x0E55
+    00DFE 2CE6      MOV	R14,R6
+    00DFF 2CD5      MOV	R13,R5
+    00E00 2CC4      MOV	R12,R4
+    00E01 2EB3      MOV	R11,R19
+    00E02 2EA2      MOV	R10,R18
+    00E03 2E91      MOV	R9,R17
+    00E04 2E80      MOV	R8,R16
+    00E05 9109      LD	R16,Y+
+    00E06 9119      LD	R17,Y+
+    00E07 9129      LD	R18,Y+
+    00E08 9139      LD	R19,Y+
+    00E09 940E 0EC9 CALL	unpacku
+    00E0B F1A1      BEQ	0x0E40
+    00E0C 246E      EOR	R6,R14
+    00E0D 184C      SUB	R4,R12
+    00E0E 085D      SBC	R5,R13
+    00E0F E880      LDI	R24,0x80
+    00E10 1648      CP	R4,R24
+    00E11 0653      CPC	R5,R19
+    00E12 F00C      BLT	0x0E14
+    00E13 C033      RJMP	0x0E47
+    00E14 E881      LDI	R24,0x81
+    00E15 1648      CP	R4,R24
+    00E16 EF8F      LDI	R24,0xFF
+    00E17 0658      CPC	R5,R24
+    00E18 F40C      BGE	0x0E1A
+    00E19 C036      RJMP	0x0E50
+    00E1A E280      LDI	R24,0x20
+    00E1B 2433      CLR	R3
+    00E1C 2E23      MOV	R2,R19
+    00E1D 2E12      MOV	R1,R18
+    00E1E 2E01      MOV	R0,R17
+    00E1F 2F30      MOV	R19,R16
+    00E20 2722      CLR	R18
+    00E21 2711      CLR	R17
+    00E22 2700      CLR	R16
+    00E23 9426      LSR	R2
+    00E24 9417      ROR	R1
+    00E25 9407      ROR	R0
+    00E26 9537      ROR	R19
+    00E27 9527      ROR	R18
+    00E28 0F00      LSL	R16
+    00E29 1F11      ROL	R17
+    00E2A 1F22      ROL	R18
+    00E2B 1F33      ROL	R19
+    00E2C 1C00      ROL	R0
+    00E2D 1C11      ROL	R1
+    00E2E 1C22      ROL	R2
+    00E2F 1C33      ROL	R3
+    00E30 F028      BCS	0x0E36
+    00E31 1808      SUB	R0,R8
+    00E32 0819      SBC	R1,R9
+    00E33 082A      SBC	R2,R10
+    00E34 083B      SBC	R3,R11
+    00E35 C004      RJMP	0x0E3A
+    00E36 0C08      ADD	R0,R8
+    00E37 1C19      ADC	R1,R9
+    00E38 1C2A      ADC	R2,R10
+    00E39 1C3B      ADC	R3,R11
+    00E3A F00A      BMI	0x0E3C
+    00E3B 6001      ORI	R16,1
+    00E3C 958A      DEC	R24
+    00E3D F751      BNE	0x0E28
+    00E3E 940E 0EE2 CALL	normalize_and_pack
+    00E40 940E 0F36 CALL	restoreFPRegs
+    00E42 9039      LD	R3,Y+
+    00E43 9029      LD	R2,Y+
+    00E44 9019      LD	R1,Y+
+    00E45 9009      LD	R0,Y+
+    00E46 9508      RET
+    00E47 EF0F      LDI	R16,0xFF
+    00E48 2F10      MOV	R17,R16
+    00E49 E72F      LDI	R18,0x7F
+    00E4A E73F      LDI	R19,0x7F
+    00E4B 2066      TST	R6
+    00E4C F399      BEQ	0x0E40
+    00E4D 940E 0C61 CALL	neg32
+    00E4F CFF0      RJMP	0x0E40
+    00E50 2700      CLR	R16
+    00E51 2F10      MOV	R17,R16
+    00E52 2F20      MOV	R18,R16
+    00E53 2F30      MOV	R19,R16
+    00E54 CFEB      RJMP	0x0E40
+    00E55 9109      LD	R16,Y+
+    00E56 9119      LD	R17,Y+
+    00E57 9129      LD	R18,Y+
+    00E58 9139      LD	R19,Y+
+    00E59 CFED      RJMP	0x0E47
+fpmul:
+    00E5A 940E 0F27 CALL	saveFPRegs
+    00E5C 93AA      ST	-Y,R26
+    00E5D 93BA      ST	-Y,R27
+    00E5E 940E 0EC9 CALL	unpacku
+    00E60 F1A1      BEQ	0x0E95
+    00E61 2CE6      MOV	R14,R6
+    00E62 2CD5      MOV	R13,R5
+    00E63 2CC4      MOV	R12,R4
+    00E64 2EA2      MOV	R10,R18
+    00E65 2E91      MOV	R9,R17
+    00E66 2E80      MOV	R8,R16
+    00E67 8100      LD	R16,Z
+    00E68 8111      LDD	R17,Z+1
+    00E69 8122      LDD	R18,Z+2
+    00E6A 8133      LDD	R19,Z+3
+    00E6B 940E 0EC9 CALL	unpacku
+    00E6D F139      BEQ	0x0E95
+    00E6E 246E      EOR	R6,R14
+    00E6F 0C4C      ADD	R4,R12
+    00E70 1C5D      ADC	R5,R13
+    00E71 E880      LDI	R24,0x80
+    00E72 1648      CP	R4,R24
+    00E73 0653      CPC	R5,R19
+    00E74 F52C      BGE	0x0E9A
+    00E75 E881      LDI	R24,0x81
+    00E76 1648      CP	R4,R24
+    00E77 EF8F      LDI	R24,0xFF
+    00E78 0658      CPC	R5,R24
+    00E79 F12C      BLT	0x0E9F
+    00E7A E188      LDI	R24,0x18
+    00E7B 2E78      MOV	R7,R24
+    00E7C 2788      CLR	R24
+    00E7D 2799      CLR	R25
+    00E7E 27AA      CLR	R26
+    00E7F 27BB      CLR	R27
+    00E80 2EBB      MOV	R11,R27
+    00E81 95B6      LSR	R27
+    00E82 95A7      ROR	R26
+    00E83 9597      ROR	R25
+    00E84 9587      ROR	R24
+    00E85 9527      ROR	R18
+    00E86 9517      ROR	R17
+    00E87 9507      ROR	R16
+    00E88 F420      BCC	0x0E8D
+    00E89 0D88      ADD	R24,R8
+    00E8A 1D99      ADC	R25,R9
+    00E8B 1DAA      ADC	R26,R10
+    00E8C 1DBB      ADC	R27,R11
+    00E8D 947A      DEC	R7
+    00E8E F791      BNE	0x0E81
+    00E8F 2F3B      MOV	R19,R27
+    00E90 2F2A      MOV	R18,R26
+    00E91 2F19      MOV	R17,R25
+    00E92 2F08      MOV	R16,R24
+    00E93 940E 0EE2 CALL	normalize_and_pack
+    00E95 91B9      LD	R27,Y+
+    00E96 91A9      LD	R26,Y+
+    00E97 940E 0F36 CALL	restoreFPRegs
+    00E99 9508      RET
+    00E9A EF0F      LDI	R16,0xFF
+    00E9B 2F10      MOV	R17,R16
+    00E9C E72F      LDI	R18,0x7F
+    00E9D E73F      LDI	R19,0x7F
+    00E9E CFF6      RJMP	0x0E95
+    00E9F 2700      CLR	R16
+    00EA0 2F10      MOV	R17,R16
+    00EA1 2F20      MOV	R18,R16
+    00EA2 2F30      MOV	R19,R16
+    00EA3 CFF1      RJMP	0x0E95
+fpmul1:
+    00EA4 93FA      ST	-Y,R31
+    00EA5 93EA      ST	-Y,R30
+    00EA6 81EA      LDD	R30,Y+2
+    00EA7 81FB      LDD	R31,Y+3
+    00EA8 940E 0E5A CALL	fpmul
+    00EAA 91E9      LD	R30,Y+
+    00EAB 91F9      LD	R31,Y+
+    00EAC 9622      ADIW	R28,2
+    00EAD 9508      RET
+fpmul2:
+    00EAE 93FA      ST	-Y,R31
+    00EAF 93EA      ST	-Y,R30
+    00EB0 2FEC      MOV	R30,R28
+    00EB1 2FFD      MOV	R31,R29
+    00EB2 9632      ADIW	R30,2
+    00EB3 940E 0E5A CALL	fpmul
+    00EB5 91E9      LD	R30,Y+
+    00EB6 91F9      LD	R31,Y+
+    00EB7 9624      ADIW	R28,4
+    00EB8 9508      RET
+unpacks:
+    00EB9 D00F      RCALL	unpacku
+    00EBA F029      BEQ	0x0EC0
+    00EBB 2066      TST	R6
+    00EBC F011      BEQ	0x0EBF
+    00EBD 940E 0C61 CALL	neg32
+    00EBF 9498      BCLR	1
+    00EC0 9508      RET
+tstR16_R19:
+    00EC1 2300      TST	R16
+    00EC2 F429      BNE	0x0EC8
+    00EC3 2311      TST	R17
+    00EC4 F419      BNE	0x0EC8
+    00EC5 2322      TST	R18
+    00EC6 F409      BNE	0x0EC8
+    00EC7 2333      TST	R19
+    00EC8 9508      RET
+unpacku:
+    00EC9 DFF7      RCALL	tstR16_R19
+    00ECA F099      BEQ	0x0EDE
+    00ECB 938A      ST	-Y,R24
+    00ECC 2E63      MOV	R6,R19
+    00ECD E880      LDI	R24,0x80
+    00ECE 2268      AND	R6,R24
+    00ECF 0F22      LSL	R18
+    00ED0 1F33      ROL	R19
+    00ED1 2E43      MOV	R4,R19
+    00ED2 E78F      LDI	R24,0x7F
+    00ED3 1A48      SUB	R4,R24
+    00ED4 2455      CLR	R5
+    00ED5 2788      CLR	R24
+    00ED6 0A58      SBC	R5,R24
+    00ED7 9526      LSR	R18
+    00ED8 E830      LDI	R19,0x80
+    00ED9 2B23      OR	R18,R19
+    00EDA 2733      CLR	R19
+    00EDB 9189      LD	R24,Y+
+    00EDC 9498      BCLR	1
+    00EDD 9508      RET
+    00EDE 2444      CLR	R4
+    00EDF 2455      CLR	R5
+    00EE0 2466      CLR	R6
+    00EE1 9508      RET
+normalize_and_pack:
+    00EE2 DFDE      RCALL	tstR16_R19
+    00EE3 F409      BNE	0x0EE5
+    00EE4 9508      RET
+    00EE5 93AA      ST	-Y,R26
+    00EE6 93BA      ST	-Y,R27
+    00EE7 01D2      MOVW	R26,R4
+    00EE8 939A      ST	-Y,R25
+    00EE9 938A      ST	-Y,R24
+    00EEA E78E      LDI	R24,0x7E
+    00EEB E090      LDI	R25,0
+    00EEC 2333      TST	R19
+    00EED F049      BEQ	0x0EF7
+    00EEE 9536      LSR	R19
+    00EEF 9527      ROR	R18
+    00EF0 9517      ROR	R17
+    00EF1 9507      ROR	R16
+    00EF2 17A8      CP	R26,R24
+    00EF3 07B9      CPC	R27,R25
+    00EF4 F4CC      BGE	0x0F0E
+    00EF5 9611      ADIW	R26,1
+    00EF6 CFF5      RJMP	0x0EEC
+    00EF7 9580      COM	R24
+    00EF8 9590      COM	R25
+    00EF9 9601      ADIW	R24,1
+    00EFA 2322      TST	R18
+    00EFB F0BA      BMI	0x0F13
+    00EFC 0F00      LSL	R16
+    00EFD 1F11      ROL	R17
+    00EFE 1F22      ROL	R18
+    00EFF 17A8      CP	R26,R24
+    00F00 07B9      CPC	R27,R25
+    00F01 F014      BLT	0x0F04
+    00F02 9711      SBIW	R26,1
+    00F03 CFF6      RJMP	0x0EFA
+    00F04 2700      CLR	R16
+    00F05 2711      CLR	R17
+    00F06 2722      CLR	R18
+    00F07 2733      CLR	R19
+    00F08 9189      LD	R24,Y+
+    00F09 9199      LD	R25,Y+
+    00F0A 012D      MOVW	R4,R26
+    00F0B 91B9      LD	R27,Y+
+    00F0C 91A9      LD	R26,Y+
+    00F0D 9508      RET
+    00F0E 2733      CLR	R19
+    00F0F EF0F      LDI	R16,0xFF
+    00F10 2F10      MOV	R17,R16
+    00F11 E72F      LDI	R18,0x7F
+    00F12 2F32      MOV	R19,R18
+    00F13 9189      LD	R24,Y+
+    00F14 9199      LD	R25,Y+
+    00F15 012D      MOVW	R4,R26
+    00F16 C002      RJMP	0x0F19
+pack:
+    00F17 93AA      ST	-Y,R26
+    00F18 93BA      ST	-Y,R27
+    00F19 DFA7      RCALL	tstR16_R19
+    00F1A F049      BEQ	0x0F24
+    00F1B 01D2      MOVW	R26,R4
+    00F1C 58A1      SUBI	R26,0x81
+    00F1D 4FBF      SBCI	R27,0xFF
+    00F1E 012D      MOVW	R4,R26
+    00F1F 2D34      MOV	R19,R4
+    00F20 0F22      LSL	R18
+    00F21 9536      LSR	R19
+    00F22 9527      ROR	R18
+    00F23 2936      OR	R19,R6
+    00F24 91B9      LD	R27,Y+
+    00F25 91A9      LD	R26,Y+
+    00F26 9508      RET
+saveFPRegs:
+    00F27 924A      ST	-Y,R4
+    00F28 925A      ST	-Y,R5
+    00F29 926A      ST	-Y,R6
+    00F2A 927A      ST	-Y,R7
+    00F2B 928A      ST	-Y,R8
+    00F2C 929A      ST	-Y,R9
+    00F2D 92AA      ST	-Y,R10
+    00F2E 92BA      ST	-Y,R11
+    00F2F 92CA      ST	-Y,R12
+    00F30 92DA      ST	-Y,R13
+    00F31 92EA      ST	-Y,R14
+    00F32 92FA      ST	-Y,R15
+    00F33 938A      ST	-Y,R24
+    00F34 939A      ST	-Y,R25
+    00F35 9508      RET
+restoreFPRegs:
+    00F36 9199      LD	R25,Y+
+    00F37 9189      LD	R24,Y+
+    00F38 90F9      LD	R15,Y+
+    00F39 90E9      LD	R14,Y+
+    00F3A 90D9      LD	R13,Y+
+    00F3B 90C9      LD	R12,Y+
+    00F3C 90B9      LD	R11,Y+
+    00F3D 90A9      LD	R10,Y+
+    00F3E 9099      LD	R9,Y+
+    00F3F 9089      LD	R8,Y+
+    00F40 9079      LD	R7,Y+
+    00F41 9069      LD	R6,Y+
+    00F42 9059      LD	R5,Y+
+    00F43 9049      LD	R4,Y+
+    00F44 9508      RET
+fpmule:
+    00F45 940E 0F27 CALL	saveFPRegs
+    00F47 93AA      ST	-Y,R26
+    00F48 93BA      ST	-Y,R27
+    00F49 940E 0EC9 CALL	unpacku
+    00F4B F1E1      BEQ	0x0F88
+    00F4C 2CE6      MOV	R14,R6
+    00F4D 2CD5      MOV	R13,R5
+    00F4E 2CC4      MOV	R12,R4
+    00F4F 2EB3      MOV	R11,R19
+    00F50 2EA2      MOV	R10,R18
+    00F51 2E91      MOV	R9,R17
+    00F52 2E80      MOV	R8,R16
+    00F53 8100      LD	R16,Z
+    00F54 8111      LDD	R17,Z+1
+    00F55 8122      LDD	R18,Z+2
+    00F56 8133      LDD	R19,Z+3
+    00F57 940E 0EC9 CALL	unpacku
+    00F59 F171      BEQ	0x0F88
+    00F5A 246E      EOR	R6,R14
+    00F5B 0C4C      ADD	R4,R12
+    00F5C 1C5D      ADC	R5,R13
+    00F5D E880      LDI	R24,0x80
+    00F5E 1648      CP	R4,R24
+    00F5F 0653      CPC	R5,R19
+    00F60 F564      BGE	0x0F8D
+    00F61 E881      LDI	R24,0x81
+    00F62 1648      CP	R4,R24
+    00F63 EF8F      LDI	R24,0xFF
+    00F64 0658      CPC	R5,R24
+    00F65 F16C      BLT	0x0F93
+    00F66 9EA2      MUL	R10,R18
+    00F67 2DB1      MOV	R27,R1
+    00F68 2DA0      MOV	R26,R0
+    00F69 9E91      MUL	R9,R17
+    00F6A 2D91      MOV	R25,R1
+    00F6B 2D80      MOV	R24,R0
+    00F6C 9EA0      MUL	R10,R16
+    00F6D 0D80      ADD	R24,R0
+    00F6E 1D91      ADC	R25,R1
+    00F6F 1FA3      ADC	R26,R19
+    00F70 1FB3      ADC	R27,R19
+    00F71 9E82      MUL	R8,R18
+    00F72 0D80      ADD	R24,R0
+    00F73 1D91      ADC	R25,R1
+    00F74 1FA3      ADC	R26,R19
+    00F75 1FB3      ADC	R27,R19
+    00F76 9E92      MUL	R9,R18
+    00F77 0D90      ADD	R25,R0
+    00F78 1DA1      ADC	R26,R1
+    00F79 1FB3      ADC	R27,R19
+    00F7A 9EA1      MUL	R10,R17
+    00F7B 0D90      ADD	R25,R0
+    00F7C 1DA1      ADC	R26,R1
+    00F7D 1FB3      ADC	R27,R19
+    00F7E 2F2B      MOV	R18,R27
+    00F7F 2F1A      MOV	R17,R26
+    00F80 2F09      MOV	R16,R25
+    00F81 0F88      LSL	R24
+    00F82 1F00      ROL	R16
+    00F83 1F11      ROL	R17
+    00F84 1F22      ROL	R18
+    00F85 1F33      ROL	R19
+    00F86 940E 0EE2 CALL	normalize_and_pack
+    00F88 91B9      LD	R27,Y+
+    00F89 91A9      LD	R26,Y+
+    00F8A 940E 0F36 CALL	restoreFPRegs
+    00F8C 9508      RET
+    00F8D EF0F      LDI	R16,0xFF
+    00F8E 2F10      MOV	R17,R16
+    00F8F E72F      LDI	R18,0x7F
+    00F90 E78F      LDI	R24,0x7F
+    00F91 2E48      MOV	R4,R24
+    00F92 CFF5      RJMP	0x0F88
+    00F93 2700      CLR	R16
+    00F94 2F10      MOV	R17,R16
+    00F95 2F20      MOV	R18,R16
+    00F96 2F30      MOV	R19,R16
+    00F97 CFF0      RJMP	0x0F88
+fpmule1:
+    00F98 93FA      ST	-Y,R31
+    00F99 93EA      ST	-Y,R30
+    00F9A 81EA      LDD	R30,Y+2
+    00F9B 81FB      LDD	R31,Y+3
+    00F9C 940E 0F45 CALL	fpmule
+    00F9E 91E9      LD	R30,Y+
+    00F9F 91F9      LD	R31,Y+
+    00FA0 9622      ADIW	R28,2
+    00FA1 9508      RET
+fpmule1x:
+    00FA2 93FA      ST	-Y,R31
+    00FA3 93EA      ST	-Y,R30
+    00FA4 81EA      LDD	R30,Y+2
+    00FA5 81FB      LDD	R31,Y+3
+    00FA6 940E 0F45 CALL	fpmule
+    00FA8 91E9      LD	R30,Y+
+    00FA9 91F9      LD	R31,Y+
+    00FAA 8339      STD	Y+1,R19
+    00FAB 8328      ST	Y,R18
+    00FAC 931A      ST	-Y,R17
+    00FAD 930A      ST	-Y,R16
+    00FAE 9508      RET
+fpcmp:
+    00FAF 940E 0CBB CALL	fpsub
+    00FB1 2333      TST	R19
+    00FB2 F03A      BMI	0x0FBA
+    00FB3 940E 0EC1 CALL	tstR16_R19
+    00FB5 F011      BEQ	0x0FB8
+    00FB6 E001      LDI	R16,1
+    00FB7 9508      RET
+    00FB8 2700      CLR	R16
+    00FB9 9508      RET
+    00FBA EF0F      LDI	R16,0xFF
+    00FBB 9508      RET
+fpcmp1:
+    00FBC 93FA      ST	-Y,R31
+    00FBD 93EA      ST	-Y,R30
+    00FBE 81EA      LDD	R30,Y+2
+    00FBF 81FB      LDD	R31,Y+3
+    00FC0 940E 0FAF CALL	fpcmp
+    00FC2 91E9      LD	R30,Y+
+    00FC3 91F9      LD	R31,Y+
+    00FC4 9622      ADIW	R28,2
+    00FC5 2300      TST	R16
+    00FC6 9508      RET
+fpcmp2:
+    00FC7 93FA      ST	-Y,R31
+    00FC8 93EA      ST	-Y,R30
+    00FC9 2FEC      MOV	R30,R28
+    00FCA 2FFD      MOV	R31,R29
+    00FCB 9632      ADIW	R30,2
+    00FCC 940E 0FAF CALL	fpcmp
+    00FCE 91E9      LD	R30,Y+
+    00FCF 91F9      LD	R31,Y+
+    00FD0 9624      ADIW	R28,4
+    00FD1 2300      TST	R16
+    00FD2 9508      RET
+fpneg:
+    00FD3 940E 0EC1 CALL	tstR16_R19
+    00FD5 F021      BEQ	0x0FDA
+    00FD6 930F      PUSH	R16
+    00FD7 E800      LDI	R16,0x80
+    00FD8 2730      EOR	R19,R16
+    00FD9 910F      POP	R16
+    00FDA 9508      RET
+_frexpf:
+    00FDB 940E 0B43 CALL	push_arg4
+    00FDD 92AA      ST	-Y,R10
+    00FDE 92BA      ST	-Y,R11
+    00FDF 9728      SBIW	R28,0x8
+    00FE0 84AE      LDD	R10,Y+14
+    00FE1 84BF      LDD	R11,Y+15
+    00FE2 842A      LDD	R2,Y+10
+    00FE3 843B      LDD	R3,Y+11
+    00FE4 844C      LDD	R4,Y+12
+    00FE5 845D      LDD	R5,Y+13
+    00FE6 E900      LDI	R16,0x90
+    00FE7 E010      LDI	R17,0
+    00FE8 940E 0C8F CALL	lpm32
+    00FEA 933A      ST	-Y,R19
+    00FEB 932A      ST	-Y,R18
+    00FEC 931A      ST	-Y,R17
+    00FED 930A      ST	-Y,R16
+    00FEE 2D02      MOV	R16,R2
+    00FEF 2D13      MOV	R17,R3
+    00FF0 2D24      MOV	R18,R4
+    00FF1 2D35      MOV	R19,R5
+    00FF2 940E 0FC7 CALL	fpcmp2
+    00FF4 F459      BNE	0x1000
+    00FF5 2422      CLR	R2
+    00FF6 2433      CLR	R3
+    00FF7 2DEA      MOV	R30,R10
+    00FF8 2DFB      MOV	R31,R11
+    00FF9 8231      STD	Z+1,R3
+    00FFA 8220      ST	Z,R2
+    00FFB E80C      LDI	R16,0x8C
+    00FFC E010      LDI	R17,0
+    00FFD 940E 0C8F CALL	lpm32
+    00FFF C048      RJMP	0x1048
+    01000 842A      LDD	R2,Y+10
+    01001 843B      LDD	R3,Y+11
+    01002 844C      LDD	R4,Y+12
+    01003 845D      LDD	R5,Y+13
+    01004 8228      ST	Y,R2
+    01005 8239      STD	Y+1,R3
+    01006 824A      STD	Y+2,R4
+    01007 825B      STD	Y+3,R5
+    01008 802A      LDD	R2,Y+2
+    01009 803B      LDD	R3,Y+3
+    0100A 0C22      LSL	R2
+    0100B 1C33      ROL	R3
+    0100C 823B      STD	Y+3,R3
+    0100D 822A      STD	Y+2,R2
+    0100E 2D83      MOV	R24,R3
+    0100F 2799      CLR	R25
+    01010 578E      SUBI	R24,0x7E
+    01011 4090      SBCI	R25,0
+    01012 2DEA      MOV	R30,R10
+    01013 2DFB      MOV	R31,R11
+    01014 8391      STD	Z+1,R25
+    01015 8380      ST	Z,R24
+    01016 E78E      LDI	R24,0x7E
+    01017 838B      STD	Y+3,R24
+    01018 802A      LDD	R2,Y+2
+    01019 803B      LDD	R3,Y+3
+    0101A 9436      LSR	R3
+    0101B 9427      ROR	R2
+    0101C 823B      STD	Y+3,R3
+    0101D 822A      STD	Y+2,R2
+    0101E 842A      LDD	R2,Y+10
+    0101F 843B      LDD	R3,Y+11
+    01020 844C      LDD	R4,Y+12
+    01021 845D      LDD	R5,Y+13
+    01022 E900      LDI	R16,0x90
+    01023 E010      LDI	R17,0
+    01024 940E 0C8F CALL	lpm32
+    01026 933A      ST	-Y,R19
+    01027 932A      ST	-Y,R18
+    01028 931A      ST	-Y,R17
+    01029 930A      ST	-Y,R16
+    0102A 2D02      MOV	R16,R2
+    0102B 2D13      MOV	R17,R3
+    0102C 2D24      MOV	R18,R4
+    0102D 2D35      MOV	R19,R5
+    0102E 940E 0FC7 CALL	fpcmp2
+    01030 F45C      BGE	0x103C
+    01031 8108      LD	R16,Y
+    01032 8119      LDD	R17,Y+1
+    01033 812A      LDD	R18,Y+2
+    01034 813B      LDD	R19,Y+3
+    01035 940E 0FD3 CALL	fpneg
+    01037 830C      STD	Y+4,R16
+    01038 831D      STD	Y+5,R17
+    01039 832E      STD	Y+6,R18
+    0103A 833F      STD	Y+7,R19
+    0103B C008      RJMP	0x1044
+    0103C 8028      LD	R2,Y
+    0103D 8039      LDD	R3,Y+1
+    0103E 804A      LDD	R4,Y+2
+    0103F 805B      LDD	R5,Y+3
+    01040 822C      STD	Y+4,R2
+    01041 823D      STD	Y+5,R3
+    01042 824E      STD	Y+6,R4
+    01043 825F      STD	Y+7,R5
+    01044 810C      LDD	R16,Y+4
+    01045 811D      LDD	R17,Y+5
+    01046 812E      LDD	R18,Y+6
+    01047 813F      LDD	R19,Y+7
+    01048 9628      ADIW	R28,0x8
+    01049 90B9      LD	R11,Y+
+    0104A 90A9      LD	R10,Y+
+    0104B 9624      ADIW	R28,4
+    0104C 9508      RET
+_sqrtf:
+    0104D 940E 0B43 CALL	push_arg4
+    0104F 972C      SBIW	R28,0xC
+    01050 842C      LDD	R2,Y+12
+    01051 843D      LDD	R3,Y+13
+    01052 844E      LDD	R4,Y+14
+    01053 845F      LDD	R5,Y+15
+    01054 EA04      LDI	R16,0xA4
+    01055 E010      LDI	R17,0
+    01056 940E 0C8F CALL	lpm32
+    01058 933A      ST	-Y,R19
+    01059 932A      ST	-Y,R18
+    0105A 931A      ST	-Y,R17
+    0105B 930A      ST	-Y,R16
+    0105C 2D02      MOV	R16,R2
+    0105D 2D13      MOV	R17,R3
+    0105E 2D24      MOV	R18,R4
+    0105F 2D35      MOV	R19,R5
+    01060 940E 0FC7 CALL	fpcmp2
+    01062 F45C      BGE	0x106E
+    01063 E081      LDI	R24,1
+    01064 E090      LDI	R25,0
+    01065 9390 0134 STS	errno+1,R25
+    01067 9380 0133 STS	errno,R24
+    01069 EA00      LDI	R16,0xA0
+    0106A E010      LDI	R17,0
+    0106B 940E 0C8F CALL	lpm32
+    0106D C135      RJMP	0x11A3
+    0106E 842C      LDD	R2,Y+12
+    0106F 843D      LDD	R3,Y+13
+    01070 844E      LDD	R4,Y+14
+    01071 845F      LDD	R5,Y+15
+    01072 EA04      LDI	R16,0xA4
+    01073 E010      LDI	R17,0
+    01074 940E 0C8F CALL	lpm32
+    01076 933A      ST	-Y,R19
+    01077 932A      ST	-Y,R18
+    01078 931A      ST	-Y,R17
+    01079 930A      ST	-Y,R16
+    0107A 2D02      MOV	R16,R2
+    0107B 2D13      MOV	R17,R3
+    0107C 2D24      MOV	R18,R4
+    0107D 2D35      MOV	R19,R5
+    0107E 940E 0FC7 CALL	fpcmp2
+    01080 F429      BNE	0x1086
+    01081 EA00      LDI	R16,0xA0
+    01082 E010      LDI	R17,0
+    01083 940E 0C8F CALL	lpm32
+    01085 C11D      RJMP	0x11A3
+    01086 2F8C      MOV	R24,R28
+    01087 2F9D      MOV	R25,R29
+    01088 9602      ADIW	R24,2
+    01089 8399      STD	Y+1,R25
+    0108A 8388      ST	Y,R24
+    0108B 850C      LDD	R16,Y+12
+    0108C 851D      LDD	R17,Y+13
+    0108D 852E      LDD	R18,Y+14
+    0108E 853F      LDD	R19,Y+15
+    0108F 940E 0FDB CALL	_frexpf
+    01091 830C      STD	Y+4,R16
+    01092 831D      STD	Y+5,R17
+    01093 832E      STD	Y+6,R18
+    01094 833F      STD	Y+7,R19
+    01095 802A      LDD	R2,Y+2
+    01096 803B      LDD	R3,Y+3
+    01097 FE20      SBRS	R2,0
+    01098 C014      RJMP	0x10AD
+    01099 810C      LDD	R16,Y+4
+    0109A 811D      LDD	R17,Y+5
+    0109B 812E      LDD	R18,Y+6
+    0109C 813F      LDD	R19,Y+7
+    0109D 2F8C      MOV	R24,R28
+    0109E 2F9D      MOV	R25,R29
+    0109F 9604      ADIW	R24,4
+    010A0 939A      ST	-Y,R25
+    010A1 938A      ST	-Y,R24
+    010A2 940E 0D25 CALL	fpadd1
+    010A4 830C      STD	Y+4,R16
+    010A5 831D      STD	Y+5,R17
+    010A6 832E      STD	Y+6,R18
+    010A7 833F      STD	Y+7,R19
+    010A8 818A      LDD	R24,Y+2
+    010A9 819B      LDD	R25,Y+3
+    010AA 9701      SBIW	R24,1
+    010AB 839B      STD	Y+3,R25
+    010AC 838A      STD	Y+2,R24
+    010AD E90C      LDI	R16,0x9C
+    010AE E010      LDI	R17,0
+    010AF 940E 0C8F CALL	lpm32
+    010B1 2E20      MOV	R2,R16
+    010B2 2E31      MOV	R3,R17
+    010B3 2E42      MOV	R4,R18
+    010B4 2E53      MOV	R5,R19
+    010B5 806C      LDD	R6,Y+4
+    010B6 807D      LDD	R7,Y+5
+    010B7 808E      LDD	R8,Y+6
+    010B8 809F      LDD	R9,Y+7
+    010B9 E908      LDI	R16,0x98
+    010BA E010      LDI	R17,0
+    010BB 940E 0C8F CALL	lpm32
+    010BD 933A      ST	-Y,R19
+    010BE 932A      ST	-Y,R18
+    010BF 931A      ST	-Y,R17
+    010C0 930A      ST	-Y,R16
+    010C1 2D06      MOV	R16,R6
+    010C2 2D17      MOV	R17,R7
+    010C3 2D28      MOV	R18,R8
+    010C4 2D39      MOV	R19,R9
+    010C5 940E 0D47 CALL	fpadd2x
+    010C7 2D02      MOV	R16,R2
+    010C8 2D13      MOV	R17,R3
+    010C9 2D24      MOV	R18,R4
+    010CA 2D35      MOV	R19,R5
+    010CB 940E 0EAE CALL	fpmul2
+    010CD 830C      STD	Y+4,R16
+    010CE 831D      STD	Y+5,R17
+    010CF 832E      STD	Y+6,R18
+    010D0 833F      STD	Y+7,R19
+    010D1 C014      RJMP	0x10E6
+    010D2 E904      LDI	R16,0x94
+    010D3 E010      LDI	R17,0
+    010D4 940E 0C8F CALL	lpm32
+    010D6 2F8C      MOV	R24,R28
+    010D7 2F9D      MOV	R25,R29
+    010D8 9604      ADIW	R24,4
+    010D9 939A      ST	-Y,R25
+    010DA 938A      ST	-Y,R24
+    010DB 940E 0EA4 CALL	fpmul1
+    010DD 830C      STD	Y+4,R16
+    010DE 831D      STD	Y+5,R17
+    010DF 832E      STD	Y+6,R18
+    010E0 833F      STD	Y+7,R19
+    010E1 818A      LDD	R24,Y+2
+    010E2 819B      LDD	R25,Y+3
+    010E3 97CC      SBIW	R24,0x3C
+    010E4 839B      STD	Y+3,R25
+    010E5 838A      STD	Y+2,R24
+    010E6 E38C      LDI	R24,0x3C
+    010E7 E090      LDI	R25,0
+    010E8 802A      LDD	R2,Y+2
+    010E9 803B      LDD	R3,Y+3
+    010EA 1582      CP	R24,R2
+    010EB 0593      CPC	R25,R3
+    010EC F32C      BLT	0x10D2
+    010ED C01B      RJMP	0x1109
+    010EE 802C      LDD	R2,Y+4
+    010EF 803D      LDD	R3,Y+5
+    010F0 804E      LDD	R4,Y+6
+    010F1 805F      LDD	R5,Y+7
+    010F2 E904      LDI	R16,0x94
+    010F3 E010      LDI	R17,0
+    010F4 940E 0C8F CALL	lpm32
+    010F6 933A      ST	-Y,R19
+    010F7 932A      ST	-Y,R18
+    010F8 931A      ST	-Y,R17
+    010F9 930A      ST	-Y,R16
+    010FA 2D02      MOV	R16,R2
+    010FB 2D13      MOV	R17,R3
+    010FC 2D24      MOV	R18,R4
+    010FD 2D35      MOV	R19,R5
+    010FE 940E 0DC9 CALL	fpdiv2
+    01100 830C      STD	Y+4,R16
+    01101 831D      STD	Y+5,R17
+    01102 832E      STD	Y+6,R18
+    01103 833F      STD	Y+7,R19
+    01104 818A      LDD	R24,Y+2
+    01105 819B      LDD	R25,Y+3
+    01106 96CC      ADIW	R24,0x3C
+    01107 839B      STD	Y+3,R25
+    01108 838A      STD	Y+2,R24
+    01109 818A      LDD	R24,Y+2
+    0110A 819B      LDD	R25,Y+3
+    0110B 3C84      CPI	R24,0xC4
+    0110C EFAF      LDI	R26,0xFF
+    0110D 079A      CPC	R25,R26
+    0110E F2FC      BLT	0x10EE
+    0110F E081      LDI	R24,1
+    01110 8788      STD	Y+8,R24
+    01111 E080      LDI	R24,0
+    01112 8789      STD	Y+9,R24
+    01113 878A      STD	Y+10,R24
+    01114 878B      STD	Y+11,R24
+    01115 818A      LDD	R24,Y+2
+    01116 819B      LDD	R25,Y+3
+    01117 3080      CPI	R24,0
+    01118 E0A0      LDI	R26,0
+    01119 079A      CPC	R25,R26
+    0111A F144      BLT	0x1143
+    0111B 2E28      MOV	R2,R24
+    0111C 2E39      MOV	R3,R25
+    0111D 9435      ASR	R3
+    0111E 9427      ROR	R2
+    0111F 8508      LDD	R16,Y+8
+    01120 8519      LDD	R17,Y+9
+    01121 852A      LDD	R18,Y+10
+    01122 853B      LDD	R19,Y+11
+    01123 922A      ST	-Y,R2
+    01124 940E 0CA3 CALL	lsl32
+    01126 8708      STD	Y+8,R16
+    01127 8719      STD	Y+9,R17
+    01128 872A      STD	Y+10,R18
+    01129 873B      STD	Y+11,R19
+    0112A 802C      LDD	R2,Y+4
+    0112B 803D      LDD	R3,Y+5
+    0112C 804E      LDD	R4,Y+6
+    0112D 805F      LDD	R5,Y+7
+    0112E 8508      LDD	R16,Y+8
+    0112F 8519      LDD	R17,Y+9
+    01130 852A      LDD	R18,Y+10
+    01131 853B      LDD	R19,Y+11
+    01132 940E 0DA9 CALL	long2fp
+    01134 933A      ST	-Y,R19
+    01135 932A      ST	-Y,R18
+    01136 931A      ST	-Y,R17
+    01137 930A      ST	-Y,R16
+    01138 2D02      MOV	R16,R2
+    01139 2D13      MOV	R17,R3
+    0113A 2D24      MOV	R18,R4
+    0113B 2D35      MOV	R19,R5
+    0113C 940E 0EAE CALL	fpmul2
+    0113E 830C      STD	Y+4,R16
+    0113F 831D      STD	Y+5,R17
+    01140 832E      STD	Y+6,R18
+    01141 833F      STD	Y+7,R19
+    01142 C02B      RJMP	0x116E
+    01143 818A      LDD	R24,Y+2
+    01144 819B      LDD	R25,Y+3
+    01145 9580      COM	R24
+    01146 9590      COM	R25
+    01147 5F8F      SUBI	R24,0xFF
+    01148 4F9F      SBCI	R25,0xFF
+    01149 9595      ASR	R25
+    0114A 9587      ROR	R24
+    0114B 8508      LDD	R16,Y+8
+    0114C 8519      LDD	R17,Y+9
+    0114D 852A      LDD	R18,Y+10
+    0114E 853B      LDD	R19,Y+11
+    0114F 938A      ST	-Y,R24
+    01150 940E 0CA3 CALL	lsl32
+    01152 8708      STD	Y+8,R16
+    01153 8719      STD	Y+9,R17
+    01154 872A      STD	Y+10,R18
+    01155 873B      STD	Y+11,R19
+    01156 802C      LDD	R2,Y+4
+    01157 803D      LDD	R3,Y+5
+    01158 804E      LDD	R4,Y+6
+    01159 805F      LDD	R5,Y+7
+    0115A 8508      LDD	R16,Y+8
+    0115B 8519      LDD	R17,Y+9
+    0115C 852A      LDD	R18,Y+10
+    0115D 853B      LDD	R19,Y+11
+    0115E 940E 0DA9 CALL	long2fp
+    01160 933A      ST	-Y,R19
+    01161 932A      ST	-Y,R18
+    01162 931A      ST	-Y,R17
+    01163 930A      ST	-Y,R16
+    01164 2D02      MOV	R16,R2
+    01165 2D13      MOV	R17,R3
+    01166 2D24      MOV	R18,R4
+    01167 2D35      MOV	R19,R5
+    01168 940E 0DC9 CALL	fpdiv2
+    0116A 830C      STD	Y+4,R16
+    0116B 831D      STD	Y+5,R17
+    0116C 832E      STD	Y+6,R18
+    0116D 833F      STD	Y+7,R19
+    0116E 2422      CLR	R2
+    0116F 2433      CLR	R3
+    01170 823B      STD	Y+3,R3
+    01171 822A      STD	Y+2,R2
+    01172 E90C      LDI	R16,0x9C
+    01173 E010      LDI	R17,0
+    01174 940E 0C8F CALL	lpm32
+    01176 2E20      MOV	R2,R16
+    01177 2E31      MOV	R3,R17
+    01178 2E42      MOV	R4,R18
+    01179 2E53      MOV	R5,R19
+    0117A 850C      LDD	R16,Y+12
+    0117B 851D      LDD	R17,Y+13
+    0117C 852E      LDD	R18,Y+14
+    0117D 853F      LDD	R19,Y+15
+    0117E 2F8C      MOV	R24,R28
+    0117F 2F9D      MOV	R25,R29
+    01180 9604      ADIW	R24,4
+    01181 939A      ST	-Y,R25
+    01182 938A      ST	-Y,R24
+    01183 940E 0DC0 CALL	fpdiv1
+    01185 2F8C      MOV	R24,R28
+    01186 2F9D      MOV	R25,R29
+    01187 9604      ADIW	R24,4
+    01188 939A      ST	-Y,R25
+    01189 938A      ST	-Y,R24
+    0118A 940E 0D2F CALL	fpadd1x
+    0118C 2D02      MOV	R16,R2
+    0118D 2D13      MOV	R17,R3
+    0118E 2D24      MOV	R18,R4
+    0118F 2D35      MOV	R19,R5
+    01190 940E 0EAE CALL	fpmul2
+    01192 830C      STD	Y+4,R16
+    01193 831D      STD	Y+5,R17
+    01194 832E      STD	Y+6,R18
+    01195 833F      STD	Y+7,R19
+    01196 818A      LDD	R24,Y+2
+    01197 819B      LDD	R25,Y+3
+    01198 9601      ADIW	R24,1
+    01199 839B      STD	Y+3,R25
+    0119A 838A      STD	Y+2,R24
+    0119B 3082      CPI	R24,2
+    0119C E0A0      LDI	R26,0
+    0119D 079A      CPC	R25,R26
+    0119E F29C      BLT	0x1172
+    0119F 810C      LDD	R16,Y+4
+    011A0 811D      LDD	R17,Y+5
+    011A1 812E      LDD	R18,Y+6
+    011A2 813F      LDD	R19,Y+7
+    011A3 9660      ADIW	R28,0x10
+    011A4 9508      RET

@@ -1,0 +1,55 @@
+XL
+H 1 areas 4 global symbols
+M PWM.c
+S div16u Ref0000
+S empy16s Ref0000
+A text size 54 flags 0
+dbfile soures\PWM.c
+dbfile F:\daima\AVR\ATmega16\Final\soures\PWM.c
+dbfunc e PWM_Init 0 fV
+dbline FFFFFFFF 0
+dbline D 0
+dbline F 0
+dbline 10 2
+dbline 17 4
+dbline 1A 8
+dbline 1D C
+dbline FFFFFFFE E
+dbline 0 E
+dbfunc e PWM_SetDutyCycle 10 fV
+dbsym r ocr_value 14 i
+dbsym r duty_cycle 14 c
+dbline FFFFFFFF 16
+dbline 20 16
+dbline 24 16
+dbline 24 1C
+dbline 25 1C
+dbline 26 1E
+dbline 2B 1E
+dbline 2E 34
+dbline 2E 3A
+dbline 2F 3A
+dbline 30 3E
+dbline 33 3E
+dbline 33 48
+dbline 34 48
+dbline 35 4C
+dbline 37 4C
+dbline FFFFFFFE 4E
+dbline 0 4E
+S _PWM_Init Def0000
+S _PWM_SetDutyCycle Def0010
+T 00 00 8F 9A 97 98 8C E6 85 BD 89 EF 83 BD 02 E3
+R 00 00 00 00
+T 0E 00 00 C0
+R 00 00 00 00
+T 10 00 4A 93 5A 93 40 2F 84 E6 84 17 08 F4 44 E6
+R 00 00 00 00
+T 1E 00 24 2F 33 27 0A EF 10 E0 0E 94 00 00 24 E6
+R 00 00 00 00 12 0C 01 00
+T 2C 00 30 E0 0E 94 00 00 A8 01 00 30 01 07 11 F0
+R 00 00 00 00 12 06 00 00
+T 3A 00 41 50 50 40 89 EF 90 E0 84 17 95 07 10 F4
+R 00 00 00 00
+T 48 00 49 EF 50 E0 43 BD 59 91 49 91 08 95
+R 00 00 00 00

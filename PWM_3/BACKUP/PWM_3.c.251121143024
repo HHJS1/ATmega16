@@ -1,0 +1,17 @@
+#include <iom16v.h>
+#include "pwm.h"
+
+int main(void) {
+    // 初始化PWM
+    PWM_Init();
+
+    // 可以改变频率和占空比
+     PWM_SetFrequency(2000);  // 2kHz
+     PWM_SetDutyCycle(25);    // 25%占空比
+
+    while(1) {
+        // 主循环
+    }
+
+    return 0;
+}

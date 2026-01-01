@@ -1,0 +1,19 @@
+#include<iom16v.h>
+#include"main.h"
+#include"adc.h"
+
+
+
+int main(void)
+{
+ 	adc_init();
+
+ 	while(1)
+	{
+	
+	
+	}
+
+
+ 	return 0;
+}

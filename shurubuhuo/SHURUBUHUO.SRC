@@ -1,0 +1,11 @@
+[Files]
+soures\LCD_1602.c
+soures\main.c
+soures\shurubuhuo.c
+soures\seg_74hc595.c
+[Headers]
+include\LCD_1602.h
+include\main.h
+include\shurubuhuo.h
+include\seg_74hc595.h
+[Documents]

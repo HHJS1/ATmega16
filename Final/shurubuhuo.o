@@ -1,0 +1,206 @@
+XL
+H 4 areas 12 global symbols
+M shurubuhuo.c
+S div32u Ref0000
+S push_xgsetF000 Ref0000
+S push_xgsetF00C Ref0000
+S _DigitalTube_Update Ref0000
+S empy32u Ref0000
+S pop_xgsetF000 Ref0000
+S pop_xgsetF00C Ref0000
+A text size 244 flags 0
+dbfile ..\shurubuhuo\soures\shurubuhuo.c
+dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+dbfunc e InputCapture_Init 0 fV
+dbline FFFFFFFF 0
+dbline 13 0
+dbline 15 0
+dbline 19 2
+dbline 1A 8
+dbline 1C C
+dbline 27 E
+dbline 28 12
+dbline 2B 16
+dbline 2E 1C
+dbline 2F 26
+dbline 30 2E
+dbline 31 40
+dbline 32 44
+dbline 34 48
+dbline FFFFFFFE 4A
+dbline 0 4A
+dbfunc e timer1_capt_isr 4C fV
+dbsym r current_capture A i
+dbline FFFFFFFF 7C
+dbline 5E 7C
+dbline 5F 7C
+dbline 61 80
+dbline 61 90
+dbline 63 90
+dbline 64 98
+dbline 65 9E
+dbline 65 A0
+dbline 67 A0
+dbline 6A A8
+dbline 6A B6
+dbline 6B B6
+dbline 6C D8
+dbline 6C DA
+dbline 6D DA
+dbline 6E 116
+dbline 71 116
+dbline 74 160
+dbline 75 170
+dbline 76 176
+dbline 77 17C
+dbline 78 180
+dbline FFFFFFFE 180
+dbline 0 180
+dbfunc e timer1_ovf_isr 1B2 fV
+dbline FFFFFFFF 1BA
+dbline 7D 1BA
+dbline 7E 1BA
+dbline FFFFFFFE 1C4
+dbline 0 1C4
+dbfunc e InputCapture_GetFrequency 1CE fl
+dbsym l frequency 0 l
+dbline FFFFFFFF 1D4
+dbline 81 1D4
+dbline 84 1D4
+dbline 84 1F0
+dbline 85 1F0
+dbline 89 1FA
+dbline 8B 22A
+dbline 8C 230
+dbline FFFFFFFE 238
+dbline 0 238
+dbfunc e InputCapture_IsNewDataAvailable 23E fc
+dbline FFFFFFFF 23E
+dbline 8F 23E
+dbline 91 23E
+dbline FFFFFFFE 242
+dbline 0 242
+S _timer1_ovf_isr Def01B2
+S _InputCapture_Init Def0000
+S _timer1_capt_isr Def004C
+S _InputCapture_GetFrequency Def01CE
+S _InputCapture_IsNewDataAvailable Def023E
+A data size 16 flags 20
+dbfile ..\shurubuhuo\soures\shurubuhuo.c
+dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+dbsym e capture_start 0 i
+dbsym e capture_end 2 i
+dbsym e signal_period 4 l
+dbsym e new_data_available 8 c
+dbsym e overflow_count 9 c
+dbsym e fre_1 A A[12:12]c
+S _fre_1 Def000A
+S _overflow_count Def0009
+S _new_data_available Def0008
+S _signal_period Def0004
+S _capture_start Def0000
+S _capture_end Def0002
+A idata size 16 flags 0
+A vector size 24 flags C
+T 00 00 00 00
+R 00 00 02 00
+T 02 00 00 00
+R 00 00 02 00
+T 04 00 00 00 00 00
+R 00 00 02 00
+T 08 00 00
+R 00 00 02 00
+T 09 00 00
+R 00 00 02 00
+T 0A 00 66 72 65 3A 20 20 20 20 20 48 7A 00
+R 00 00 02 00
+T 00 00 8E 98 87 B3 8F 6F 87 BB 8F EF 88 BB F8 94
+R 00 00 00 00
+T 0E 00 22 24 2F BC 83 E4 8E BD 89 B7 84 62 89 BF
+R 00 00 00 00
+T 1C 00 33 24 30 92 01 00 20 92 00 00 30 92 03 00
+R 00 00 00 00 00 06 01 00 00 0A 01 00 00 0E 01 00
+T 2A 00 20 92 02 00 80 E0 80 93 04 00 80 93 05 00
+R 00 00 00 00 00 04 01 00 00 0A 01 00 00 0E 01 00
+T 38 00 80 93 06 00 80 93 07 00 20 92 08 00 20 92
+R 00 00 00 00 00 04 01 00 00 08 01 00 00 0C 01 00
+T 46 00 09 00 78 94 08 95
+R 00 00 00 00 00 02 01 00
+T 14 00 0C 94 26 00
+R 00 00 03 00 10 04 00 00
+T 4C 00 0A 92 1A 92 2A 92 3A 92 4A 92 5A 92 6A 92
+R 00 00 00 00
+T 5A 00 7A 92 8A 92 9A 92 0A 93 1A 93 2A 93 3A 93
+R 00 00 00 00
+T 68 00 8A 93 9A 93 AA 93 BA 93 EA 93 FA 93 0F B6
+R 00 00 00 00
+T 76 00 0A 92 0E 94 00 00 A6 B4 B7 B4 20 90 00 00
+R 00 00 00 00 12 06 02 00 00 0E 01 00
+T 84 00 30 90 01 00 22 20 51 F4 33 20 41 F4 B0 92
+R 00 00 00 00 00 04 01 00
+T 92 00 01 00 A0 92 00 00 22 24 20 92 09 00 70 C0
+R 00 00 00 00 00 02 01 00 00 06 01 00 00 0C 01 00
+T A0 00 B0 92 03 00 A0 92 02 00 20 90 00 00 30 90
+R 00 00 00 00 00 04 01 00 00 08 01 00 00 0C 01 00
+T AE 00 01 00 A2 14 B3 04 90 F0 44 24 55 24 35 01
+R 00 00 00 00 00 02 01 00
+T BC 00 88 24 99 24 62 18 73 08 84 08 95 08 70 92
+R 00 00 00 00
+T CA 00 05 00 60 92 04 00 90 92 07 00 80 92
+R 00 00 00 00 00 02 01 00 00 06 01 00 00 0A 01 00
+T D6 00 06 00 1E C0 20 90 00 00 30 90 01 00 8F EF
+R 00 00 00 00 00 02 01 00 00 08 01 00 00 0C 01 00
+T E4 00 9F EF 2C 01 42 18 53 08 12 01 44 24 55 24
+R 00 00 00 00
+T F2 00 60 90 02 00 70 90 03 00 88 24 99 24 26 0C
+R 00 00 00 00 00 04 01 00 00 08 01 00
+T 00 01 37 1C 48 1C 59 1C 30 92 05 00 20 92 04 00
+R 00 00 00 00 00 0A 01 00 00 0E 01 00
+T 0E 01 50 92 07 00 40 92 06 00 20 90 09 00 33 24
+R 00 00 00 00 00 04 01 00 00 08 01 00 00 0C 01 00
+T 1C 01 44 24 55 24 40 E0 50 E0 61 E0 70 E0 5A 92
+R 00 00 00 00
+T 2A 01 4A 92 3A 92 2A 92 8A 01 9B 01 0E 94 00 00
+R 00 00 00 00 12 0E 04 00
+T 38 01 40 90 06 00 50 90 07 00 20 90 04 00 30 90
+R 00 00 00 00 00 04 01 00 00 08 01 00 00 0C 01 00
+T 46 01 05 00 20 0E 31 1E 42 1E 53 1E 30 92 05 00
+R 00 00 00 00 00 02 01 00 00 0E 01 00
+T 54 01 20 92 04 00 50 92 07 00 40 92 06 00 20 90
+R 00 00 00 00 00 04 01 00 00 08 01 00 00 0C 01 00
+T 62 01 02 00 30 90 03 00 30 92 01 00 20 92
+R 00 00 00 00 00 02 01 00 00 06 01 00 00 0A 01 00
+T 6E 01 00 00 22 24 20 92 09 00 81 E0 80 93 08 00
+R 00 00 00 00 00 02 01 00 00 08 01 00 00 0E 01 00
+T 7C 01 0E 94 00 00 0E 94 00 00 09 90 0F BE F9 91
+R 00 00 00 00 12 04 03 00 12 08 06 00
+T 8A 01 E9 91 B9 91 A9 91 99 91 89 91 39 91 29 91
+R 00 00 00 00
+T 98 01 19 91 09 91 99 90 89 90 79 90 69 90 59 90
+R 00 00 00 00
+T A6 01 49 90 39 90 29 90 19 90 09 90 18 95
+R 00 00 00 00
+T 20 00 0C 94 D9 00
+R 00 00 03 00 10 04 00 00
+T B2 01 8A 93 9A 93 8F B7 8A 93 80 91 09 00 8F 5F
+R 00 00 00 00 00 0C 01 00
+T C0 01 80 93 09 00 89 91 8F BF 99 91 89 91 18 95
+R 00 00 00 00 00 04 01 00
+T CE 01 0E 94 00 00 24 97 40 90 06 00 50 90 07 00
+R 00 00 00 00 12 04 01 00 00 0A 01 00 00 0E 01 00
+T DC 01 20 90 04 00 30 90 05 00 88 94 22 20 32 04
+R 00 00 00 00 00 04 01 00 00 08 01 00
+T EA 01 42 04 52 04 29 F4 00 E0 10 E0 20 E0 30 E0
+R 00 00 00 00
+T F8 01 1F C0 40 90 06 00 50 90 07 00 20 90 04 00
+R 00 00 00 00 00 06 01 00 00 0A 01 00 00 0E 01 00
+T 06 02 30 90 05 00 40 E9 50 ED 63 E0 70 E0 5A 92
+R 00 00 00 00 00 04 01 00
+T 14 02 4A 92 3A 92 2A 92 8A 01 9B 01 0E 94 00 00
+R 00 00 00 00 12 0E 00 00
+T 22 02 08 83 19 83 2A 83 3B 83 22 24 20 92 08 00
+R 00 00 00 00 00 0E 01 00
+T 30 02 08 81 19 81 2A 81 3B 81 24 96 0C 94 00 00
+R 00 00 00 00 12 0E 05 00
+T 3E 02 00 91 08 00 08 95
+R 00 00 00 00 00 04 01 00

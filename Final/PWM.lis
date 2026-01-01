@@ -1,0 +1,147 @@
+                        .module PWM.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile soures\PWM.c
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\soures\PWM.c
+ 0000                   .dbfunc e PWM_Init _PWM_Init fV
+                        .even
+ 0000           _PWM_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 13
+ 0000           ; #include "PWM.h"
+ 0000           ; 
+ 0000           ; // 假设主频为16MHz
+ 0000           ; #define F_CPU 16000000UL
+ 0000           ; 
+ 0000           ; // 固定10kHz频率配置
+ 0000           ; // 对于4MHz主频，使用预分频1，OCR2 = 39
+ 0000           ; // 频率 = F_CPU / (预分频 * (OCR2 + 1)) = 4000000 / (1 * (39 + 1)) = 100000Hz = 100kHz
+ 0000           ; // 但实际需要10kHz，所以使用预分频10，但定时器2没有预分频10，我们使用预分频8
+ 0000           ; // 频率 = 4000000 / (8 * (49 + 1)) = 4000000 / 400 = 10000Hz = 10kHz
+ 0000           ; #define PWM_TOP_VALUE 249  // 固定值，确保1kHz频率
+ 0000           ; 
+ 0000           ; void PWM_Init(void) {
+ 0000                   .dbline 15
+ 0000           ;     // 设置PD7(OC2)为输出
+ 0000           ;     DDRD |= (1 << DDD7);
+ 0000 8F9A              sbi 0x11,7
+ 0002                   .dbline 16
+ 0002           ;     PORTD &= ~(1 << PORTD7);
+ 0002 9798              cbi 0x12,7
+ 0004                   .dbline 23
+ 0004           ; 
+ 0004           ;     // 初始化定时器2
+ 0004           ;     // 快速PWM模式，TOP=OCR2，预分频8
+ 0004           ;     // WGM21:WGM20 = 11 (快速PWM模式)
+ 0004           ;     // COM21:COM20 = 10 (非反向PWM输出)
+ 0004           ;     // CS22:CS21:CS20 = 100 (预分频64)
+ 0004           ;     TCCR2 = (1 << COM21) | (1 << WGM21) | (1 << WGM20) | (1 << CS22);
+ 0004 8CE6              ldi R24,108
+ 0006 85BD              out 0x25,R24
+ 0008                   .dbline 26
+ 0008           ; 
+ 0008           ;     // 设置固定频率10kHz
+ 0008           ;     OCR2 = PWM_TOP_VALUE;
+ 0008 89EF              ldi R24,249
+ 000A 83BD              out 0x23,R24
+ 000C                   .dbline 29
+ 000C           ;     
+ 000C           ;     // 初始占空比50%
+ 000C           ;     PWM_SetDutyCycle(50);
+ 000C 02E3              ldi R16,50
+ 000E                   .dbline -2
+ 000E           L1:
+ 000E                   .dbline 0 ; func end
+ 000E 00C0              xjmp _PWM_SetDutyCycle
+ 0010                   .dbend
+ 0010                   .dbfunc e PWM_SetDutyCycle _PWM_SetDutyCycle fV
+ 0010           ;      ocr_value -> R20,R21
+ 0010           ;     duty_cycle -> R20
+                        .even
+ 0010           _PWM_SetDutyCycle::
+ 0010 4A93              st -y,R20
+ 0012 5A93              st -y,R21
+ 0014 402F              mov R20,R16
+ 0016                   .dbline -1
+ 0016                   .dbline 32
+ 0016           ; }
+ 0016           ; 
+ 0016           ; void PWM_SetDutyCycle(uint8_t duty_cycle) {
+ 0016                   .dbline 36
+ 0016           ;     uint16_t ocr_value;
+ 0016           ;     
+ 0016           ;     // 确保占空比在0-100范围内
+ 0016           ;     if (duty_cycle > 100) {
+ 0016 84E6              ldi R24,100
+ 0018 8417              cp R24,R20
+ 001A 08F4              brsh L3
+ 001C           X0:
+ 001C                   .dbline 36
+ 001C                   .dbline 37
+ 001C           ;         duty_cycle = 100;
+ 001C 44E6              ldi R20,100
+ 001E                   .dbline 38
+ 001E           ;     }
+ 001E           L3:
+ 001E                   .dbline 43
+ 001E           ;     
+ 001E           ;     // 计算OCR2的值
+ 001E           ;     // 在快速PWM模式下，占空比 = (OCR2 + 1) / (PWM_TOP_VALUE + 1)
+ 001E           ;     // 所以：OCR2 = (duty_cycle * (PWM_TOP_VALUE + 1)) / 100 - 1
+ 001E           ;     ocr_value = ((uint16_t)(PWM_TOP_VALUE + 1) * duty_cycle) / 100;
+ 001E 242F              mov R18,R20
+ 0020 3327              clr R19
+ 0022 0AEF              ldi R16,250
+ 0024 10E0              ldi R17,0
+ 0026 0E940000          xcall empy16s
+ 002A 24E6              ldi R18,100
+ 002C 30E0              ldi R19,0
+ 002E 0E940000          xcall div16u
+ 0032 A801              movw R20,R16
+ 0034                   .dbline 46
+ 0034           ;     
+ 0034           ;     // 确保计算值有效
+ 0034           ;     if (ocr_value > 0) {
+ 0034 0030              cpi R16,0
+ 0036 0107              cpc R16,R17
+ 0038 11F0              breq L5
+ 003A           X1:
+ 003A                   .dbline 46
+ 003A                   .dbline 47
+ 003A           ;         ocr_value--;  // 调整值，因为PWM从0开始计数
+ 003A 4150              subi R20,1
+ 003C 5040              sbci R21,0
+ 003E                   .dbline 48
+ 003E           ;     }
+ 003E           L5:
+ 003E                   .dbline 51
+ 003E           ;     
+ 003E           ;     // 限制OCR2不超过PWM_TOP_VALUE
+ 003E           ;     if (ocr_value > PWM_TOP_VALUE) {
+ 003E 89EF              ldi R24,249
+ 0040 90E0              ldi R25,0
+ 0042 8417              cp R24,R20
+ 0044 9507              cpc R25,R21
+ 0046 10F4              brsh L7
+ 0048           X2:
+ 0048                   .dbline 51
+ 0048                   .dbline 52
+ 0048           ;         ocr_value = PWM_TOP_VALUE;
+ 0048 49EF              ldi R20,249
+ 004A 50E0              ldi R21,0
+ 004C                   .dbline 53
+ 004C           ;     }
+ 004C           L7:
+ 004C                   .dbline 55
+ 004C           ;     
+ 004C           ;     OCR2 = (uint8_t)ocr_value;
+ 004C 43BD              out 0x23,R20
+ 004E                   .dbline -2
+ 004E           L2:
+ 004E                   .dbline 0 ; func end
+ 004E 5991              ld R21,y+
+ 0050 4991              ld R20,y+
+ 0052 0895              ret
+ 0054                   .dbsym r ocr_value 20 i
+ 0054                   .dbsym r duty_cycle 20 c
+ 0054                   .dbend
+ 0054           ; }

@@ -1,0 +1,74 @@
+XL
+H 4 areas 6 global symbols
+M key.c
+S _int0_isr Ref0000
+A text size 4C flags 0
+dbfile key.c
+dbfile F:\daima\AVR\ATmega16\KEY\key.c
+dbfunc e KEY_Init 0 fV
+dbline FFFFFFFF 0
+dbline 7 0
+dbline 9 0
+dbline A 2
+dbline D 4
+dbline E A
+dbline 11 10
+dbline 14 16
+dbline FFFFFFFE 1C
+dbline 0 1C
+dbfunc e INT0_ISR 1E fV
+dbline FFFFFFFF 1E
+dbline 20 1E
+dbline 22 1E
+dbline FFFFFFFE 24
+dbline 0 24
+dbfunc e KEY_IsPressed 26 fc
+dbline FFFFFFFF 26
+dbline 27 26
+dbline 28 26
+dbline 28 2E
+dbline 29 2E
+dbline 2A 34
+dbline 2C 38
+dbline FFFFFFFE 3A
+dbline 0 3A
+dbfunc e KEY_WaitForPress 3C fV
+dbline FFFFFFFF 3C
+dbline 30 3C
+dbline 32 3C
+dbline 34 3C
+dbline 32 3C
+dbline 35 44
+dbline FFFFFFFE 4A
+dbline 0 4A
+S _KEY_IsPressed Def0026
+S _KEY_Init Def0000
+S _KEY_WaitForPress Def003C
+S _INT0_ISR Def001E
+A data size 1 flags 20
+dbfile key.c
+dbfile F:\daima\AVR\ATmega16\KEY\key.c
+dbsym e key_pressed 0 c
+S _key_pressed Def0000
+A idata size 1 flags 0
+A vector size 8 flags C
+T 00 00 00
+R 00 00 02 00
+T 00 00 8A 98 92 9A 85 B7 82 60 85 BF 85 B7 8E 7F
+R 00 00 00 00
+T 0E 00 85 BF 8B B7 80 64 8B BF 22 24 20 92 00 00
+R 00 00 00 00 00 0E 01 00
+T 1C 00 08 95
+R 00 00 00 00
+T 04 00 0C 94 00 00
+R 00 00 03 00 12 04 00 00
+T 1E 00 81 E0 80 93 00 00 08 95
+R 00 00 00 00 00 06 01 00
+T 26 00 20 90 00 00 22 20 29 F0 22 24 20 92 00 00
+R 00 00 00 00 00 04 01 00 00 0E 01 00
+T 34 00 01 E0 01 C0 00 27 08 95
+R 00 00 00 00
+T 3C 00 20 90 00 00 22 20 E1 F3 22 24 20 92 00 00
+R 00 00 00 00 00 04 01 00 00 0E 01 00
+T 4A 00 08 95
+R 00 00 00 00

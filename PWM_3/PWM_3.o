@@ -1,0 +1,39 @@
+XL
+H 3 areas 6 global symbols
+M PWM_3.c
+S _PWM_Init Ref0000
+S _PWM_SetDutyCycle Ref0000
+S _PWM_SetFrequency Ref0000
+A text size 1C flags 0
+dbfile PWM_3.c
+dbfile F:\daima\AVR\ATmega16\PWM_3\PWM_3.c
+dbfunc e main 0 fI
+dbline FFFFFFFF 0
+dbline 7 0
+dbline 9 0
+dbline C 4
+dbline D 10
+dbline F 18
+dbline 11 18
+dbline F 18
+dbline FFFFFFFE 1A
+dbline 0 1A
+S _main Def0000
+A data size 5 flags 20
+dbfile PWM_3.c
+dbfile F:\daima\AVR\ATmega16\PWM_3\PWM_3.c
+dbsym e fre 0 l
+dbsym e duty 4 c
+S _duty Def0004
+S _fre Def0000
+A idata size 5 flags 0
+T 00 00 D0 07 00 00
+R 00 00 02 00
+T 04 00 14
+R 00 00 02 00
+T 00 00 0E 94 00 00 00 91 00 00 10 91 01 00
+R 00 00 00 00 12 04 00 00 00 08 01 00 00 0C 01 00
+T 0C 00 0E 94 00 00 00 91 04 00 0E 94 00 00 FF CF
+R 00 00 00 00 12 04 02 00 00 08 01 00 12 0C 01 00
+T 1A 00 08 95
+R 00 00 00 00

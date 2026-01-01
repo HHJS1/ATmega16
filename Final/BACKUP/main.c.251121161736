@@ -1,0 +1,30 @@
+#include <iom16v.h>
+#include"main.h"
+#include "PWM.h"
+#include "key.h"
+
+uint32_t fre = 2000;
+uint8_t duty = 20;
+
+int main(void) {
+
+    KEY_Init();
+    PWM_Init();
+	enable_interrupt();
+	
+	
+	PWM_SetFrequency(fre);  
+    PWM_SetDutyCycle(duty);
+	 
+	 
+    while(1) {
+	if(KEY_IsPressed())
+	{
+	 	duty = 50; 
+     	PWM_SetDutyCycle(duty);
+	}
+    
+    }
+
+    return 0;
+}

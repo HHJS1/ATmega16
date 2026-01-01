@@ -1,0 +1,339 @@
+                        .module main.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile soures\main.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile soures\main.c
+ 0000           _duty::
+ 0000                   .blkb 1
+                        .area idata
+ 0000 14                .byte 20
+                        .area data(ram, con, rel)
+ 0001                   .dbfile soures\main.c
+ 0001                   .dbfile F:\daima\AVR\ATmega16\Final\soures\main.c
+ 0001                   .dbsym e duty _duty c
+ 0001           _measured_freq::
+ 0001                   .blkb 2
+                        .area idata
+ 0001 0000              .word 0
+                        .area data(ram, con, rel)
+ 0003                   .dbfile F:\daima\AVR\ATmega16\Final\soures\main.c
+ 0003                   .dbsym e measured_freq _measured_freq i
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\soures\main.c
+ 0000                   .dbfunc e delay_ms _delay_ms fV
+ 0000           ;              i -> R20,R21
+ 0000           ;              j -> R22,R23
+ 0000           ;             ms -> R16,R17
+                        .even
+ 0000           _delay_ms::
+ 0000 0E940000          xcall push_xgsetF000
+ 0004                   .dbline -1
+ 0004                   .dbline 17
+ 0004           ; #include <iom16v.h>
+ 0004           ; #include"main.h"
+ 0004           ; #include "PWM.h"
+ 0004           ; #include "key.h"
+ 0004           ; //#include"main.h"
+ 0004           ; #include"adc.h"
+ 0004           ; #include"shurubuhuo.h"
+ 0004           ; #include"seg_74hc595.h"
+ 0004           ; #include "uart.h"
+ 0004           ; #include "timer0.h"
+ 0004           ; 
+ 0004           ; 
+ 0004           ; uint8_t duty = 20;
+ 0004           ; uint16_t measured_freq = 0;
+ 0004           ; /* 延时函数（毫秒级） */
+ 0004           ; void delay_ms(unsigned int ms)
+ 0004           ; {
+ 0004                   .dbline 20
+ 0004           ;     unsigned int i, j;
+ 0004           ;     
+ 0004           ;     for (i = 0; i < ms; i++)
+ 0004 4427              clr R20
+ 0006 5527              clr R21
+ 0008 0CC0              xjmp L5
+ 000A           L2:
+ 000A                   .dbline 21
+ 000A           ;     {
+ 000A                   .dbline 22
+ 000A           ;         for (j = 0; j < 1000; j++)
+ 000A 6627              clr R22
+ 000C 7727              clr R23
+ 000E 03C0              xjmp L9
+ 0010           L6:
+ 0010                   .dbline 23
+ 0010           ;         {
+ 0010                   .dbline 24
+ 0010           ;                        asm("nop");
+ 0010 0000              nop
+ 0012                   .dbline 25
+ 0012           ;         }
+ 0012           L7:
+ 0012                   .dbline 22
+ 0012 6F5F              subi R22,255  ; offset = 1
+ 0014 7F4F              sbci R23,255
+ 0016           L9:
+ 0016                   .dbline 22
+ 0016 683E              cpi R22,232
+ 0018 E3E0              ldi R30,3
+ 001A 7E07              cpc R23,R30
+ 001C C8F3              brlo L6
+ 001E           X0:
+ 001E                   .dbline 26
+ 001E           ;     }
+ 001E           L3:
+ 001E                   .dbline 20
+ 001E 4F5F              subi R20,255  ; offset = 1
+ 0020 5F4F              sbci R21,255
+ 0022           L5:
+ 0022                   .dbline 20
+ 0022 4017              cp R20,R16
+ 0024 5107              cpc R21,R17
+ 0026 88F3              brlo L2
+ 0028           X1:
+ 0028                   .dbline -2
+ 0028           L1:
+ 0028                   .dbline 0 ; func end
+ 0028 0C940000          xjmp pop_xgsetF000
+ 002C                   .dbsym r i 20 i
+ 002C                   .dbsym r j 22 i
+ 002C                   .dbsym r ms 16 i
+ 002C                   .dbend
+ 002C                   .dbfunc e LED_change _LED_change fV
+                        .even
+ 002C           _LED_change::
+ 002C                   .dbline -1
+ 002C                   .dbline 30
+ 002C           ; }
+ 002C           ; 
+ 002C           ; 
+ 002C           ; void LED_change(void){
+ 002C                   .dbline 31
+ 002C           ;        if(KEY_IsPressed())
+ 002C 0E940000          xcall _KEY_IsPressed
+ 0030 0023              tst R16
+ 0032 59F0              breq L11
+ 0034           X2:
+ 0034                   .dbline 32
+ 0034           ;       {
+ 0034                   .dbline 33
+ 0034           ;               duty = 33*get_LED_strength(); 
+ 0034 0E940000          xcall _get_LED_strength
+ 0038 202E              mov R2,R16
+ 003A 01E2              ldi R16,33
+ 003C 122D              mov R17,R2
+ 003E 0103              mulsu R16,R17
+ 0040 00920000          sts _duty,R0
+ 0044                   .dbline 34
+ 0044           ;       PWM_SetDutyCycle(duty);
+ 0044 002D              mov R16,R0
+ 0046 0E940000          xcall _PWM_SetDutyCycle
+ 004A                   .dbline 35
+ 004A           ;       }
+ 004A           L11:
+ 004A                   .dbline -2
+ 004A           L10:
+ 004A                   .dbline 0 ; func end
+ 004A 0895              ret
+ 004C                   .dbend
+ 004C                   .dbfunc e Display_Frequency _Display_Frequency fV
+                        .even
+ 004C           _Display_Frequency::
+ 004C                   .dbline -1
+ 004C                   .dbline 38
+ 004C           ; }
+ 004C           ; 
+ 004C           ; void Display_Frequency(void) {
+ 004C                   .dbline 39
+ 004C           ;     if(InputCapture_IsNewDataAvailable()) {
+ 004C 0E940000          xcall _InputCapture_IsNewDataAvailable
+ 0050 0023              tst R16
+ 0052 51F0              breq L14
+ 0054           X3:
+ 0054                   .dbline 39
+ 0054                   .dbline 41
+ 0054           ;                                                                                 
+ 0054           ;         measured_freq = InputCapture_GetFrequency();
+ 0054 0E940000          xcall _InputCapture_GetFrequency
+ 0058 10930200          sts _measured_freq+1,R17
+ 005C 00930100          sts _measured_freq,R16
+ 0060                   .dbline 43
+ 0060           ;               
+ 0060           ;               DigitalTube_DisplayNumber(measured_freq);
+ 0060 2227              clr R18
+ 0062 3327              clr R19
+ 0064 0E940000          xcall _DigitalTube_DisplayNumber
+ 0068                   .dbline 44
+ 0068           ;     }
+ 0068           L14:
+ 0068                   .dbline -2
+ 0068           L13:
+ 0068                   .dbline 0 ; func end
+ 0068 0895              ret
+ 006A                   .dbend
+ 006A                   .dbfunc e System_Init _System_Init fV
+                        .even
+ 006A           _System_Init::
+ 006A                   .dbline -1
+ 006A                   .dbline 51
+ 006A           ;       
+ 006A           ; }
+ 006A           ; 
+ 006A           ; 
+ 006A           ; /* 初始化系统 */
+ 006A           ; void System_Init(void)
+ 006A           ; {
+ 006A                   .dbline 53
+ 006A           ;     /* 初始化串口，波特率9600bps */
+ 006A           ;     UART_Init(9600);
+ 006A 00E8              ldi R16,128
+ 006C 15E2              ldi R17,37
+ 006E 20E0              ldi R18,0
+ 0070 30E0              ldi R19,0
+ 0072 0E940000          xcall _UART_Init
+ 0076                   .dbline 54
+ 0076           ;     ADC_Dual_Init();
+ 0076 0E940000          xcall _ADC_Dual_Init
+ 007A                   .dbline 55
+ 007A           ;     KEY_Init();
+ 007A 0E940000          xcall _KEY_Init
+ 007E                   .dbline 56
+ 007E           ;     PWM_Init();
+ 007E 0E940000          xcall _PWM_Init
+ 0082                   .dbline 57
+ 0082           ;       InputCapture_Init();
+ 0082 0E940000          xcall _InputCapture_Init
+ 0086                   .dbline 58
+ 0086           ;       DigitalTube_Init();
+ 0086 0E940000          xcall _DigitalTube_Init
+ 008A                   .dbline 59
+ 008A           ;       Timer0_Init();
+ 008A                   .dbline -2
+ 008A           L16:
+ 008A                   .dbline 0 ; func end
+ 008A 0C940000          xjmp _Timer0_Init
+ 008E                   .dbend
+ 008E                   .dbfunc e main _main fI
+                        .even
+ 008E           _main::
+ 008E 2497              sbiw R28,4
+ 0090                   .dbline -1
+ 0090                   .dbline 65
+ 0090           ; 
+ 0090           ; }
+ 0090           ; 
+ 0090           ; 
+ 0090           ; 
+ 0090           ; int main(void) {
+ 0090                   .dbline 69
+ 0090           ; 
+ 0090           ;       
+ 0090           ;       
+ 0090           ;       System_Init();
+ 0090 ECDF              xcall _System_Init
+ 0092                   .dbline 71
+ 0092           ;       //PWM_SetFrequency(fre);  
+ 0092           ;     PWM_SetDutyCycle(duty);
+ 0092 00910000          lds R16,_duty
+ 0096 0E940000          xcall _PWM_SetDutyCycle
+ 009A                   .dbline 73
+ 009A           ;       
+ 009A           ;       ADC_StartDualConversion();//ADC开启双路转换
+ 009A 0E940000          xcall _ADC_StartDualConversion
+ 009E 1EC0              xjmp L19
+ 00A0           L18:
+ 00A0                   .dbline 77
+ 00A0           ;        
+ 00A0           ;          /* 主循环 */
+ 00A0           ;    
+ 00A0           ;     while(1) {
+ 00A0                   .dbline 79
+ 00A0           ;       
+ 00A0           ;               ADC_Dual_Display();//显示两路ADC
+ 00A0 0E940000          xcall _ADC_Dual_Display
+ 00A4                   .dbline 80
+ 00A4           ;               Display_Frequency();//显示频率
+ 00A4 D3DF              xcall _Display_Frequency
+ 00A6                   .dbline 81
+ 00A6           ;               LED_change();//改变LED强度
+ 00A6 C2DF              xcall _LED_change
+ 00A8                   .dbline 82
+ 00A8           ;               UART_Process(measured_freq,get_temp(),get_light());
+ 00A8 0E940000          xcall _get_temp
+ 00AC 0F93              push R16
+ 00AE 1F93              push R17
+ 00B0 2F93              push R18
+ 00B2 3F93              push R19
+ 00B4 0E940000          xcall _get_light
+ 00B8 5F90              pop R5
+ 00BA 4F90              pop R4
+ 00BC 3F90              pop R3
+ 00BE 2F90              pop R2
+ 00C0 1B83              std y+3,R17
+ 00C2 0A83              std y+2,R16
+ 00C4 4882              std y+0,R4
+ 00C6 5982              std y+1,R5
+ 00C8 9101              movw R18,R2
+ 00CA 00910100          lds R16,_measured_freq
+ 00CE 10910200          lds R17,_measured_freq+1
+ 00D2 0E940000          xcall _UART_Process
+ 00D6                   .dbline 83
+ 00D6           ;       delay_ms(1);
+ 00D6 01E0              ldi R16,1
+ 00D8 10E0              ldi R17,0
+ 00DA 92DF              xcall _delay_ms
+ 00DC                   .dbline 85
+ 00DC           ;       /* 循环计数器递增 */
+ 00DC           ;       }
+ 00DC           L19:
+ 00DC                   .dbline 77
+ 00DC E1CF              xjmp L18
+ 00DE           X4:
+ 00DE                   .dbline -2
+ 00DE           L17:
+ 00DE                   .dbline 0 ; func end
+ 00DE 2496              adiw R28,4
+ 00E0 0895              ret
+ 00E2                   .dbend
+                        .area vector(rom, abs)
+                        .org 36
+ 0024 0C947100          jmp _timer0_ovf_isr
+                        .area text(rom, con, rel)
+ 00E2                   .dbfile F:\daima\AVR\ATmega16\Final\soures\main.c
+ 00E2                   .dbfunc e timer0_ovf_isr _timer0_ovf_isr fV
+                        .even
+ 00E2           _timer0_ovf_isr::
+ 00E2 8A93              st -y,R24
+ 00E4 8FB7              IN R24,63
+ 00E6 8A93              st -y,R24
+ 00E8                   .dbline -1
+ 00E8                   .dbline 92
+ 00E8           ;     return 0;
+ 00E8           ; }
+ 00E8           ; 
+ 00E8           ; /* 定时器0溢出中断服务程序 */
+ 00E8           ; #pragma interrupt_handler timer0_ovf_isr:10
+ 00E8           ; void timer0_ovf_isr(void)
+ 00E8           ; {
+ 00E8                   .dbline 94
+ 00E8           ;     /* 重新加载TCNT0初值（6） */
+ 00E8           ;     TCNT0 = 6;
+ 00E8 86E0              ldi R24,6
+ 00EA 82BF              out 0x32,R24
+ 00EC                   .dbline -2
+ 00EC           L21:
+ 00EC                   .dbline 0 ; func end
+ 00EC 8991              ld R24,y+
+ 00EE 8FBF              OUT 63,R24
+ 00F0 8991              ld R24,y+
+ 00F2 1895              reti
+ 00F4                   .dbend
+ 00F4           ;       
+ 00F4           ;     
+ 00F4           ;       
+ 00F4           ;       
+ 00F4           ;       
+ 00F4           ;     /* 毫秒计数器递增 */
+ 00F4           ;     //timer0_millis++;
+ 00F4           ; }

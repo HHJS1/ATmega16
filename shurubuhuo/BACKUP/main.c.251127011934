@@ -1,0 +1,34 @@
+#include <iom16v.h>
+#include"main.h"
+#include "shurubuhuo.h"
+#include "seg_74hc595.h"
+
+
+void Display(void)
+{
+ 	 uint32_t freq ;
+	 freq = InputCapture_GetFrequency();
+	 DigitalTube_DisplayNumber(freq);
+
+}
+
+
+
+int main(void) {
+	
+	InputCapture_Init();
+	DigitalTube_Init();
+	
+    while(1) {
+	
+	Display_Frequency();
+	
+	Display();
+	DigitalTube_Update();
+	delay_cycles(1000);
+	     
+    }
+
+    return 0;
+}
+

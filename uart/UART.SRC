@@ -1,0 +1,7 @@
+[Files]
+soures\main.c
+soures\uart.c
+[Headers]
+include\main.h
+include\uart.h
+[Documents]

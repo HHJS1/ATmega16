@@ -1,0 +1,234 @@
+XL
+H 3 areas E global symbols
+M seg_74hc595.c
+S mod32u Ref0000
+S div32u Ref0000
+S push_xgsetF0FC Ref0000
+S push_arg4 Ref0000
+S pop_xgsetF0FC Ref0000
+A text size 1EE flags 0
+dbfile soures\seg_74hc595.c
+dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\seg_74hc595.c
+dbfunc e delay_cycles 0 fV
+dbsym l t 0 l
+dbsym l us 8 l
+dbline FFFFFFFF 6
+dbline 28 6
+dbline 29 6
+dbline 2A 16
+dbline 2C 16
+dbline 2A 16
+dbline FFFFFFFE 5A
+dbline 0 5A
+dbfunc e DigitalTube_Init 5E fV
+dbline FFFFFFFF 5E
+dbline 32 5E
+dbline 34 5E
+dbline 37 62
+dbline 3A 66
+dbline FFFFFFFE 66
+dbline 0 66
+dbfunc e HC595_SendByte 68 fV
+dbsym r i 14 C
+dbsym r data A c
+dbline FFFFFFFF 6E
+dbline 3E 6E
+dbline 41 6E
+dbline 41 72
+dbline 43 72
+dbline 43 76
+dbline 44 76
+dbline 45 78
+dbline 45 7A
+dbline 46 7A
+dbline 47 7C
+dbline 4A 7C
+dbline 4B 7E
+dbline 4C 88
+dbline 4D 8A
+dbline 4F 94
+dbline 50 96
+dbline 41 96
+dbline 41 98
+dbline FFFFFFFE 9C
+dbline 0 9C
+dbfunc e DigitalTube_Update A2 fV
+dbline FFFFFFFF A2
+dbline 54 A2
+dbline 58 A2
+dbline 5B B4
+dbline 5E C6
+dbline 5F C8
+dbline 60 D2
+dbline 63 D4
+dbline 64 DE
+dbline 64 E2
+dbline 65 E2
+dbline 66 E8
+dbline FFFFFFFE E8
+dbline 0 E8
+dbfunc e DigitalTube_DisplayNumber EA fV
+dbsym r leading_zero 14 c
+dbsym r i 16 C
+dbsym r digit A c
+dbsym l number A l
+dbline FFFFFFFF F2
+dbline 6A F2
+dbline 6D F2
+dbline 70 F4
+dbline 70 10E
+dbline 71 10E
+dbline 72 11C
+dbline 81 11C
+dbline 81 120
+dbline 82 120
+dbline 83 13E
+dbline 86 162
+dbline 86 180
+dbline 87 180
+dbline 88 1A0
+dbline 89 1A2
+dbline 8B 1A2
+dbline 8B 1BE
+dbline 8C 1BE
+dbline 8E 1C0
+dbline 81 1C0
+dbline 81 1C2
+dbline FFFFFFFE 1C8
+dbline 0 1C8
+dbfunc e DigitalTube_Clear 1D0 fV
+dbsym r i 10 c
+dbline FFFFFFFF 1D0
+dbline 98 1D0
+dbline 9A 1D0
+dbline 9A 1D4
+dbline 9B 1D4
+dbline 9C 1E6
+dbline 9A 1E6
+dbline 9A 1E8
+dbline FFFFFFFE 1EC
+dbline 0 1EC
+S _HC595_SendByte Def0068
+S _DigitalTube_DisplayNumber Def00EA
+S _delay_cycles Def0000
+S _DigitalTube_Update Def00A2
+S _DigitalTube_Init Def005E
+S _DigitalTube_Clear Def01D0
+A data size 1A flags 20
+dbfile soures\seg_74hc595.c
+dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\seg_74hc595.c
+dbsym e segment_codes 0 A[17:17]c
+dbsym e digit_select 11 A[4:4]c
+dbsym e display_buffer 15 A[4:4]c
+dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\seg_74hc595.c
+dbsym s current_digit 19 c
+S _display_buffer Def0015
+S _digit_select Def0011
+S _segment_codes Def0000
+A idata size 1A flags 0
+T 00 00 C0 F9
+R 00 00 02 00
+T 02 00 A4 B0
+R 00 00 02 00
+T 04 00 99 92
+R 00 00 02 00
+T 06 00 82 F8
+R 00 00 02 00
+T 08 00 80 90
+R 00 00 02 00
+T 0A 00 88 83
+R 00 00 02 00
+T 0C 00 C6 A1
+R 00 00 02 00
+T 0E 00 86 8E
+R 00 00 02 00
+T 10 00 FF
+R 00 00 02 00
+T 11 00 08 04
+R 00 00 02 00
+T 13 00 02 01
+R 00 00 02 00
+T 00 00 0E 94 00 00 28 97 28 84 39 84 4A 84 5B 84
+R 00 00 00 00 12 04 03 00
+T 0E 00 28 82 39 82 4A 82 5B 82 28 80 39 80 4A 80
+R 00 00 00 00
+T 1C 00 5B 80 2C 82 3D 82 4E 82 5F 82 81 E0 90 E0
+R 00 00 00 00
+T 2A 00 A0 E0 B0 E0 2C 80 3D 80 4E 80 5F 80 28 1A
+R 00 00 00 00
+T 38 00 39 0A 4A 0A 5B 0A 28 82 39 82 4A 82 5B 82
+R 00 00 00 00
+T 46 00 2C 80 3D 80 4E 80 5F 80 88 94 22 20 32 04
+R 00 00 00 00
+T 54 00 42 04 52 04 F1 F6 2C 96 08 95
+R 00 00 00 00
+T 15 00 00
+R 00 00 02 00
+T 16 00 00 00 00
+R 00 00 02 00
+T 5E 00 8F EF 84 BB 22 24 25 BA B4 C0
+R 00 00 00 00
+T 68 00 AA 92 4A 93 A0 2E 44 27 13 C0 A7 FE 02 C0
+R 00 00 00 00
+T 76 00 AA 9A 01 C0 AA 98 A9 9A 01 E0 10 E0 20 E0
+R 00 00 00 00
+T 84 00 30 E0 BC DF A9 98 01 E0 10 E0 20 E0 30 E0
+R 00 00 00 00
+T 92 00 B6 DF AA 0C 43 95 48 30 5C F3 49 91 A9 90
+R 00 00 00 00
+T A0 00 08 95
+R 00 00 00 00
+T 19 00 00
+R 00 00 02 00
+T A2 00 80 E0 90 E0 E0 91
+R 00 00 00 00 20 02 01 00 15 00 40 04 01 00 15 00
+T A8 00 19 00 FF 27 E8 0F F9 1F 00 81 DA DF 80 E0
+R 00 00 00 00 00 02 01 00 20 0E 01 00 11 00
+T B6 00 90 E0 E0 91 19 00 FF 27 E8 0F F9 1F 00 81
+R 00 00 00 00 40 02 01 00 11 00 00 06 01 00
+T C4 00 D1 DF AB 9A 01 E0 10 E0 20 E0 30 E0 97 DF
+R 00 00 00 00
+T D2 00 AB 98 80 91 19 00 8F 5F 80 93 19 00 84 30
+R 00 00 00 00 00 06 01 00 00 0C 01 00
+T E0 00 18 F0 22 24 20 92 19 00 08 95
+R 00 00 00 00 00 08 01 00
+T EA 00 0E 94 00 00 0E 94 00 00 41 E0 8F E0 97 E2
+R 00 00 00 00 12 04 03 00 12 08 02 00
+T F8 00 A0 E0 B0 E0 2A 84 3B 84 4C 84 5D 84 82 15
+R 00 00 00 00
+T 06 01 93 05 A4 05 B5 05 38 F4 8F E0 8A 87 87 E2
+R 00 00 00 00
+T 14 01 8B 87 80 E0 8C 87 8D 87 63 E0 51 C0 8A E0
+R 00 00 00 00
+T 22 01 90 E0 A0 E0 B0 E0 0A 85 1B 85 2C 85 3D 85
+R 00 00 00 00
+T 30 01 BA 93 AA 93 9A 93 8A 93 0E 94 00 00 A0 2E
+R 00 00 00 00 12 0C 00 00
+T 3E 01 8A E0 90 E0 A0 E0 B0 E0 0A 85 1B 85 2C 85
+R 00 00 00 00
+T 4C 01 3D 85 BA 93 AA 93 9A 93 8A 93 0E 94 00 00
+R 00 00 00 00 12 0E 01 00
+T 5A 01 0A 87 1B 87 2C 87 3D 87 2A 84 3B 84 4C 84
+R 00 00 00 00
+T 68 01 5D 84 88 94 22 20 32 04 42 04 52 04 29 F4
+R 00 00 00 00
+T 76 01 80 E0 8A 15 10 F0 44 23 89 F4 80 E0 90 E0
+R 00 00 00 00 20 0C 01 00 00 00 40 0E 01 00 00 00
+T 84 01 EA 2D FF 27 E8 0F F9 1F 20 80 80 E0 90 E0
+R 00 00 00 00 20 0C 01 00 15 00 40 0E 01 00 15 00
+T 92 01 E6 2F FF 27 E7 FD F0 95 E8 0F F9 1F 20 82
+R 00 00 00 00
+T A0 01 44 27 2A 84 3B 84 4C 84 5D 84 88 94 22 20
+R 00 00 00 00
+T AE 01 32 04 42 04 52 04 29 F4 AA 20 19 F4 44 23
+R 00 00 00 00
+T BC 01 09 F0 04 C0 6A 95 60 30 0C F0 AC CF
+R 00 00 00 00
+T C8 01 0E 94 00 00 24 96 08 95
+R 00 00 00 00 12 04 04 00
+T D0 01 00 27 0A C0 80 E0 90 E0 E0 2F FF 27 E8 0F
+R 00 00 00 00 20 06 01 00 15 00 40 08 01 00 15 00
+T DE 01 F9 1F 20 90 10 00 20 82 03 95 04 30 A0 F3
+R 00 00 00 00 00 06 01 00
+T EC 01 08 95
+R 00 00 00 00

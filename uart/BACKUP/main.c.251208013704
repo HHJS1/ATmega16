@@ -1,0 +1,116 @@
+#include <iom16v.h>
+#include "main.h"
+#include "uart.h"
+
+/* 全局变量 - 模拟测量数据 */
+unsigned long measured_freq = 0;
+float measured_temp = 0.0f;
+unsigned int light_voltage = 0;
+
+/* 延时函数（毫秒级） */
+void delay_ms(unsigned int ms)
+{
+    unsigned int i, j;
+    
+    for (i = 0; i < ms; i++)
+    {
+        for (j = 0; j < 1000; j++)
+        {
+        }
+    }
+}
+
+/* 初始化系统（只初始化串口） */
+void System_Init(void)
+{
+    /* 初始化串口，波特率9600bps */
+    UART_Init(9600);
+    
+    /* 发送启动信息 */
+    UART_TransmitString("\r\n");
+    UART_TransmitString("========================================\r\n");
+    UART_TransmitString("多参数涡轮流量计信号检测装置\r\n");
+    UART_TransmitString("设备ID: 01\r\n");
+    UART_TransmitString("串口波特率: 9600 bps\r\n");
+    UART_TransmitString("数据帧间隔: 500 ms\r\n");
+    UART_TransmitString("数据格式: 帧头+ID+频率+温度+光强+校验和\r\n");
+    UART_TransmitString("========================================\r\n\r\n");
+    
+    /* 全局中断使能 */
+    __enable_interrupt();
+}
+
+/* 主函数 - 只包含串口相关代码 */
+int main(void)
+{
+    unsigned int loop_counter;
+    
+    /* 系统初始化 */
+    System_Init();
+    
+    /* 主循环 */
+    loop_counter = 0;
+    while(1)
+    {
+        /* 模拟更新测量数据（实际应用中从其他模块获取） */
+        /* 这里只是简单的示例数据 */
+        measured_freq = 1000 + (loop_counter % 1000);  /* 频率在1000-1999Hz变化 */
+        measured_temp = 25.0f + ((float)(loop_counter % 100)) / 10.0f;  /* 温度在25.0-34.9℃变化 */
+        light_voltage = 1000 + (loop_counter % 500);  /* 光强电压在1000-1499mV变化 */
+        
+        /* UART处理（每500ms发送数据帧） */
+        /* UART_Process函数内部会定时发送数据 */
+        UART_Process();
+        
+        /* 检查是否有串口命令输入 */
+        {
+            unsigned char received_char;
+            received_char = UART_ReceiveByte();
+            
+            if (received_char != 0xFF)
+            {
+                /* 处理接收到的命令 */
+                switch(received_char)
+                {
+                    case 'S':  /* 请求状态 */
+                        UART_TransmitString("设备运行正常\r\n");
+                        break;
+                        
+                    case 'D':  /* 请求详细数据 */
+                        UART_TransmitString("当前数据：");
+                        UART_TransmitString("频率=");
+                        /* 这里可以添加数字转换和发送代码 */
+                        UART_TransmitString("Hz，温度=");
+                        /* 这里可以添加数字转换和发送代码 */
+                        UART_TransmitString("℃，光强=");
+                        /* 这里可以添加数字转换和发送代码 */
+                        UART_TransmitString("mV\r\n");
+                        break;
+                        
+                    case 'H':  /* 帮助信息 */
+                        UART_TransmitString("可用命令：\r\n");
+                        UART_TransmitString("  S - 设备状态\r\n");
+                        UART_TransmitString("  D - 详细数据\r\n");
+                        UART_TransmitString("  H - 帮助信息\r\n");
+                        break;
+                        
+                    default:
+                        UART_TransmitString("未知命令，输入H查看帮助\r\n");
+                        break;
+                }
+            }
+        }
+        
+        /* 短暂延时 */
+        delay_ms(1);
+        
+        /* 循环计数器递增 */
+        loop_counter++;
+        if (loop_counter > 10000)
+        {
+            loop_counter = 0;
+        }
+    }
+    
+    return 0;
+}

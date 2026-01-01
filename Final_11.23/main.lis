@@ -1,0 +1,111 @@
+                        .module main.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile main.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile main.c
+ 0000           _fre::
+ 0000                   .blkb 4
+                        .area idata
+ 0000 D0070000          .word 2000,0
+                        .area data(ram, con, rel)
+ 0004                   .dbfile main.c
+ 0004                   .dbfile F:\daima\AVR\ATmega16\Final\main.c
+ 0004                   .dbsym e fre _fre l
+ 0004           _duty::
+ 0004                   .blkb 1
+                        .area idata
+ 0004 14                .byte 20
+                        .area data(ram, con, rel)
+ 0005                   .dbfile F:\daima\AVR\ATmega16\Final\main.c
+ 0005                   .dbsym e duty _duty c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\main.c
+ 0000                   .dbfunc e LED_change _LED_change fV
+                        .even
+ 0000           _LED_change::
+ 0000                   .dbline -1
+ 0000                   .dbline 8
+ 0000           ; #include <iom16v.h>
+ 0000           ; #include"main.h"
+ 0000           ; #include "PWM.h"
+ 0000           ; #include "key.h"
+ 0000           ; 
+ 0000           ; uint32_t fre = 2000;
+ 0000           ; uint8_t duty = 20;
+ 0000           ; void LED_change(void){
+ 0000                   .dbline 9
+ 0000           ;        if(KEY_IsPressed())
+ 0000 0E940000          xcall _KEY_IsPressed
+ 0004 0023              tst R16
+ 0006 59F0              breq L2
+ 0008           X0:
+ 0008                   .dbline 10
+ 0008           ;       {
+ 0008                   .dbline 11
+ 0008           ;               duty = 30*get_LED_strength(); 
+ 0008 0E940000          xcall _get_LED_strength
+ 000C 202E              mov R2,R16
+ 000E 0EE1              ldi R16,30
+ 0010 122D              mov R17,R2
+ 0012 0103              mulsu R16,R17
+ 0014 00920400          sts _duty,R0
+ 0018                   .dbline 12
+ 0018           ;       PWM_SetDutyCycle(duty);
+ 0018 002D              mov R16,R0
+ 001A 0E940000          xcall _PWM_SetDutyCycle
+ 001E                   .dbline 13
+ 001E           ;       }
+ 001E           L2:
+ 001E                   .dbline -2
+ 001E           L1:
+ 001E                   .dbline 0 ; func end
+ 001E 0895              ret
+ 0020                   .dbend
+ 0020                   .dbfunc e main _main fI
+                        .even
+ 0020           _main::
+ 0020                   .dbline -1
+ 0020                   .dbline 15
+ 0020           ; }
+ 0020           ; int main(void) {
+ 0020                   .dbline 17
+ 0020           ; 
+ 0020           ;     KEY_Init();
+ 0020 0E940000          xcall _KEY_Init
+ 0024                   .dbline 18
+ 0024           ;     PWM_Init();
+ 0024 0E940000          xcall _PWM_Init
+ 0028                   .dbline 20
+ 0028           ;       
+ 0028           ;       PWM_SetFrequency(fre);  
+ 0028 00910000          lds R16,_fre
+ 002C 10910100          lds R17,_fre+1
+ 0030 0E940000          xcall _PWM_SetFrequency
+ 0034                   .dbline 21
+ 0034           ;     PWM_SetDutyCycle(duty);
+ 0034 00910400          lds R16,_duty
+ 0038 0E940000          xcall _PWM_SetDutyCycle
+ 003C 01C0              xjmp L6
+ 003E           L5:
+ 003E                   .dbline 24
+ 003E           ;        
+ 003E           ;        
+ 003E           ;     while(1) {
+ 003E                   .dbline 25
+ 003E           ;           LED_change();
+ 003E E0DF              xcall _LED_change
+ 0040                   .dbline 26
+ 0040           ;     }
+ 0040           L6:
+ 0040                   .dbline 24
+ 0040 FECF              xjmp L5
+ 0042           X1:
+ 0042                   .dbline -2
+ 0042           L4:
+ 0042                   .dbline 0 ; func end
+ 0042 0895              ret
+ 0044                   .dbend
+ 0044           ; 
+ 0044           ;     return 0;
+ 0044           ; }
+ 0044           ; 

@@ -1,0 +1,55 @@
+#include <iom16v.h>
+
+typedef unsigned char uint8_t;
+typedef unsigned short uint16_t;
+typedef unsigned long uint32_t;
+typedef char int8_t;
+typedef short int16_t;
+typedef long int32_t;
+
+
+
+void init_ports(void) {
+    // Ã÷È·ÉèÖÃPD4(OC1B)ºÍPD5(OC1A)ÎªÊä³ö
+    DDRD |= (1 << DDD5);
+    // ³õÊ¼»¯ÎªµÍµçÆ½
+    PORTD &= ~(1 << PORTD5);
+}
+
+void init_PWM(void) {
+    // ÍêÈ«Í£Ö¹¶¨Ê±Æ÷1
+    TCCR1A = 0;
+    TCCR1B = 0;
+    
+    // ÅäÖÃTCCR1A: COM1A1=1, COM1A0=0 (·Ç·´ÏàPWM)
+    // WGM11=1, WGM10=0 (ÓëTCCR1BÅäºÏÊ¹ÓÃÄ£Ê½14)
+    TCCR1A = (1 << COM1A1)  | (1 << WGM11);
+    
+    // ÅäÖÃTCCR1B: WGM13=1, WGM12=1 (Ä£Ê½14), CS10=1 (ÎŞ·ÖÆµ)
+    TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10);
+    
+    // ÉèÖÃPWMÖÜÆÚ (ICR1 = TOPÖµ)
+    ICR1 = 3999;  // 
+    
+    // ÉèÖÃ³õÊ¼Õ¼¿Õ±È (50%)
+    OCR1A = 1999;  // OC1AÕ¼¿Õ±È
+}
+
+void Set_PWM(int8_t fre,int8_t duty){
+
+	 ICR1 = (4000/fre£)-1;
+	 OCR1A =  (ICR1*duty/100)-1;
+	 		   
+}
+
+
+
+int main(void) {
+    init_ports();
+    init_PWM();
+    Set_PWM(10,50);
+    while(1) {
+        // Ö÷Ñ­»· - ¿ÉÒÔÔÚÕâÀï¶¯Ì¬¸Ä±äPWM
+    }
+    return 0;
+}

@@ -1,0 +1,97 @@
+XL
+H 4 areas 7 global symbols
+M key.c
+A text size 74 flags 0
+dbfile soures\key.c
+dbfile F:\daima\AVR\ATmega16\Final\soures\key.c
+dbfunc e KEY_Init 0 fV
+dbline FFFFFFFF 0
+dbline 9 0
+dbline B 0
+dbline D 2
+dbline E 4
+dbline 11 6
+dbline 12 C
+dbline 15 12
+dbline 16 18
+dbline 18 1A
+dbline FFFFFFFE 20
+dbline 0 20
+dbfunc e int0_isr 22 fV
+dbline FFFFFFFF 28
+dbline 24 28
+dbline 26 28
+dbline FFFFFFFE 2E
+dbline 0 2E
+dbfunc e KEY_IsPressed 36 fc
+dbline FFFFFFFF 36
+dbline 2A 36
+dbline 2B 36
+dbline 2B 3E
+dbline 2C 3E
+dbline 2D 44
+dbline 2E 4E
+dbline 2F 52
+dbline 30 52
+dbline 31 56
+dbline 32 56
+dbline 34 5A
+dbline FFFFFFFE 5C
+dbline 0 5C
+dbfunc e get_LED_strength 5E fc
+dbline FFFFFFFF 5E
+dbline 37 5E
+dbline 38 5E
+dbline FFFFFFFE 62
+dbline 0 62
+dbfunc e KEY_WaitForPress 64 fV
+dbline FFFFFFFF 64
+dbline 3B 64
+dbline 3D 64
+dbline 3F 64
+dbline 3D 64
+dbline 40 6C
+dbline FFFFFFFE 72
+dbline 0 72
+S _KEY_IsPressed Def0036
+S _KEY_Init Def0000
+S _KEY_WaitForPress Def0064
+S _int0_isr Def0022
+S _get_LED_strength Def005E
+A data size 2 flags 20
+dbfile soures\key.c
+dbfile F:\daima\AVR\ATmega16\Final\soures\key.c
+dbsym e key_pressed 0 c
+dbsym e LED_strength 1 c
+S _LED_strength Def0001
+S _key_pressed Def0000
+A idata size 2 flags 0
+A vector size 8 flags C
+T 00 00 00
+R 00 00 02 00
+T 01 00 01
+R 00 00 02 00
+T 00 00 F8 94 8A 98 92 9A 85 B7 82 60 85 BF 85 B7
+R 00 00 00 00
+T 0E 00 8E 7F 85 BF 8B B7 80 64 8B BF 78 94 22 24
+R 00 00 00 00
+T 1C 00 20 92 00 00 08 95
+R 00 00 00 00 00 04 01 00
+T 04 00 0C 94 11 00
+R 00 00 03 00 10 04 00 00
+T 22 00 8A 93 8F B7 8A 93 81 E0 80 93 00 00 89 91
+R 00 00 00 00 00 0C 01 00
+T 30 00 8F BF 89 91 18 95
+R 00 00 00 00
+T 36 00 20 90 00 00 22 20 71 F0 22 24 20 92 00 00
+R 00 00 00 00 00 04 01 00 00 0E 01 00
+T 44 00 80 91 01 00 8F 5F 80 93 01 00 84 30 11 F4
+R 00 00 00 00 00 04 01 00 00 0A 01 00
+T 52 00 20 92 01 00 01 E0 01 C0 00 27 08 95
+R 00 00 00 00 00 04 01 00
+T 5E 00 00 91 01 00 08 95
+R 00 00 00 00 00 04 01 00
+T 64 00 20 90 00 00 22 20 E1 F3 22 24 20 92 00 00
+R 00 00 00 00 00 04 01 00 00 0E 01 00
+T 72 00 08 95
+R 00 00 00 00

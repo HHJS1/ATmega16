@@ -1,0 +1,193 @@
+                        .module timer0.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile soures\timer0.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile soures\timer0.c
+ 0000           _timer0_millis::
+ 0000                   .blkb 4
+                        .area idata
+ 0000 00000000          .word 0,0
+                        .area data(ram, con, rel)
+ 0004                   .dbfile soures\timer0.c
+ 0004                   .dbfile F:\daima\AVR\ATmega16\Final\soures\timer0.c
+ 0004                   .dbsym e timer0_millis _timer0_millis l
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\Final\soures\timer0.c
+ 0000                   .dbfunc e Timer0_Init _Timer0_Init fV
+ 0000           ;    tcnt0_value -> R16
+                        .even
+ 0000           _Timer0_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 8
+ 0000           ; #include "timer0.h"
+ 0000           ; 
+ 0000           ; /* 全局变量 */
+ 0000           ; volatile unsigned long timer0_millis = 0;
+ 0000           ; 
+ 0000           ; /* 定时器0初始化 - 1ms定时中断 */
+ 0000           ; void Timer0_Init(void)
+ 0000           ; {
+ 0000                   .dbline 17
+ 0000           ;     unsigned char tcnt0_value;
+ 0000           ;     
+ 0000           ;     /* 计算TCNT0初值 */
+ 0000           ;     /* 时钟频率：16MHz，预分频：64 */
+ 0000           ;     /* 定时器频率：16MHz / 64 = 250kHz */
+ 0000           ;     /* 定时周期：1ms = 0.001s */
+ 0000           ;     /* 计数次数：250kHz * 0.001s = 250次 */
+ 0000           ;     /* TCNT0初值：256 - 250 = 6 */
+ 0000           ;     tcnt0_value = 6;
+ 0000 06E0              ldi R16,6
+ 0002                   .dbline 20
+ 0002           ;     
+ 0002           ;     /* 设置TCNT0初值 */
+ 0002           ;     TCNT0 = tcnt0_value;
+ 0002 02BF              out 0x32,R16
+ 0004                   .dbline 24
+ 0004           ;     
+ 0004           ;     /* 配置定时器0：普通模式，预分频64 */
+ 0004           ;     /* CS02:0 = 011 (预分频64) */
+ 0004           ;     TCCR0 = (1 << CS01) | (1 << CS00);
+ 0004 83E0              ldi R24,3
+ 0006 83BF              out 0x33,R24
+ 0008                   .dbline 27
+ 0008           ;     
+ 0008           ;     /* 使能定时器0溢出中断 */
+ 0008           ;     TIMSK |= (1 << TOIE0);
+ 0008 89B7              in R24,0x39
+ 000A 8160              ori R24,1
+ 000C 89BF              out 0x39,R24
+ 000E                   .dbline 30
+ 000E           ;     
+ 000E           ;     /* 初始化时间计数器 */
+ 000E           ;     timer0_millis = 0;
+ 000E 80E0              ldi R24,0
+ 0010 80930000          sts _timer0_millis+0,R24
+ 0014 80930100          sts _timer0_millis+1,R24
+ 0018 80930200          sts _timer0_millis+2,R24
+ 001C 80930300          sts _timer0_millis+3,R24
+ 0020                   .dbline -2
+ 0020           L1:
+ 0020                   .dbline 0 ; func end
+ 0020 0895              ret
+ 0022                   .dbsym r tcnt0_value 16 c
+ 0022                   .dbend
+ 0022                   .dbfunc e Timer0_GetMillis _Timer0_GetMillis fl
+ 0022           ;    millis_copy -> y+0
+                        .even
+ 0022           _Timer0_GetMillis::
+ 0022 AA92              st -y,R10
+ 0024 BA92              st -y,R11
+ 0026 2497              sbiw R28,4
+ 0028                   .dbline -1
+ 0028                   .dbline 35
+ 0028           ; }
+ 0028           ; 
+ 0028           ; /* 获取系统运行毫秒数 */
+ 0028           ; unsigned long Timer0_GetMillis(void)
+ 0028           ; {
+ 0028                   .dbline 39
+ 0028           ;     unsigned long millis_copy;
+ 0028           ;     
+ 0028           ;     /* 为了保证原子性读取，先禁止中断 */
+ 0028           ;     asm("cli");  /* 禁止中断 */
+ 0028 F894              cli
+ 002A                   .dbline 41
+ 002A           ;     
+ 002A           ;     millis_copy = timer0_millis;
+ 002A 40900200          lds R4,_timer0_millis+2
+ 002E 50900300          lds R5,_timer0_millis+2+1
+ 0032 20900000          lds R2,_timer0_millis
+ 0036 30900100          lds R3,_timer0_millis+1
+ 003A 2882              std y+0,R2
+ 003C 3982              std y+1,R3
+ 003E 4A82              std y+2,R4
+ 0040 5B82              std y+3,R5
+ 0042                   .dbline 44
+ 0042           ;     
+ 0042           ;     /* 恢复中断状态 */
+ 0042           ;     asm("sei");  /* 使能中断 */
+ 0042 7894              sei
+ 0044                   .dbline 46
+ 0044           ;     
+ 0044           ;     return millis_copy;
+ 0044 0881              ldd R16,y+0
+ 0046 1981              ldd R17,y+1
+ 0048 2A81              ldd R18,y+2
+ 004A 3B81              ldd R19,y+3
+ 004C                   .dbline -2
+ 004C           L2:
+ 004C                   .dbline 0 ; func end
+ 004C 2496              adiw R28,4
+ 004E B990              ld R11,y+
+ 0050 A990              ld R10,y+
+ 0052 0895              ret
+ 0054                   .dbsym l millis_copy 0 l
+ 0054                   .dbend
+ 0054                   .dbfunc e Timer0_DelayMs _Timer0_DelayMs fV
+ 0054           ;     start_time -> y+0
+ 0054           ;             ms -> R10,R11
+                        .even
+ 0054           _Timer0_DelayMs::
+ 0054 AA92              st -y,R10
+ 0056 BA92              st -y,R11
+ 0058 5801              movw R10,R16
+ 005A 2497              sbiw R28,4
+ 005C                   .dbline -1
+ 005C                   .dbline 51
+ 005C           ; }
+ 005C           ; 
+ 005C           ; /* 毫秒延时函数 */
+ 005C           ; void Timer0_DelayMs(unsigned int ms)
+ 005C           ; {
+ 005C                   .dbline 54
+ 005C           ;     unsigned long start_time;
+ 005C           ;     
+ 005C           ;     start_time = Timer0_GetMillis();
+ 005C E2DF              xcall _Timer0_GetMillis
+ 005E 0883              std y+0,R16
+ 0060 1983              std y+1,R17
+ 0062 2A83              std y+2,R18
+ 0064 3B83              std y+3,R19
+ 0066           L4:
+ 0066                   .dbline 57
+ 0066           ;     
+ 0066           ;     while ((Timer0_GetMillis() - start_time) < ms)
+ 0066           ;     {
+ 0066                   .dbline 59
+ 0066           ;         /* 空循环等待 */
+ 0066           ;     }
+ 0066           L5:
+ 0066                   .dbline 56
+ 0066 DDDF              xcall _Timer0_GetMillis
+ 0068 2880              ldd R2,y+0
+ 006A 3980              ldd R3,y+1
+ 006C 4A80              ldd R4,y+2
+ 006E 5B80              ldd R5,y+3
+ 0070 3801              movw R6,R16
+ 0072 4901              movw R8,R18
+ 0074 6218              sub R6,R2
+ 0076 7308              sbc R7,R3
+ 0078 8408              sbc R8,R4
+ 007A 9508              sbc R9,R5
+ 007C 1501              movw R2,R10
+ 007E 4424              clr R4
+ 0080 5524              clr R5
+ 0082 6214              cp R6,R2
+ 0084 7304              cpc R7,R3
+ 0086 8404              cpc R8,R4
+ 0088 9504              cpc R9,R5
+ 008A 68F3              brlo L4
+ 008C           X0:
+ 008C                   .dbline -2
+ 008C           L3:
+ 008C                   .dbline 0 ; func end
+ 008C 2496              adiw R28,4
+ 008E B990              ld R11,y+
+ 0090 A990              ld R10,y+
+ 0092 0895              ret
+ 0094                   .dbsym l start_time 0 l
+ 0094                   .dbsym r ms 10 i
+ 0094                   .dbend
+ 0094           ; }
+ 0094           ; 

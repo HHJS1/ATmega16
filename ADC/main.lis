@@ -1,0 +1,43 @@
+                        .module main.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile main.c
+ 0000                   .dbfile F:\daima\AVR\ATmega16\ADC\main.c
+ 0000                   .dbfunc e main _main fI
+                        .even
+ 0000           _main::
+ 0000                   .dbline -1
+ 0000                   .dbline 6
+ 0000           ; #include<iom16v.h>
+ 0000           ; #include"main.h"
+ 0000           ; #include"adc.h"
+ 0000           ; 
+ 0000           ; int main(void)
+ 0000           ; {
+ 0000                   .dbline 7
+ 0000           ;       ADC_Dual_Init();
+ 0000 0E940000          xcall _ADC_Dual_Init
+ 0004                   .dbline 8
+ 0004           ;       ADC_StartDualConversion();
+ 0004 0E940000          xcall _ADC_StartDualConversion
+ 0008 02C0              xjmp L3
+ 000A           L2:
+ 000A                   .dbline 10
+ 000A           ;       while(1)
+ 000A           ;       {
+ 000A                   .dbline 11
+ 000A           ;        ADC_Dual_Display();
+ 000A 0E940000          xcall _ADC_Dual_Display
+ 000E                   .dbline 12
+ 000E           ;       }
+ 000E           L3:
+ 000E                   .dbline 9
+ 000E FDCF              xjmp L2
+ 0010           X0:
+ 0010                   .dbline -2
+ 0010           L1:
+ 0010                   .dbline 0 ; func end
+ 0010 0895              ret
+ 0012                   .dbend
+ 0012           ; 
+ 0012           ;       return 0;
+ 0012           ; }

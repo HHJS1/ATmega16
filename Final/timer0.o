@@ -1,0 +1,73 @@
+XL
+H 3 areas 4 global symbols
+M timer0.c
+A text size 94 flags 0
+dbfile soures\timer0.c
+dbfile F:\daima\AVR\ATmega16\Final\soures\timer0.c
+dbfunc e Timer0_Init 0 fV
+dbsym r tcnt0_value 10 c
+dbline FFFFFFFF 0
+dbline 8 0
+dbline 11 0
+dbline 14 2
+dbline 18 4
+dbline 1B 8
+dbline 1E E
+dbline FFFFFFFE 20
+dbline 0 20
+dbfunc e Timer0_GetMillis 22 fl
+dbsym l millis_copy 0 l
+dbline FFFFFFFF 28
+dbline 23 28
+dbline 27 28
+dbline 29 2A
+dbline 2C 42
+dbline 2E 44
+dbline FFFFFFFE 4C
+dbline 0 4C
+dbfunc e Timer0_DelayMs 54 fV
+dbsym l start_time 0 l
+dbsym r ms A i
+dbline FFFFFFFF 5C
+dbline 33 5C
+dbline 36 5C
+dbline 39 66
+dbline 3B 66
+dbline 38 66
+dbline FFFFFFFE 8C
+dbline 0 8C
+S _Timer0_GetMillis Def0022
+S _Timer0_Init Def0000
+S _Timer0_DelayMs Def0054
+A data size 4 flags 20
+dbfile soures\timer0.c
+dbfile F:\daima\AVR\ATmega16\Final\soures\timer0.c
+dbsym e timer0_millis 0 l
+S _timer0_millis Def0000
+A idata size 4 flags 0
+T 00 00 00 00 00 00
+R 00 00 02 00
+T 00 00 06 E0 02 BF 83 E0 83 BF 89 B7 81 60 89 BF
+R 00 00 00 00
+T 0E 00 80 E0 80 93 00 00 80 93 01 00 80 93 02 00
+R 00 00 00 00 00 06 01 00 00 0A 01 00 00 0E 01 00
+T 1C 00 80 93 03 00 08 95
+R 00 00 00 00 00 04 01 00
+T 22 00 AA 92 BA 92 24 97 F8 94 40 90 02 00 50 90
+R 00 00 00 00 00 0C 01 00
+T 30 00 03 00 20 90 00 00 30 90 01 00 28 82 39 82
+R 00 00 00 00 00 02 01 00 00 06 01 00 00 0A 01 00
+T 3E 00 4A 82 5B 82 78 94 08 81 19 81 2A 81 3B 81
+R 00 00 00 00
+T 4C 00 24 96 B9 90 A9 90 08 95
+R 00 00 00 00
+T 54 00 AA 92 BA 92 58 01 24 97 E2 DF 08 83 19 83
+R 00 00 00 00
+T 62 00 2A 83 3B 83 DD DF 28 80 39 80 4A 80 5B 80
+R 00 00 00 00
+T 70 00 38 01 49 01 62 18 73 08 84 08 95 08 15 01
+R 00 00 00 00
+T 7E 00 44 24 55 24 62 14 73 04 84 04 95 04 68 F3
+R 00 00 00 00
+T 8C 00 24 96 B9 90 A9 90 08 95
+R 00 00 00 00

@@ -1,0 +1,24 @@
+#include <iom16v.h>
+
+void init_ports(void) {
+    // 设置PD4(OC1B)和PD5(OC1A)为输出
+    DDRD |= (1 << 5) | (1 << 4);
+}
+
+void init_PWM(void) {
+    TCCR1A = 0b10000010; // 设置OC1A为非反相快速PWM，OC1B为断开（实际上这里OC1B的设置并不明确，因为TCCR1A的位5:4为10表示OC1B非反相，但代码中写的是0b10000010，即COM1A1:0=10, COM1B1:0=00，所以OC1B是关闭的）
+    // 为了同时启用OC1A和OC1B，需要设置COM1A1:0=10（非反相）和COM1B1:0=10（非反相），即TCCR1A=0b10100010
+    TCCR1B = 0b00011001; // 预分频=1，快速PWM模式（WGM13:0=1111，即模式15，使用ICR1作为TOP）
+    ICR1 = 10000; // PWM周期由ICR1决定，频率 = 16MHz / (1 * (10000+1)) ≈ 1.6kHz
+    OCR1A = 5000; // 设置OC1A的占空比为50%
+    OCR1B = 5000; // 设置OC1B的占空比为50%
+}
+
+int main(void) {
+    init_ports();
+    init_PWM();
+    while(1) {
+        // 主循环
+    }
+    return 0;
+}

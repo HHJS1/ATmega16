@@ -1,0 +1,530 @@
+                        .module shurubuhuo.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile ..\shurubuhuo\soures\shurubuhuo.c
+                        .area data(ram, con, rel)
+ 0000                   .dbfile ..\shurubuhuo\soures\shurubuhuo.c
+ 0000           _capture_start::
+ 0000                   .blkb 2
+                        .area idata
+ 0000 0000              .word 0
+                        .area data(ram, con, rel)
+ 0002                   .dbfile ..\shurubuhuo\soures\shurubuhuo.c
+ 0002                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0002                   .dbsym e capture_start _capture_start i
+ 0002           _capture_end::
+ 0002                   .blkb 2
+                        .area idata
+ 0002 0000              .word 0
+                        .area data(ram, con, rel)
+ 0004                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0004                   .dbsym e capture_end _capture_end i
+ 0004           _signal_period::
+ 0004                   .blkb 4
+                        .area idata
+ 0004 00000000          .word 0,0
+                        .area data(ram, con, rel)
+ 0008                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0008                   .dbsym e signal_period _signal_period l
+ 0008           _new_data_available::
+ 0008                   .blkb 1
+                        .area idata
+ 0008 00                .byte 0
+                        .area data(ram, con, rel)
+ 0009                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0009                   .dbsym e new_data_available _new_data_available c
+ 0009           _overflow_count::
+ 0009                   .blkb 1
+                        .area idata
+ 0009 00                .byte 0
+                        .area data(ram, con, rel)
+ 000A                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 000A                   .dbsym e overflow_count _overflow_count c
+ 000A           _fre_1::
+ 000A                   .blkb 12
+                        .area idata
+ 000A 6672653A2020202020487A00  .byte 'f,'r,'e,58,32,32,32,32,32,'H,'z,0
+                        .area data(ram, con, rel)
+ 0016                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0016                   .dbsym e fre_1 _fre_1 A[12:12]c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 0000                   .dbfunc e InputCapture_Init _InputCapture_Init fV
+                        .even
+ 0000           _InputCapture_Init::
+ 0000                   .dbline -1
+ 0000                   .dbline 19
+ 0000           ; #include "shurubuhuo.h"
+ 0000           ; 
+ 0000           ; // 输入捕获相关变量
+ 0000           ; uint16_t capture_start = 0; //起始时间
+ 0000           ; uint16_t capture_end = 0;   //第二次捕获时间
+ 0000           ; uint32_t signal_period = 0;
+ 0000           ; uint8_t new_data_available = 0;  //标志位
+ 0000           ; uint8_t overflow_count = 0;
+ 0000           ; 
+ 0000           ; 
+ 0000           ; uint8_t fre_1[]={"fre:     Hz"};      
+ 0000           ; //uint8_t ASCII[] =    {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'};     
+ 0000           ; 
+ 0000           ; // 使用16MHz主频，预分频64
+ 0000           ; // 定时器频率 = 16MHz / 64 = 250kHz
+ 0000           ; #define TIMER_PRESCALER 64
+ 0000           ; #define TIMER_FREQ (16000000UL / TIMER_PRESCALER)
+ 0000           ; 
+ 0000           ; void InputCapture_Init(void) {
+ 0000                   .dbline 21
+ 0000           ;     // 设置PD6(ICP1)为输入
+ 0000           ;     DDRD &= ~(1 << DDD6);
+ 0000 8E98              cbi 0x11,6
+ 0002                   .dbline 25
+ 0002           ;     //DDRA = 0xff;
+ 0002           ;       //PORTA = 0xff;
+ 0002           ;       
+ 0002           ;       DDRB |= 0xff;
+ 0002 87B3              in R24,0x17
+ 0004 8F6F              ori R24,255
+ 0006 87BB              out 0x17,R24
+ 0008                   .dbline 26
+ 0008           ;       PORTB = 0xff;
+ 0008 8FEF              ldi R24,255
+ 000A 88BB              out 0x18,R24
+ 000C                   .dbline 28
+ 000C           ;       
+ 000C           ;       CLI();//关闭所有中断
+ 000C F894              cli
+ 000E                   .dbline 39
+ 000E           ;       
+ 000E           ;       
+ 000E           ;       //LcdInit();    //设置液晶显示器
+ 000E           ;     //WriteChar(1,0,11,fre_1);//显示
+ 000E           ;     //WriteChar(2,0,13,adc_1);//显示
+ 000E           ;       
+ 000E           ;       
+ 000E           ;       
+ 000E           ;     // 初始化定时器1
+ 000E           ;     // 正常模式，预分频64，上升沿触发
+ 000E           ;     TCCR1A = 0x00;  // 普通端口操作，正常模式
+ 000E 2224              clr R2
+ 0010 2FBC              out 0x2f,R2
+ 0012                   .dbline 40
+ 0012           ;     TCCR1B = (1 << ICES1) | (1 << CS11) | (1 << CS10);  // 上升沿触发，预分频64
+ 0012 83E4              ldi R24,67
+ 0014 8EBD              out 0x2e,R24
+ 0016                   .dbline 43
+ 0016           ;     
+ 0016           ;     // 使能输入捕获中断和溢出中断
+ 0016           ;     TIMSK |= (1 << TICIE1) | (1 << TOIE1);
+ 0016 89B7              in R24,0x39
+ 0018 8462              ori R24,36
+ 001A 89BF              out 0x39,R24
+ 001C                   .dbline 46
+ 001C           ;     
+ 001C           ;     // 初始化变量
+ 001C           ;     capture_start = 0;
+ 001C 3324              clr R3
+ 001E 30920100          sts _capture_start+1,R3
+ 0022 20920000          sts _capture_start,R2
+ 0026                   .dbline 47
+ 0026           ;     capture_end = 0;
+ 0026 30920300          sts _capture_end+1,R3
+ 002A 20920200          sts _capture_end,R2
+ 002E                   .dbline 48
+ 002E           ;     signal_period = 0;
+ 002E 80E0              ldi R24,0
+ 0030 80930400          sts _signal_period+0,R24
+ 0034 80930500          sts _signal_period+1,R24
+ 0038 80930600          sts _signal_period+2,R24
+ 003C 80930700          sts _signal_period+3,R24
+ 0040                   .dbline 49
+ 0040           ;     new_data_available = 0;
+ 0040 20920800          sts _new_data_available,R2
+ 0044                   .dbline 50
+ 0044           ;     overflow_count = 0;
+ 0044 20920900          sts _overflow_count,R2
+ 0048                   .dbline 52
+ 0048           ;       
+ 0048           ;       SEI();//开中断
+ 0048 7894              sei
+ 004A                   .dbline -2
+ 004A           L1:
+ 004A                   .dbline 0 ; func end
+ 004A 0895              ret
+ 004C                   .dbend
+                        .area vector(rom, abs)
+                        .org 20
+ 0014 0C942600          jmp _timer1_capt_isr
+                        .area text(rom, con, rel)
+ 004C                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 004C                   .dbfunc e timer1_capt_isr _timer1_capt_isr fV
+ 004C           ; current_capture -> R10,R11
+                        .even
+ 004C           _timer1_capt_isr::
+ 004C 0A92              st -y,R0
+ 004E 1A92              st -y,R1
+ 0050 2A92              st -y,R2
+ 0052 3A92              st -y,R3
+ 0054 4A92              st -y,R4
+ 0056 5A92              st -y,R5
+ 0058 6A92              st -y,R6
+ 005A 7A92              st -y,R7
+ 005C 8A92              st -y,R8
+ 005E 9A92              st -y,R9
+ 0060 0A93              st -y,R16
+ 0062 1A93              st -y,R17
+ 0064 2A93              st -y,R18
+ 0066 3A93              st -y,R19
+ 0068 8A93              st -y,R24
+ 006A 9A93              st -y,R25
+ 006C AA93              st -y,R26
+ 006E BA93              st -y,R27
+ 0070 EA93              st -y,R30
+ 0072 FA93              st -y,R31
+ 0074 0FB6              IN R0,63
+ 0076 0A92              st -y,R0
+ 0078 0E940000          xcall push_xgsetF00C
+ 007C                   .dbline -1
+ 007C                   .dbline 94
+ 007C           ;       
+ 007C           ; }
+ 007C           ; /*
+ 007C           ; void LCD_Display(uint8_t hang,uint32_t value)
+ 007C           ; {
+ 007C           ;         uint8_t  disbuf[4]={0,0,0,0};
+ 007C           ;         uint32_t i = value;                     
+ 007C           ;         //disbuf[4]=i/10000;
+ 007C           ;       //i=i%10000;
+ 007C           ;       disbuf[3]=i/1000;
+ 007C           ;       i=i%1000;
+ 007C           ;       disbuf[2]=i/100;
+ 007C           ;       i=i%100;
+ 007C           ;         disbuf[1]=i/10;
+ 007C           ;         i=i%10;
+ 007C           ;         disbuf[0]=i;
+ 007C           ;         
+ 007C           ;         WriteNum(hang,5,ASCII[disbuf[3]]);
+ 007C           ;         WriteNum(hang,6,ASCII[disbuf[2]]);
+ 007C           ;         WriteNum(hang,7,ASCII[disbuf[1]]);
+ 007C           ;         WriteNum(hang,8,ASCII[disbuf[0]]);
+ 007C           ;         //WriteNum(1,11,ASCII[disbuf[0]]);
+ 007C           ; 
+ 007C           ; }
+ 007C           ; */
+ 007C           ; 
+ 007C           ; /*
+ 007C           ; void Display_Frequency(void) {
+ 007C           ;     if(InputCapture_IsNewDataAvailable()) {
+ 007C           ;         measured_freq = InputCapture_GetFrequency();
+ 007C           ;         LCD_Display(1,measured_freq);  
+ 007C           ;     }
+ 007C           ; }
+ 007C           ; */
+ 007C           ; 
+ 007C           ; 
+ 007C           ; 
+ 007C           ; 
+ 007C           ; 
+ 007C           ; // 输入捕获中断服务程序
+ 007C           ; #pragma interrupt_handler timer1_capt_isr:iv_TIM1_CAPT
+ 007C           ; void timer1_capt_isr(void) {
+ 007C                   .dbline 95
+ 007C           ;     uint16_t current_capture = ICR1;
+ 007C A6B4              in R10,0x26
+ 007E B7B4              in R11,0x27
+ 0080                   .dbline 97
+ 0080           ;     
+ 0080           ;     if (capture_start == 0) {
+ 0080 20900000          lds R2,_capture_start
+ 0084 30900100          lds R3,_capture_start+1
+ 0088 2220              tst R2
+ 008A 51F4              brne L3
+ 008C 3320              tst R3
+ 008E 41F4              brne L3
+ 0090           X0:
+ 0090                   .dbline 97
+ 0090                   .dbline 99
+ 0090           ;         // 第一次捕获，记录起始时间
+ 0090           ;         capture_start = current_capture;
+ 0090 B0920100          sts _capture_start+1,R11
+ 0094 A0920000          sts _capture_start,R10
+ 0098                   .dbline 100
+ 0098           ;         overflow_count = 0;
+ 0098 2224              clr R2
+ 009A 20920900          sts _overflow_count,R2
+ 009E                   .dbline 101
+ 009E           ;     } else {
+ 009E 70C0              xjmp L4
+ 00A0           L3:
+ 00A0                   .dbline 101
+ 00A0                   .dbline 103
+ 00A0           ;         // 第二次捕获，计算周期
+ 00A0           ;         capture_end = current_capture;
+ 00A0 B0920300          sts _capture_end+1,R11
+ 00A4 A0920200          sts _capture_end,R10
+ 00A8                   .dbline 106
+ 00A8           ;         
+ 00A8           ;         // 计算周期（考虑溢出）
+ 00A8           ;         if (capture_end >= capture_start) {
+ 00A8 20900000          lds R2,_capture_start
+ 00AC 30900100          lds R3,_capture_start+1
+ 00B0 A214              cp R10,R2
+ 00B2 B304              cpc R11,R3
+ 00B4 90F0              brlo L5
+ 00B6           X1:
+ 00B6                   .dbline 106
+ 00B6                   .dbline 107
+ 00B6           ;             signal_period = (uint32_t)capture_end - capture_start;
+ 00B6 4424              clr R4
+ 00B8 5524              clr R5
+ 00BA 3501              movw R6,R10
+ 00BC 8824              clr R8
+ 00BE 9924              clr R9
+ 00C0 6218              sub R6,R2
+ 00C2 7308              sbc R7,R3
+ 00C4 8408              sbc R8,R4
+ 00C6 9508              sbc R9,R5
+ 00C8 70920500          sts _signal_period+1,R7
+ 00CC 60920400          sts _signal_period,R6
+ 00D0 90920700          sts _signal_period+2+1,R9
+ 00D4 80920600          sts _signal_period+2,R8
+ 00D8                   .dbline 108
+ 00D8           ;         } else {
+ 00D8 1EC0              xjmp L6
+ 00DA           L5:
+ 00DA                   .dbline 108
+ 00DA                   .dbline 109
+ 00DA           ;             signal_period = (uint32_t)(0xFFFF - capture_start) + capture_end;
+ 00DA 20900000          lds R2,_capture_start
+ 00DE 30900100          lds R3,_capture_start+1
+ 00E2 8FEF              ldi R24,65535
+ 00E4 9FEF              ldi R25,255
+ 00E6 2C01              movw R4,R24
+ 00E8 4218              sub R4,R2
+ 00EA 5308              sbc R5,R3
+ 00EC 1201              movw R2,R4
+ 00EE 4424              clr R4
+ 00F0 5524              clr R5
+ 00F2 60900200          lds R6,_capture_end
+ 00F6 70900300          lds R7,_capture_end+1
+ 00FA 8824              clr R8
+ 00FC 9924              clr R9
+ 00FE 260C              add R2,R6
+ 0100 371C              adc R3,R7
+ 0102 481C              adc R4,R8
+ 0104 591C              adc R5,R9
+ 0106 30920500          sts _signal_period+1,R3
+ 010A 20920400          sts _signal_period,R2
+ 010E 50920700          sts _signal_period+2+1,R5
+ 0112 40920600          sts _signal_period+2,R4
+ 0116                   .dbline 110
+ 0116           ;         }
+ 0116           L6:
+ 0116                   .dbline 113
+ 0116           ;         
+ 0116           ;         // 加上溢出次数
+ 0116           ;         signal_period += (uint32_t)overflow_count * 65536UL;
+ 0116 20900900          lds R2,_overflow_count
+ 011A 3324              clr R3
+ 011C 4424              clr R4
+ 011E 5524              clr R5
+ 0120 40E0              ldi R20,0
+ 0122 50E0              ldi R21,0
+ 0124 61E0              ldi R22,1
+ 0126 70E0              ldi R23,0
+ 0128 5A92              st -y,R5
+ 012A 4A92              st -y,R4
+ 012C 3A92              st -y,R3
+ 012E 2A92              st -y,R2
+ 0130 8A01              movw R16,R20
+ 0132 9B01              movw R18,R22
+ 0134 0E940000          xcall empy32u
+ 0138 40900600          lds R4,_signal_period+2
+ 013C 50900700          lds R5,_signal_period+2+1
+ 0140 20900400          lds R2,_signal_period
+ 0144 30900500          lds R3,_signal_period+1
+ 0148 200E              add R2,R16
+ 014A 311E              adc R3,R17
+ 014C 421E              adc R4,R18
+ 014E 531E              adc R5,R19
+ 0150 30920500          sts _signal_period+1,R3
+ 0154 20920400          sts _signal_period,R2
+ 0158 50920700          sts _signal_period+2+1,R5
+ 015C 40920600          sts _signal_period+2,R4
+ 0160                   .dbline 116
+ 0160           ;         
+ 0160           ;         // 重置为下一次测量
+ 0160           ;         capture_start = capture_end;
+ 0160 20900200          lds R2,_capture_end
+ 0164 30900300          lds R3,_capture_end+1
+ 0168 30920100          sts _capture_start+1,R3
+ 016C 20920000          sts _capture_start,R2
+ 0170                   .dbline 117
+ 0170           ;         overflow_count = 0;
+ 0170 2224              clr R2
+ 0172 20920900          sts _overflow_count,R2
+ 0176                   .dbline 118
+ 0176           ;         new_data_available = 1;
+ 0176 81E0              ldi R24,1
+ 0178 80930800          sts _new_data_available,R24
+ 017C                   .dbline 119
+ 017C           ;               DigitalTube_Update();//频率更新
+ 017C 0E940000          xcall _DigitalTube_Update
+ 0180                   .dbline 120
+ 0180           ;     }
+ 0180           L4:
+ 0180                   .dbline -2
+ 0180           L2:
+ 0180                   .dbline 0 ; func end
+ 0180 0E940000          xcall pop_xgsetF00C
+ 0184 0990              ld R0,y+
+ 0186 0FBE              OUT 63,R0
+ 0188 F991              ld R31,y+
+ 018A E991              ld R30,y+
+ 018C B991              ld R27,y+
+ 018E A991              ld R26,y+
+ 0190 9991              ld R25,y+
+ 0192 8991              ld R24,y+
+ 0194 3991              ld R19,y+
+ 0196 2991              ld R18,y+
+ 0198 1991              ld R17,y+
+ 019A 0991              ld R16,y+
+ 019C 9990              ld R9,y+
+ 019E 8990              ld R8,y+
+ 01A0 7990              ld R7,y+
+ 01A2 6990              ld R6,y+
+ 01A4 5990              ld R5,y+
+ 01A6 4990              ld R4,y+
+ 01A8 3990              ld R3,y+
+ 01AA 2990              ld R2,y+
+ 01AC 1990              ld R1,y+
+ 01AE 0990              ld R0,y+
+ 01B0 1895              reti
+ 01B2                   .dbsym r current_capture 10 i
+ 01B2                   .dbend
+                        .area vector(rom, abs)
+                        .org 32
+ 0020 0C94D900          jmp _timer1_ovf_isr
+                        .area text(rom, con, rel)
+ 01B2                   .dbfile F:\daima\AVR\ATmega16\shurubuhuo\soures\shurubuhuo.c
+ 01B2                   .dbfunc e timer1_ovf_isr _timer1_ovf_isr fV
+                        .even
+ 01B2           _timer1_ovf_isr::
+ 01B2 8A93              st -y,R24
+ 01B4 9A93              st -y,R25
+ 01B6 8FB7              IN R24,63
+ 01B8 8A93              st -y,R24
+ 01BA                   .dbline -1
+ 01BA                   .dbline 125
+ 01BA           ; }
+ 01BA           ; 
+ 01BA           ; // 定时器1溢出中断服务程序
+ 01BA           ; #pragma interrupt_handler timer1_ovf_isr:iv_TIM1_OVF
+ 01BA           ; void  timer1_ovf_isr(void) {
+ 01BA                   .dbline 126
+ 01BA           ;     overflow_count++;
+ 01BA 80910900          lds R24,_overflow_count
+ 01BE 8F5F              subi R24,255    ; addi 1
+ 01C0 80930900          sts _overflow_count,R24
+ 01C4                   .dbline -2
+ 01C4           L7:
+ 01C4                   .dbline 0 ; func end
+ 01C4 8991              ld R24,y+
+ 01C6 8FBF              OUT 63,R24
+ 01C8 9991              ld R25,y+
+ 01CA 8991              ld R24,y+
+ 01CC 1895              reti
+ 01CE                   .dbend
+ 01CE                   .dbfunc e InputCapture_GetFrequency _InputCapture_GetFrequency fl
+ 01CE           ;      frequency -> y+0
+                        .even
+ 01CE           _InputCapture_GetFrequency::
+ 01CE 0E940000          xcall push_xgsetF000
+ 01D2 2497              sbiw R28,4
+ 01D4                   .dbline -1
+ 01D4                   .dbline 129
+ 01D4           ; }
+ 01D4           ; //获取频率
+ 01D4           ; uint32_t InputCapture_GetFrequency(void) {
+ 01D4                   .dbline 132
+ 01D4           ;     uint32_t frequency;
+ 01D4           ;     
+ 01D4           ;     if (signal_period == 0) {
+ 01D4 40900600          lds R4,_signal_period+2
+ 01D8 50900700          lds R5,_signal_period+2+1
+ 01DC 20900400          lds R2,_signal_period
+ 01E0 30900500          lds R3,_signal_period+1
+ 01E4 8894              clc
+ 01E6 2220              tst R2
+ 01E8 3204              cpc R3,R2
+ 01EA 4204              cpc R4,R2
+ 01EC 5204              cpc R5,R2
+ 01EE 29F4              brne L9
+ 01F0           X2:
+ 01F0                   .dbline 132
+ 01F0                   .dbline 133
+ 01F0           ;         return 0;  // 避免除零错误
+ 01F0 00E0              ldi R16,0
+ 01F2 10E0              ldi R17,0
+ 01F4 20E0              ldi R18,0
+ 01F6 30E0              ldi R19,0
+ 01F8 1FC0              xjmp L8
+ 01FA           L9:
+ 01FA                   .dbline 137
+ 01FA           ;     }
+ 01FA           ;     
+ 01FA           ;     // 计算频率: frequency = TIMER_FREQ / signal_period
+ 01FA           ;     frequency = TIMER_FREQ / signal_period;
+ 01FA 40900600          lds R4,_signal_period+2
+ 01FE 50900700          lds R5,_signal_period+2+1
+ 0202 20900400          lds R2,_signal_period
+ 0206 30900500          lds R3,_signal_period+1
+ 020A 40E9              ldi R20,144
+ 020C 50ED              ldi R21,208
+ 020E 63E0              ldi R22,3
+ 0210 70E0              ldi R23,0
+ 0212 5A92              st -y,R5
+ 0214 4A92              st -y,R4
+ 0216 3A92              st -y,R3
+ 0218 2A92              st -y,R2
+ 021A 8A01              movw R16,R20
+ 021C 9B01              movw R18,R22
+ 021E 0E940000          xcall div32u
+ 0222 0883              std y+0,R16
+ 0224 1983              std y+1,R17
+ 0226 2A83              std y+2,R18
+ 0228 3B83              std y+3,R19
+ 022A                   .dbline 139
+ 022A           ;     
+ 022A           ;     new_data_available = 0;
+ 022A 2224              clr R2
+ 022C 20920800          sts _new_data_available,R2
+ 0230                   .dbline 140
+ 0230           ;     return frequency;
+ 0230 0881              ldd R16,y+0
+ 0232 1981              ldd R17,y+1
+ 0234 2A81              ldd R18,y+2
+ 0236 3B81              ldd R19,y+3
+ 0238                   .dbline -2
+ 0238           L8:
+ 0238                   .dbline 0 ; func end
+ 0238 2496              adiw R28,4
+ 023A 0C940000          xjmp pop_xgsetF000
+ 023E                   .dbsym l frequency 0 l
+ 023E                   .dbend
+ 023E                   .dbfunc e InputCapture_IsNewDataAvailable _InputCapture_IsNewDataAvailable fc
+                        .even
+ 023E           _InputCapture_IsNewDataAvailable::
+ 023E                   .dbline -1
+ 023E                   .dbline 143
+ 023E           ; }
+ 023E           ; //检测是否有数据
+ 023E           ; uint8_t InputCapture_IsNewDataAvailable(void) {
+ 023E                   .dbline 145
+ 023E           ;       
+ 023E           ;     return new_data_available;
+ 023E 00910800          lds R16,_new_data_available
+ 0242                   .dbline -2
+ 0242           L11:
+ 0242                   .dbline 0 ; func end
+ 0242 0895              ret
+ 0244                   .dbend
+ 0244           ; }

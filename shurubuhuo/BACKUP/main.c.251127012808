@@ -1,0 +1,26 @@
+#include <iom16v.h>
+#include"main.h"
+#include "shurubuhuo.h"
+
+
+
+
+
+int main(void) {
+	
+	InputCapture_Init();
+	
+	
+    while(1) {
+	
+	Display_Frequency();
+	
+	//Display();
+	//DigitalTube_Update();
+	//delay_cycles(1000);
+	     
+    }
+
+    return 0;
+}
+

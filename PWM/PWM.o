@@ -1,0 +1,71 @@
+XL
+H 1 areas 7 global symbols
+M PWM.c
+S div16s Ref0000
+S div16u Ref0000
+S empy16s Ref0000
+A text size 72 flags 0
+dbfile PWM.c
+dbfile F:\daima\AVR\ATmega16\PWM\PWM.c
+dbfunc e init_ports 0 fV
+dbline FFFFFFFF 0
+dbline C 0
+dbline E 0
+dbline 10 2
+dbline FFFFFFFE 4
+dbline 0 4
+dbfunc e init_PWM 6 fV
+dbline FFFFFFFF 6
+dbline 13 6
+dbline 15 6
+dbline 16 A
+dbline 1A C
+dbline 1D 10
+dbline 20 14
+dbline 23 1C
+dbline FFFFFFFE 24
+dbline 0 24
+dbfunc e Set_PWM 26 fV
+dbsym r duty A c
+dbsym r fre C c
+dbline FFFFFFFF 2E
+dbline 26 2E
+dbline 28 2E
+dbline 29 42
+dbline FFFFFFFE 5E
+dbline 0 5E
+dbfunc e main 64 fI
+dbline FFFFFFFF 64
+dbline 2F 64
+dbline 30 64
+dbline 31 66
+dbline 32 68
+dbline 33 6E
+dbline 35 6E
+dbline 33 6E
+dbline FFFFFFFE 70
+dbline 0 70
+S _main Def0064
+S _init_PWM Def0006
+S _init_ports Def0000
+S _Set_PWM Def0026
+T 00 00 8D 9A 95 98 08 95
+R 00 00 00 00
+T 06 00 22 24 2F BC 2E BC 82 E8 8F BD 89 E1 8E BD
+R 00 00 00 00
+T 14 00 8F E9 9F E0 97 BD 86 BD 8F EC 97 E0 9B BD
+R 00 00 00 00
+T 22 00 8A BD 08 95
+R 00 00 00 00
+T 26 00 AA 92 CA 92 A2 2E C0 2E 2C 2D 33 27 00 EA
+R 00 00 00 00
+T 34 00 1F E0 0E 94 00 00 C8 01 01 97 97 BD 86 BD
+R 00 00 00 00 12 06 00 00
+T 42 00 2A 2D 33 27 06 B5 17 B5 0E 94 00 00 24 E6
+R 00 00 00 00 12 0C 02 00
+T 50 00 30 E0 0E 94 00 00 C8 01 01 97 9B BD 8A BD
+R 00 00 00 00 12 06 01 00
+T 5E 00 C9 90 A9 90 08 95
+R 00 00 00 00
+T 64 00 CD DF CF DF 2A E0 05 E0 DC DF FF CF 08 95
+R 00 00 00 00

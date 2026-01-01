@@ -1,0 +1,16 @@
+#ifndef ADC_H
+#define ADC_H
+
+#include<iom16v.h>
+#include <macros.h>
+#include"main.h"
+#include"1602.h"
+
+void adc_init();
+uint8_t ADC_Convert(void);
+void adc_isr(void);
+
+#endif
+
+
+

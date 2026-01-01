@@ -1,0 +1,172 @@
+                        .module PWM.c
+                        .area text(rom, con, rel)
+ 0000                   .dbfile PWM.c
+ 0000                   .dbfile F:\daima\AVR\ATmega16\PWM\PWM.c
+ 0000                   .dbfunc e init_ports _init_ports fV
+                        .even
+ 0000           _init_ports::
+ 0000                   .dbline -1
+ 0000                   .dbline 12
+ 0000           ; #include <iom16v.h>
+ 0000           ; 
+ 0000           ; typedef unsigned char uint8_t;
+ 0000           ; typedef unsigned short uint16_t;
+ 0000           ; typedef unsigned long uint32_t;
+ 0000           ; typedef char int8_t;
+ 0000           ; typedef short int16_t;
+ 0000           ; typedef long int32_t;
+ 0000           ; 
+ 0000           ; 
+ 0000           ; 
+ 0000           ; void init_ports(void) {
+ 0000                   .dbline 14
+ 0000           ;     // 明确设置PD4(OC1B)和PD5(OC1A)为输出
+ 0000           ;     DDRD |= (1 << DDD5);
+ 0000 8D9A              sbi 0x11,5
+ 0002                   .dbline 16
+ 0002           ;     // 初始化为低电平
+ 0002           ;     PORTD &= ~(1 << PORTD5);
+ 0002 9598              cbi 0x12,5
+ 0004                   .dbline -2
+ 0004           L1:
+ 0004                   .dbline 0 ; func end
+ 0004 0895              ret
+ 0006                   .dbend
+ 0006                   .dbfunc e init_PWM _init_PWM fV
+                        .even
+ 0006           _init_PWM::
+ 0006                   .dbline -1
+ 0006                   .dbline 19
+ 0006           ; }
+ 0006           ; 
+ 0006           ; void init_PWM(void) {
+ 0006                   .dbline 21
+ 0006           ;     // 完全停止定时器1
+ 0006           ;     TCCR1A = 0;
+ 0006 2224              clr R2
+ 0008 2FBC              out 0x2f,R2
+ 000A                   .dbline 22
+ 000A           ;     TCCR1B = 0;
+ 000A 2EBC              out 0x2e,R2
+ 000C                   .dbline 26
+ 000C           ;     
+ 000C           ;     // 配置TCCR1A: COM1A1=1, COM1A0=0 (非反相PWM)
+ 000C           ;     // WGM11=1, WGM10=0 (与TCCR1B配合使用模式14)
+ 000C           ;     TCCR1A = (1 << COM1A1)  | (1 << WGM11);
+ 000C 82E8              ldi R24,130
+ 000E 8FBD              out 0x2f,R24
+ 0010                   .dbline 29
+ 0010           ;     
+ 0010           ;     // 配置TCCR1B: WGM13=1, WGM12=1 (模式14), CS10=1 (无分频)
+ 0010           ;     TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10);
+ 0010 89E1              ldi R24,25
+ 0012 8EBD              out 0x2e,R24
+ 0014                   .dbline 32
+ 0014           ;     
+ 0014           ;     // 设置PWM周期 (ICR1 = TOP值)
+ 0014           ;     ICR1 = 3999;  // 
+ 0014 8FE9              ldi R24,3999
+ 0016 9FE0              ldi R25,15
+ 0018 97BD              out 0x27,R25
+ 001A 86BD              out 0x26,R24
+ 001C                   .dbline 35
+ 001C           ;     
+ 001C           ;     // 设置初始占空比 (50%)
+ 001C           ;     OCR1A = 1999;  // OC1A占空比
+ 001C 8FEC              ldi R24,1999
+ 001E 97E0              ldi R25,7
+ 0020 9BBD              out 0x2b,R25
+ 0022 8ABD              out 0x2a,R24
+ 0024                   .dbline -2
+ 0024           L2:
+ 0024                   .dbline 0 ; func end
+ 0024 0895              ret
+ 0026                   .dbend
+ 0026                   .dbfunc e Set_PWM _Set_PWM fV
+ 0026           ;           duty -> R10
+ 0026           ;            fre -> R12
+                        .even
+ 0026           _Set_PWM::
+ 0026 AA92              st -y,R10
+ 0028 CA92              st -y,R12
+ 002A A22E              mov R10,R18
+ 002C C02E              mov R12,R16
+ 002E                   .dbline -1
+ 002E                   .dbline 38
+ 002E           ; }
+ 002E           ; 
+ 002E           ; void Set_PWM(int8_t fre,int8_t duty){
+ 002E                   .dbline 40
+ 002E           ; 
+ 002E           ;        ICR1 = (4000/fre)-1;
+ 002E 2C2D              mov R18,R12
+ 0030 3327              clr R19
+ 0032 00EA              ldi R16,4000
+ 0034 1FE0              ldi R17,15
+ 0036 0E940000          xcall div16s
+ 003A C801              movw R24,R16
+ 003C 0197              sbiw R24,1
+ 003E 97BD              out 0x27,R25
+ 0040 86BD              out 0x26,R24
+ 0042                   .dbline 41
+ 0042           ;        OCR1A =  (ICR1*duty/100)-1;
+ 0042 2A2D              mov R18,R10
+ 0044 3327              clr R19
+ 0046 06B5              in R16,0x26
+ 0048 17B5              in R17,0x27
+ 004A 0E940000          xcall empy16s
+ 004E 24E6              ldi R18,100
+ 0050 30E0              ldi R19,0
+ 0052 0E940000          xcall div16u
+ 0056 C801              movw R24,R16
+ 0058 0197              sbiw R24,1
+ 005A 9BBD              out 0x2b,R25
+ 005C 8ABD              out 0x2a,R24
+ 005E                   .dbline -2
+ 005E           L3:
+ 005E                   .dbline 0 ; func end
+ 005E C990              ld R12,y+
+ 0060 A990              ld R10,y+
+ 0062 0895              ret
+ 0064                   .dbsym r duty 10 c
+ 0064                   .dbsym r fre 12 c
+ 0064                   .dbend
+ 0064                   .dbfunc e main _main fI
+                        .even
+ 0064           _main::
+ 0064                   .dbline -1
+ 0064                   .dbline 47
+ 0064           ;                          
+ 0064           ; }
+ 0064           ; 
+ 0064           ; 
+ 0064           ; 
+ 0064           ; int main(void) {
+ 0064                   .dbline 48
+ 0064           ;     init_ports();
+ 0064 CDDF              xcall _init_ports
+ 0066                   .dbline 49
+ 0066           ;     init_PWM();
+ 0066 CFDF              xcall _init_PWM
+ 0068                   .dbline 50
+ 0068           ;     Set_PWM(5,10);
+ 0068 2AE0              ldi R18,10
+ 006A 05E0              ldi R16,5
+ 006C DCDF              xcall _Set_PWM
+ 006E           L5:
+ 006E                   .dbline 51
+ 006E           ;     while(1) {
+ 006E                   .dbline 53
+ 006E           ;         // 主循环 - 可以在这里动态改变PWM
+ 006E           ;     }
+ 006E           L6:
+ 006E                   .dbline 51
+ 006E FFCF              xjmp L5
+ 0070           X0:
+ 0070                   .dbline -2
+ 0070           L4:
+ 0070                   .dbline 0 ; func end
+ 0070 0895              ret
+ 0072                   .dbend
+ 0072           ;     return 0;
+ 0072           ; }
